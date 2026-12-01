@@ -66,6 +66,13 @@ LAYOUT_NAMES = (
     ("Split", "Split"),
     ("Timeline", "Timeline"),
     ("Rail", "Side rail"),
+    ("Landing", "Where you'll land"),  # the frame where Skip arrives (skip_canvas_ideas, as the six below)
+    ("Filmstrip", "Filmstrip"),
+    ("Letterbox", "Letterbox"),
+    ("Caption", "Caption"),
+    ("Map", "Segment map"),
+    ("Logo", "Logo card"),
+    ("Count", "Big count"),
     ("Poster", "Poster card"),
 )
 LAYOUTS = tuple(stored for stored, _name in LAYOUT_NAMES)
@@ -96,6 +103,8 @@ LOOK_NAMES = (
     ("gloss", "Gloss"),
     ("mono", "Mono"),
     ("vhs", "VHS"),
+    ("hc", "High contrast"),  # black, white frames, yellow focus, large: readable at once
+    ("oled", "OLED night"),  # pure black, hairlines, dimmed type: nothing bright in a dark room
 )
 LOOKS = tuple(stored for stored, _name in LOOK_NAMES)
 FUSE_LOOKS = LOOKS[:6]
@@ -220,8 +229,30 @@ _ALL = _ALL + (
 # The drawn designs: Skippy places every part itself, so the sizes here are only what a design
 # measures with everything shown. They are not in ``all_layouts()``, which lists the skin files.
 CANVAS_XML = "SkipCanvas.xml"
-CANVAS_LAYOUTS = ("Stack", "Slab", "Dial", "Band", "Float", "Split", "Timeline", "Rail")
+CANVAS_LAYOUTS = ("Stack", "Slab", "Dial", "Band", "Float", "Split", "Timeline", "Rail", "Landing", "Filmstrip",
+                  "Letterbox", "Caption", "Map", "Logo", "Count")
 _CANVAS = (
+    Layout("Landing", SIZE_FULL, 480, 251, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), canvas=True),
+    Layout("Landing", SIZE_COMPACT, 453, 82, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_next_line=False, canvas=True),
+    Layout("Landing", SIZE_MINIMAL, 240, 56, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Filmstrip", SIZE_FULL, 1195, 131, ANCHOR_BAND, PROGRESS_LINE, (0, 0, 0, 0), canvas=True),
+    Layout("Filmstrip", SIZE_COMPACT, 581, 64, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_next_line=False, canvas=True),
+    Layout("Filmstrip", SIZE_MINIMAL, 282, 41, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Letterbox", SIZE_FULL, 1280, 92, ANCHOR_BAND, PROGRESS_LINE, (0, 0, 0, 0), canvas=True),
+    Layout("Letterbox", SIZE_COMPACT, 1280, 92, ANCHOR_BAND, PROGRESS_LINE, (0, 0, 0, 0), has_next_line=False, canvas=True),
+    Layout("Letterbox", SIZE_MINIMAL, 1280, 92, ANCHOR_BAND, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Caption", SIZE_FULL, 427, 78, ANCHOR_CENTER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Caption", SIZE_COMPACT, 427, 49, ANCHOR_CENTER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Caption", SIZE_MINIMAL, 427, 32, ANCHOR_CENTER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Map", SIZE_FULL, 1195, 89, ANCHOR_BAND, PROGRESS_LINE, (0, 0, 0, 0), canvas=True),
+    Layout("Map", SIZE_COMPACT, 600, 57, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_next_line=False, canvas=True),
+    Layout("Map", SIZE_MINIMAL, 240, 45, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Logo", SIZE_FULL, 347, 195, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), canvas=True),
+    Layout("Logo", SIZE_COMPACT, 332, 56, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Logo", SIZE_MINIMAL, 239, 37, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Count", SIZE_FULL, 347, 240, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), canvas=True),
+    Layout("Count", SIZE_COMPACT, 254, 67, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_next_line=False, canvas=True),
+    Layout("Count", SIZE_MINIMAL, 196, 40, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
     Layout("Band", SIZE_FULL, 1195, 92, ANCHOR_BAND, PROGRESS_LINE, (0, 0, 0, 0), canvas=True),
     Layout("Band", SIZE_COMPACT, 1195, 55, ANCHOR_BAND, PROGRESS_LINE, (0, 0, 0, 0), has_next_line=False, canvas=True),
     Layout("Band", SIZE_MINIMAL, 1195, 40, ANCHOR_BAND, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
@@ -454,6 +485,8 @@ _LOOKS = {
     "gloss": Look("gloss", "FFFFFFFF", "C7FFFFFF", "FFFFFFFF", "FFFFFFFF", "FF6DBCFF", "73000000", "99000000", False, "33FFFFFF"),
     "mono": Look("mono", "FFFFFFFF", "CCFFFFFF", "FFFFFFFF", "FF000000", "FFFFFFFF", "40FFFFFF", "B0000000", True, "29000000"),
     "vhs": Look("vhs", "FFFFFFFF", "FF3BFF6F", "FFFFFFFF", "FF0A0A3A", "FF3BFF6F", "4DFFFFFF", "C0000000", True, "290A0A3A"),
+    "hc": Look("hc", "FFFFFFFF", "FFFFFFFF", "FFFFFFFF", "FF000000", "FFFFD500", "FF444444", "FF000000", False, "29000000"),
+    "oled": Look("oled", "A8FFFFFF", "73FFFFFF", "73FFFFFF", "FFB79A57", "FF8A6F32", "1AFFFFFF", "C0000000", False, "148A6F32"),
     # the twins for the layouts that sit on the video: the ink of the plate becomes its paper
     "paper_o": Look("paper_o", "FFF4EFE6", "C8F4EFE6", "FFF4EFE6", "FF1C1A16", "FFE8644C", "4DFFFFFF", "B0000000", False),
     "brutal_o": Look("brutal_o", "FFFFDE21", "FFFFFFFF", "FF000000", "FFFFDE21", "FFFFDE21", "4DFFFFFF", "C0000000", True),

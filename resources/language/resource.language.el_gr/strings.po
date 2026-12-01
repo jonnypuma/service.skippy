@@ -3716,8 +3716,8 @@ msgid "Skip dialog layout"
 msgstr "Διάταξη διαλόγου παράλειψης"
 
 msgctxt "#49011"
-msgid "How the skip dialog is built. Card is the dialog of earlier versions, with its presets and every option below. The others are new: Corner slab (a slab in the corner with the bar along its top), Dial (the time left as a ring), Cinema band (a band across the screen), Float (large text straight on the picture), Split (a big Skip tile that fills up), Timeline (where you are in the segment and where Skip lands) and Side rail (a tab on the side of the screen). Full mode shows the large form of a layout, Compact Full the small one; Minimal keeps its chip. The new layouts take their colours from Layout look and use Skip Dialog Position and Skip Button Format; the card's own options do not apply to them."
-msgstr "Πώς είναι φτιαγμένος ο διάλογος παράλειψης. Το Card είναι ο διάλογος των προηγούμενων εκδόσεων, με τις προεπιλογές του και όλες τις επιλογές παρακάτω. Τα υπόλοιπα είναι νέα: Corner slab (μια πλάκα στη γωνία με τη μπάρα στο πάνω μέρος), Dial (ο χρόνος που απομένει ως δακτύλιος), Cinema band (μια ζώνη σε όλο το πλάτος της οθόνης), Float (μεγάλο κείμενο απευθείας πάνω στην εικόνα), Split (ένα μεγάλο πλακίδιο Παράλειψης που γεμίζει), Timeline (πού βρίσκεστε στο τμήμα και πού καταλήγει η Παράλειψη) και Side rail (μια καρτέλα στο πλάι της οθόνης). Η Πλήρης λειτουργία δείχνει τη μεγάλη μορφή μιας διάταξης, η Συμπαγής πλήρης τη μικρή· η Ελάχιστη κρατά την ετικέτα της. Οι νέες διατάξεις παίρνουν τα χρώματά τους από την Εμφάνιση διάταξης και χρησιμοποιούν τη θέση του διαλόγου και τη μορφή του κουμπιού· οι επιλογές της κάρτας δεν ισχύουν γι' αυτές."
+msgid "How the skip dialog is built. Card is the dialog of earlier versions, with its presets and every option below. The others are new: Corner slab (a slab in the corner with the bar along its top), Dial (the time left as a ring), Cinema band (a band across the screen), Float (large text straight on the picture), Split (a big Skip tile that fills up), Timeline (where you are in the segment and where Skip lands) and Side rail (a tab on the side of the screen). Full mode shows the large form of a layout, Compact Full the small one; Minimal keeps its chip. The new layouts take their colours from Layout look and use Skip Dialog Position and Skip Button Format; the card's own options do not apply to them. Further layouts: Where you'll land and Filmstrip (frames of the video, from its thumbnails), Letterbox, Caption, Segment map, Logo card and Big count."
+msgstr "Πώς είναι φτιαγμένος ο διάλογος παράλειψης. Το Card είναι ο διάλογος των προηγούμενων εκδόσεων, με τις προεπιλογές του και όλες τις επιλογές παρακάτω. Τα υπόλοιπα είναι νέα: Corner slab (μια πλάκα στη γωνία με τη μπάρα στο πάνω μέρος), Dial (ο χρόνος που απομένει ως δακτύλιος), Cinema band (μια ζώνη σε όλο το πλάτος της οθόνης), Float (μεγάλο κείμενο απευθείας πάνω στην εικόνα), Split (ένα μεγάλο πλακίδιο Παράλειψης που γεμίζει), Timeline (πού βρίσκεστε στο τμήμα και πού καταλήγει η Παράλειψη) και Side rail (μια καρτέλα στο πλάι της οθόνης). Η Πλήρης λειτουργία δείχνει τη μεγάλη μορφή μιας διάταξης, η Συμπαγής πλήρης τη μικρή· η Ελάχιστη κρατά την ετικέτα της. Οι νέες διατάξεις παίρνουν τα χρώματά τους από την Εμφάνιση διάταξης και χρησιμοποιούν τη θέση του διαλόγου και τη μορφή του κουμπιού· οι επιλογές της κάρτας δεν ισχύουν γι' αυτές. Περισσότερες διατάξεις: Where you'll land και Filmstrip (καρέ του βίντεο, από τις μικρογραφίες του), Letterbox, Caption, Segment map, Logo card και Big count."
 
 msgctxt "#49012"
 msgid "Layout look"
@@ -3812,8 +3812,8 @@ msgid "Popup layout"
 msgstr "Διάταξη αναδυόμενου"
 
 msgctxt "#49042"
-msgid "How the next episode popup is built. Card is the popup of earlier versions, with its looks and every option of this page. The others are new: Poster card (the poster at the left), Picture slab (a slab in the corner with the picture across it), Play ring (the countdown as a ring on the picture), Lower third (a band across the screen), Float (large text straight on the video) and Side rail (a tab on the side of the screen). The new layouts take their colours from Layout look and use Popup position and Default button; Popup look, the colour rows, Popup size and the picture rows are for the Card."
-msgstr "Πώς είναι φτιαγμένο το αναδυόμενο παράθυρο επόμενου επεισοδίου. Το Card είναι το παράθυρο των προηγούμενων εκδόσεων, με τις εμφανίσεις του και όλες τις επιλογές αυτής της σελίδας. Τα υπόλοιπα είναι νέα: Poster card (η αφίσα αριστερά), Picture slab (μια πλάκα στη γωνία με την εικόνα σε όλο το πλάτος), Play ring (η αντίστροφη μέτρηση ως δακτύλιος πάνω στην εικόνα), Lower third (μια ζώνη σε όλο το πλάτος της οθόνης), Float (μεγάλο κείμενο απευθείας πάνω στο βίντεο) και Side rail (μια καρτέλα στο πλάι της οθόνης). Οι νέες διατάξεις παίρνουν τα χρώματά τους από την Εμφάνιση διάταξης και χρησιμοποιούν τη θέση και το προεπιλεγμένο κουμπί· η εμφάνιση, οι γραμμές χρωμάτων, το μέγεθος και οι γραμμές εικόνας αφορούν το Card."
+msgid "How the next episode popup is built. Card is the popup of earlier versions, with its looks and every option of this page. The others are new: Poster card (the poster at the left), Picture slab (a slab in the corner with the picture across it), Play ring (the countdown as a ring on the picture), Lower third (a band across the screen), Float (large text straight on the video) and Side rail (a tab on the side of the screen). The new layouts take their colours from Layout look and use Popup position and Default button; Popup look, the colour rows, Popup size and the picture rows are for the Card. Further layouts: Where you'll start (Play begins after the next episode's recap and intro), Filmstrip, Letterbox, Caption, Season map, Logo card and Big count."
+msgstr "Πώς είναι φτιαγμένο το αναδυόμενο παράθυρο επόμενου επεισοδίου. Το Card είναι το παράθυρο των προηγούμενων εκδόσεων, με τις εμφανίσεις του και όλες τις επιλογές αυτής της σελίδας. Τα υπόλοιπα είναι νέα: Poster card (η αφίσα αριστερά), Picture slab (μια πλάκα στη γωνία με την εικόνα σε όλο το πλάτος), Play ring (η αντίστροφη μέτρηση ως δακτύλιος πάνω στην εικόνα), Lower third (μια ζώνη σε όλο το πλάτος της οθόνης), Float (μεγάλο κείμενο απευθείας πάνω στο βίντεο) και Side rail (μια καρτέλα στο πλάι της οθόνης). Οι νέες διατάξεις παίρνουν τα χρώματά τους από την Εμφάνιση διάταξης και χρησιμοποιούν τη θέση και το προεπιλεγμένο κουμπί· η εμφάνιση, οι γραμμές χρωμάτων, το μέγεθος και οι γραμμές εικόνας αφορούν το Card. Περισσότερες διατάξεις: Where you'll start (η αναπαραγωγή αρχίζει μετά την ανακεφαλαίωση και την εισαγωγή του επόμενου επεισοδίου), Filmstrip, Letterbox, Caption, Season map, Logo card και Big count."
 
 msgctxt "#49043"
 msgid "The look of the new popup layouts, after the skin Aeon Fuse: Fused Glass Dark, Fused Glass Frost, Fused Glass Clear, Fused Glass style, Aeon or Aeon Glass. The Card layout does not use it; it has Popup look."
@@ -4646,3 +4646,67 @@ msgstr "Μικρό βίντεο πάνω από τη γραμμή χρόνου"
 msgctxt "#49238"
 msgid "List and drawer: the video plays small above the timeline, with nothing of it under the panels. Off: the video fills the screen behind the editor."
 msgstr "Λίστα και συρτάρι: το βίντεο παίζει μικρό πάνω από τη γραμμή χρόνου, τίποτα κάτω από τα πάνελ. Ανενεργό: το βίντεο γεμίζει την οθόνη πίσω από τον επεξεργαστή."
+
+msgctxt "#49239"
+msgid "You land at"
+msgstr "Θα βρεθείτε στο"
+
+msgctxt "#49240"
+msgid "Lands at"
+msgstr "Φτάνει στο"
+
+msgctxt "#49241"
+msgid "Skips"
+msgstr "Παραλείπει"
+
+msgctxt "#49242"
+msgid "Play"
+msgstr "Αναπαραγωγή"
+
+msgctxt "#49243"
+msgid "Back cancels"
+msgstr "Το Πίσω ακυρώνει"
+
+msgctxt "#49244"
+msgid "Play from %s"
+msgstr "Αναπαραγωγή από %s"
+
+msgctxt "#49245"
+msgid "from %s"
+msgstr "από %s"
+
+msgctxt "#49246"
+msgid "Its first scene, after the recap and intro"
+msgstr "Η πρώτη του σκηνή, μετά την ανακεφαλαίωση και την εισαγωγή"
+
+msgctxt "#49247"
+msgid "Its first scene, after the recap"
+msgstr "Η πρώτη του σκηνή, μετά την ανακεφαλαίωση"
+
+msgctxt "#49248"
+msgid "Its first scene, after the intro"
+msgstr "Η πρώτη του σκηνή, μετά την εισαγωγή"
+
+msgctxt "#49249"
+msgid "The recap and intro will be skipped"
+msgstr "Η ανακεφαλαίωση και η εισαγωγή θα παραλειφθούν"
+
+msgctxt "#49250"
+msgid "The recap will be skipped"
+msgstr "Η ανακεφαλαίωση θα παραλειφθεί"
+
+msgctxt "#49251"
+msgid "The intro will be skipped"
+msgstr "Η εισαγωγή θα παραλειφθεί"
+
+msgctxt "#49252"
+msgid "Season %d · next"
+msgstr "Κύκλος %d · επόμενο"
+
+msgctxt "#49253"
+msgid "%d of %d left"
+msgstr "Απομένουν %d από %d"
+
+msgctxt "#49254"
+msgid "Back closes"
+msgstr "Το Πίσω κλείνει"

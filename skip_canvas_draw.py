@@ -17,6 +17,7 @@ import re
 import time
 
 import skip_canvas as cv
+import skip_canvas_ideas as cv_ideas
 import skip_canvas_looks as looks
 
 # Estuary's sizes, for a skin whose font file cannot be read: name -> (size, heavy)
@@ -267,6 +268,7 @@ class Canvas:
         self.leave_ms = 0
         self.made = []
         self.pending = []  # controls made but not yet on the window: they go there in one call
+        self.digit_places = {}  # key -> (picture controls, op): the large figures
         self.parked = {}  # id of a pending control -> where it belongs (it is made off the screen)
         self.pending_anims = []
         self.pending_texts = []  # (text box, its text): a text box takes its text once it is on the window
@@ -409,6 +411,7 @@ class Canvas:
                     except Exception:
                         pass
         self.made, self.by_key = [], {}
+        self.digit_places = {}
         # Only what an earlier drawing set: on a window that was just opened there is nothing to clear, and
         # every call into Kodi costs a slow box time before the dialog shows.
         for name in self.used:
@@ -499,7 +502,7 @@ class Canvas:
         except Exception:
             pass
         self.look = cv.adjusted(looks.look(options.look, drawing.corners), options)
-        if cv.RULES.get(options.design, {}).get("bare"):
+        if cv.rule_of(options.design, options.size).get("bare"):
             self.look = cv.bare_look(self.look, drawing.corners)  # as the design was built
         code, corners = options.look, drawing.corners
         button_code = self.look.get("button_code", code)  # a light-card look on the video borrows its buttons
@@ -619,6 +622,10 @@ class Canvas:
                     self.window.setProperty(cv.slot_property("back_shade", self.offset) + "_c", "FFFFFFFF")
             elif kind == "para":
                 self._para(op)
+            elif kind == "frame":
+                self._frame(op)
+            elif kind == "digits":
+                self._digits(op)
             elif kind == "video":
                 # Takeover + video: the window file's video window shows what is playing (where the window file has
                 # it). The Studio's small screen has no video: a dark stand-in with a play mark takes its place.
@@ -777,7 +784,72 @@ class Canvas:
         return text
 
     # ------------------------------------------------------------------ updates
+    def _frame(self, op):
+        """A frame of the video: a picture file of its own, made here (the skin file has no slot for it)."""
+        import xbmcgui
+
+        left, top, width, height = self._rect(op["rect"])
+        shade = int(round(255 * max(0.0, min(1.0, float(op.get("dim", 1.0))))))
+        control = xbmcgui.ControlImage(left, top + PARK, width, height, op["src"],
+                                       colorDiffuse=looks.argb((shade, shade, shade, 255)))
+        self._add(control, at=(left, top))
+        self._zoom(control)
+
+    def _digit_picture(self, ch) -> str:
+        return self._path("cv_dc.png" if ch == ":" else "cv_d%s.png" % ch)
+
+    def _digits(self, op):
+        """The large time left: a picture per figure. Six places are made (``mm:ss`` and one more), so that the
+        time can change without new controls."""
+        import xbmcgui
+
+        x, y, w, h = op["rect"]
+        made = []
+        for _index in range(6):
+            left, top, width, height = self._rect((x, y, cv_ideas.NUMERAL_W * h, h))
+            control = xbmcgui.ControlImage(left, top + PARK, width, height, self._path("cv_d0.png"),
+                                           colorDiffuse=looks.argb(self._ink(op)))
+            self._add(control, at=(left, top))
+            self._zoom(control)
+            made.append(control)
+        self.digit_places[op.get("key") or "countdown"] = (made, op)
+        self._write_digits(op.get("key") or "countdown", op["text"])
+
+    def _write_digits(self, key, text):
+        found = self.digit_places.get(key)
+        if not found:
+            return
+        controls, op = found
+        x, y, w, h = op["rect"]
+        shown = [ch for ch in str(text or "") if ch.isdigit() or ch == ":"][-len(controls):]
+        total = cv_ideas.digits_width("".join(shown), h)
+        at = x + w - total if op.get("right") else x
+        for index, control in enumerate(controls):
+            if index >= len(shown):
+                try:
+                    control.setVisible(False)
+                except Exception:
+                    pass
+                continue
+            ch = shown[index]
+            wide = cv_ideas.digits_width(ch, h)
+            left, top, width, height = self._rect((at, y, wide, h))
+            at += wide
+            try:
+                control.setImage(self._digit_picture(ch))
+                control.setWidth(width)
+                if id(control) in self.parked:
+                    self.parked[id(control)] = (left, top)  # not on the screen yet: where it will go
+                else:
+                    control.setPosition(left, top)
+                control.setVisible(True)
+            except Exception:
+                pass
+
     def set_text(self, key, text):
+        if key in self.digit_places:
+            self._write_digits(key, text)
+            return
         for index in range(12):
             shade = self.by_key.get("shade:%s:%d" % (key, index))
             if not shade:

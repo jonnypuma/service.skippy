@@ -223,8 +223,39 @@ def icons() -> dict:
     return out
 
 
+def numerals() -> dict:
+    """The large figures of Big count: Figtree Bold (OFL, the skin Aeon Fuse's copy; a dev machine without it
+    keeps the pictures that are committed)."""
+    fonts = [os.path.join(os.path.dirname(ROOT), "skin.aeon.fuse", "fonts", "Figtree-Bold.ttf")]
+    path = next((found for found in fonts if os.path.exists(found)), None)
+    if path is None:
+        return {}
+    from PIL import ImageFont
+
+    font = ImageFont.truetype(path, 300)
+    out = {}
+    for ch in "0123456789:":
+        wide = int(round(256 * (0.30 if ch == ":" else 0.62)))
+        mask = Image.new("L", (wide, 256), 0)
+        draw = ImageDraw.Draw(mask)
+        box = draw.textbbox((0, 0), "0" if ch != ":" else ":", font=font)
+        own = draw.textbbox((0, 0), ch, font=font)
+        top = box[1] if ch != ":" else draw.textbbox((0, 0), "0", font=font)[1]
+        bottom = draw.textbbox((0, 0), "0", font=font)[3]
+        scale = 224.0 / (bottom - top)
+        big = Image.new("L", (int((own[2] - own[0]) + 40), int(bottom - top + 40)), 0)
+        ImageDraw.Draw(big).text((20 - own[0], 20 - top), ch, font=font, fill=255)
+        small = big.resize((max(1, int(big.width * scale)), max(1, int(big.height * scale))), Image.LANCZOS)
+        mask.paste(small, ((wide - small.width) // 2, int(16 - 20 * scale)))
+        picture = Image.new("RGBA", mask.size, (255, 255, 255, 0))
+        picture.putalpha(mask)
+        out["cv_dc.png" if ch == ":" else "cv_d%s.png" % ch] = picture
+    return out
+
+
 def pictures() -> dict:
     out = icons()
+    out.update(numerals())
     out["cv_clear.png"] = Image.new("RGBA", (8, 8), (255, 255, 255, 0))
     # masks for a picture of the library: a 16:9 picture with the inner corner of a card (16 of 320 wide),
     # and a small tile with round ends (107 x 60)

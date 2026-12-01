@@ -366,6 +366,13 @@
                             <option label="Split">Split</option>
                             <option label="Timeline">Timeline</option>
                             <option label="Side rail">Rail</option>
+                            <option label="Where you'll land">Landing</option>
+                            <option label="Filmstrip">Filmstrip</option>
+                            <option label="Letterbox">Letterbox</option>
+                            <option label="Caption">Caption</option>
+                            <option label="Segment map">Map</option>
+                            <option label="Logo card">Logo</option>
+                            <option label="Big count">Count</option>
                             <option label="Poster card">Poster</option>
                         </options>
                         <allowempty>true</allowempty>
@@ -395,6 +402,8 @@
                             <option label="Gloss">gloss</option>
                             <option label="Mono">mono</option>
                             <option label="VHS">vhs</option>
+                            <option label="High contrast">hc</option>
+                            <option label="OLED night">oled</option>
                         </options>
                         <allowempty>true</allowempty>
                     </constraints>
@@ -1263,6 +1272,13 @@
                             <option label="Queue">Queue</option>
                             <option label="Side rail">Rail</option>
                             <option label="Poster card">Poster</option>
+                            <option label="Where you'll start">Landing</option>
+                            <option label="Filmstrip">Filmstrip</option>
+                            <option label="Letterbox">Letterbox</option>
+                            <option label="Caption">Caption</option>
+                            <option label="Season map">SeasonMap</option>
+                            <option label="Logo card">Logo</option>
+                            <option label="Big count">BigCount</option>
                         </options>
                         <allowempty>true</allowempty>
                     </constraints>
@@ -1839,6 +1855,8 @@
                             <option label="Gloss">gloss</option>
                             <option label="Mono">mono</option>
                             <option label="VHS">vhs</option>
+                            <option label="High contrast">hc</option>
+                            <option label="OLED night">oled</option>
                         </options>
                         <allowempty>true</allowempty>
                     </constraints>

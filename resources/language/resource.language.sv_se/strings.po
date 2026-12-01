@@ -3716,8 +3716,8 @@ msgid "Skip dialog layout"
 msgstr "Layout för hoppa över-dialogen"
 
 msgctxt "#49011"
-msgid "How the skip dialog is built. Card is the dialog of earlier versions, with its presets and every option below. The others are new: Corner slab (a slab in the corner with the bar along its top), Dial (the time left as a ring), Cinema band (a band across the screen), Float (large text straight on the picture), Split (a big Skip tile that fills up), Timeline (where you are in the segment and where Skip lands) and Side rail (a tab on the side of the screen). Full mode shows the large form of a layout, Compact Full the small one; Minimal keeps its chip. The new layouts take their colours from Layout look and use Skip Dialog Position and Skip Button Format; the card's own options do not apply to them."
-msgstr "Hur hoppa över-dialogen är uppbyggd. Card är dialogen från tidigare versioner, med sina förinställningar och alla alternativ nedan. De andra är nya: Corner slab (en platta i hörnet med stapeln längs överkanten), Dial (återstående tid som en ring), Cinema band (ett band tvärs över skärmen), Float (stor text direkt på bilden), Split (en stor Hoppa över-ruta som fylls), Timeline (var du är i segmentet och var Hoppa över hamnar) och Side rail (en flik på sidan av skärmen). Läget Full visar den stora formen av en layout, Kompakt full den lilla; Minimal behåller sin bricka. De nya layouterna tar sina färger från Layoututseende och använder dialogens position och knappformat; kortets egna alternativ gäller inte för dem."
+msgid "How the skip dialog is built. Card is the dialog of earlier versions, with its presets and every option below. The others are new: Corner slab (a slab in the corner with the bar along its top), Dial (the time left as a ring), Cinema band (a band across the screen), Float (large text straight on the picture), Split (a big Skip tile that fills up), Timeline (where you are in the segment and where Skip lands) and Side rail (a tab on the side of the screen). Full mode shows the large form of a layout, Compact Full the small one; Minimal keeps its chip. The new layouts take their colours from Layout look and use Skip Dialog Position and Skip Button Format; the card's own options do not apply to them. Further layouts: Where you'll land and Filmstrip (frames of the video, from its thumbnails), Letterbox, Caption, Segment map, Logo card and Big count."
+msgstr "Hur hoppa över-dialogen är uppbyggd. Card är dialogen från tidigare versioner, med sina förinställningar och alla alternativ nedan. De andra är nya: Corner slab (en platta i hörnet med stapeln längs överkanten), Dial (återstående tid som en ring), Cinema band (ett band tvärs över skärmen), Float (stor text direkt på bilden), Split (en stor Hoppa över-ruta som fylls), Timeline (var du är i segmentet och var Hoppa över hamnar) och Side rail (en flik på sidan av skärmen). Läget Full visar den stora formen av en layout, Kompakt full den lilla; Minimal behåller sin bricka. De nya layouterna tar sina färger från Layoututseende och använder dialogens position och knappformat; kortets egna alternativ gäller inte för dem. Fler layouter: Where you'll land och Filmstrip (bilder ur videon, från miniatyrerna), Letterbox, Caption, Segment map, Logo card och Big count."
 
 msgctxt "#49012"
 msgid "Layout look"
@@ -3812,8 +3812,8 @@ msgid "Popup layout"
 msgstr "Layout för popupfönstret"
 
 msgctxt "#49042"
-msgid "How the next episode popup is built. Card is the popup of earlier versions, with its looks and every option of this page. The others are new: Poster card (the poster at the left), Picture slab (a slab in the corner with the picture across it), Play ring (the countdown as a ring on the picture), Lower third (a band across the screen), Float (large text straight on the video) and Side rail (a tab on the side of the screen). The new layouts take their colours from Layout look and use Popup position and Default button; Popup look, the colour rows, Popup size and the picture rows are for the Card."
-msgstr "Hur popupfönstret för nästa avsnitt är uppbyggt. Card är fönstret från tidigare versioner, med sina utseenden och alla alternativ på den här sidan. De andra är nya: Poster card (affischen till vänster), Picture slab (en platta i hörnet med bilden tvärs över), Play ring (nedräkningen som en ring på bilden), Lower third (ett band tvärs över skärmen), Float (stor text direkt på videon) och Side rail (en flik på sidan av skärmen). De nya layouterna tar sina färger från Layoututseende och använder positionen och standardknappen; utseendet, färgraderna, storleken och bildraderna gäller Card."
+msgid "How the next episode popup is built. Card is the popup of earlier versions, with its looks and every option of this page. The others are new: Poster card (the poster at the left), Picture slab (a slab in the corner with the picture across it), Play ring (the countdown as a ring on the picture), Lower third (a band across the screen), Float (large text straight on the video) and Side rail (a tab on the side of the screen). The new layouts take their colours from Layout look and use Popup position and Default button; Popup look, the colour rows, Popup size and the picture rows are for the Card. Further layouts: Where you'll start (Play begins after the next episode's recap and intro), Filmstrip, Letterbox, Caption, Season map, Logo card and Big count."
+msgstr "Hur popupfönstret för nästa avsnitt är uppbyggt. Card är fönstret från tidigare versioner, med sina utseenden och alla alternativ på den här sidan. De andra är nya: Poster card (affischen till vänster), Picture slab (en platta i hörnet med bilden tvärs över), Play ring (nedräkningen som en ring på bilden), Lower third (ett band tvärs över skärmen), Float (stor text direkt på videon) och Side rail (en flik på sidan av skärmen). De nya layouterna tar sina färger från Layoututseende och använder positionen och standardknappen; utseendet, färgraderna, storleken och bildraderna gäller Card. Fler layouter: Where you'll start (uppspelningen börjar efter nästa avsnitts sammanfattning och intro), Filmstrip, Letterbox, Caption, Season map, Logo card och Big count."
 
 msgctxt "#49043"
 msgid "The look of the new popup layouts, after the skin Aeon Fuse: Fused Glass Dark, Fused Glass Frost, Fused Glass Clear, Fused Glass style, Aeon or Aeon Glass. The Card layout does not use it; it has Popup look."
@@ -4646,3 +4646,67 @@ msgstr "Liten video ovanför tidslinjen"
 msgctxt "#49238"
 msgid "List and drawer: the video plays small above the timeline, with nothing of it under the panels. Off: the video fills the screen behind the editor."
 msgstr "Lista och låda: videon spelas litet ovanför tidslinjen, inget av den under panelerna. Av: videon fyller skärmen bakom redigeraren."
+
+msgctxt "#49239"
+msgid "You land at"
+msgstr "Du hamnar vid"
+
+msgctxt "#49240"
+msgid "Lands at"
+msgstr "Hamnar vid"
+
+msgctxt "#49241"
+msgid "Skips"
+msgstr "Hoppar"
+
+msgctxt "#49242"
+msgid "Play"
+msgstr "Spela"
+
+msgctxt "#49243"
+msgid "Back cancels"
+msgstr "Tillbaka avbryter"
+
+msgctxt "#49244"
+msgid "Play from %s"
+msgstr "Spela från %s"
+
+msgctxt "#49245"
+msgid "from %s"
+msgstr "från %s"
+
+msgctxt "#49246"
+msgid "Its first scene, after the recap and intro"
+msgstr "Första scenen efter sammanfattningen och introt"
+
+msgctxt "#49247"
+msgid "Its first scene, after the recap"
+msgstr "Första scenen efter sammanfattningen"
+
+msgctxt "#49248"
+msgid "Its first scene, after the intro"
+msgstr "Första scenen efter introt"
+
+msgctxt "#49249"
+msgid "The recap and intro will be skipped"
+msgstr "Sammanfattningen och introt hoppas över"
+
+msgctxt "#49250"
+msgid "The recap will be skipped"
+msgstr "Sammanfattningen hoppas över"
+
+msgctxt "#49251"
+msgid "The intro will be skipped"
+msgstr "Introt hoppas över"
+
+msgctxt "#49252"
+msgid "Season %d · next"
+msgstr "Säsong %d · nästa"
+
+msgctxt "#49253"
+msgid "%d of %d left"
+msgstr "%d av %d kvar"
+
+msgctxt "#49254"
+msgid "Back closes"
+msgstr "Tillbaka stänger"

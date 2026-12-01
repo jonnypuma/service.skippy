@@ -988,6 +988,7 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
         """The preview of a drawn design: the same drawing as the real dialog, small, on the stage."""
         import skip_canvas as cv
         import skip_canvas_dialog as cvd
+        import skip_canvas_extras
         import skip_canvas_draw as cvdraw
         from skip_layout_dialog import layout_accent, texts as layout_texts
         from smooth_progress import segment_percent
@@ -1009,6 +1010,11 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
         options = cvd.options_from(settings.get_text, settings.get_bool, layout, code, position,
                                    layout_accent(addon, code, segment, settings=settings))
         texts = cvd.texts_from(found, countdown_mmss(MOCK_INTRO_END - MOCK_PLAYHEAD), nested, duration, percent or 0.0)
+        # the further designs in the preview: the Studio's own picture stands in for frames and logo-less shows
+        skip_canvas_extras.words(addon, texts)
+        still = os.path.join(addon.getAddonInfo("path") or "", "fanart.png")
+        texts.land_thumb, texts.strip = still, (still,) * 8
+        texts.title = "Skippy"
         # Background Fanart in the preview: the Studio's own picture stands in for the show's
         texts.fanart = os.path.join(addon.getAddonInfo("path") or "", "fanart.png")
         if getattr(self, "_mock_canvas", None) is None:

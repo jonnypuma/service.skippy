@@ -3710,8 +3710,8 @@ msgid "Skip dialog layout"
 msgstr "Skip dialog layout"
 
 msgctxt "#49011"
-msgid "How the skip dialog is built. Card is the dialog of earlier versions, with its presets and every option below. The others are new: Corner slab (a slab in the corner with the bar along its top), Dial (the time left as a ring), Cinema band (a band across the screen), Float (large text straight on the picture), Split (a big Skip tile that fills up), Timeline (where you are in the segment and where Skip lands) and Side rail (a tab on the side of the screen). Full mode shows the large form of a layout, Compact Full the small one; Minimal keeps its chip. The new layouts take their colours from Layout look and use Skip Dialog Position and Skip Button Format; the card's own options do not apply to them."
-msgstr "How the skip dialog is built. Card is the dialog of earlier versions, with its presets and every option below. The others are new: Corner slab (a slab in the corner with the bar along its top), Dial (the time left as a ring), Cinema band (a band across the screen), Float (large text straight on the picture), Split (a big Skip tile that fills up), Timeline (where you are in the segment and where Skip lands) and Side rail (a tab on the side of the screen). Full mode shows the large form of a layout, Compact Full the small one; Minimal keeps its chip. The new layouts take their colours from Layout look and use Skip Dialog Position and Skip Button Format; the card's own options do not apply to them."
+msgid "How the skip dialog is built. Card is the dialog of earlier versions, with its presets and every option below. The others are new: Corner slab (a slab in the corner with the bar along its top), Dial (the time left as a ring), Cinema band (a band across the screen), Float (large text straight on the picture), Split (a big Skip tile that fills up), Timeline (where you are in the segment and where Skip lands) and Side rail (a tab on the side of the screen). Full mode shows the large form of a layout, Compact Full the small one; Minimal keeps its chip. The new layouts take their colours from Layout look and use Skip Dialog Position and Skip Button Format; the card's own options do not apply to them. Further layouts: Where you'll land and Filmstrip (frames of the video, from its thumbnails), Letterbox, Caption, Segment map, Logo card and Big count."
+msgstr "How the skip dialog is built. Card is the dialog of earlier versions, with its presets and every option below. The others are new: Corner slab (a slab in the corner with the bar along its top), Dial (the time left as a ring), Cinema band (a band across the screen), Float (large text straight on the picture), Split (a big Skip tile that fills up), Timeline (where you are in the segment and where Skip lands) and Side rail (a tab on the side of the screen). Full mode shows the large form of a layout, Compact Full the small one; Minimal keeps its chip. The new layouts take their colours from Layout look and use Skip Dialog Position and Skip Button Format; the card's own options do not apply to them. Further layouts: Where you'll land and Filmstrip (frames of the video, from its thumbnails), Letterbox, Caption, Segment map, Logo card and Big count."
 
 msgctxt "#49012"
 msgid "Layout look"
@@ -3806,8 +3806,8 @@ msgid "Popup layout"
 msgstr "Popup layout"
 
 msgctxt "#49042"
-msgid "How the next episode popup is built. Card is the popup of earlier versions, with its looks and every option of this page. The others are new: Poster card (the poster at the left), Picture slab (a slab in the corner with the picture across it), Play ring (the countdown as a ring on the picture), Lower third (a band across the screen), Float (large text straight on the video) and Side rail (a tab on the side of the screen). The new layouts take their colours from Layout look and use Popup position and Default button; Popup look, the colour rows, Popup size and the picture rows are for the Card."
-msgstr "How the next episode popup is built. Card is the popup of earlier versions, with its looks and every option of this page. The others are new: Poster card (the poster at the left), Picture slab (a slab in the corner with the picture across it), Play ring (the countdown as a ring on the picture), Lower third (a band across the screen), Float (large text straight on the video) and Side rail (a tab on the side of the screen). The new layouts take their colours from Layout look and use Popup position and Default button; Popup look, the colour rows, Popup size and the picture rows are for the Card."
+msgid "How the next episode popup is built. Card is the popup of earlier versions, with its looks and every option of this page. The others are new: Poster card (the poster at the left), Picture slab (a slab in the corner with the picture across it), Play ring (the countdown as a ring on the picture), Lower third (a band across the screen), Float (large text straight on the video) and Side rail (a tab on the side of the screen). The new layouts take their colours from Layout look and use Popup position and Default button; Popup look, the colour rows, Popup size and the picture rows are for the Card. Further layouts: Where you'll start (Play begins after the next episode's recap and intro), Filmstrip, Letterbox, Caption, Season map, Logo card and Big count."
+msgstr "How the next episode popup is built. Card is the popup of earlier versions, with its looks and every option of this page. The others are new: Poster card (the poster at the left), Picture slab (a slab in the corner with the picture across it), Play ring (the countdown as a ring on the picture), Lower third (a band across the screen), Float (large text straight on the video) and Side rail (a tab on the side of the screen). The new layouts take their colours from Layout look and use Popup position and Default button; Popup look, the colour rows, Popup size and the picture rows are for the Card. Further layouts: Where you'll start (Play begins after the next episode's recap and intro), Filmstrip, Letterbox, Caption, Season map, Logo card and Big count."
 
 msgctxt "#49043"
 msgid "The look of the new popup layouts, after the skin Aeon Fuse: Fused Glass Dark, Fused Glass Frost, Fused Glass Clear, Fused Glass style, Aeon or Aeon Glass. The Card layout does not use it; it has Popup look."
@@ -4640,3 +4640,67 @@ msgstr "Small video above the timeline"
 msgctxt "#49238"
 msgid "List and drawer: the video plays small above the timeline, with nothing of it under the panels. Off: the video fills the screen behind the editor."
 msgstr "List and drawer: the video plays small above the timeline, with nothing of it under the panels. Off: the video fills the screen behind the editor."
+
+msgctxt "#49239"
+msgid "You land at"
+msgstr "You land at"
+
+msgctxt "#49240"
+msgid "Lands at"
+msgstr "Lands at"
+
+msgctxt "#49241"
+msgid "Skips"
+msgstr "Skips"
+
+msgctxt "#49242"
+msgid "Play"
+msgstr "Play"
+
+msgctxt "#49243"
+msgid "Back cancels"
+msgstr "Back cancels"
+
+msgctxt "#49244"
+msgid "Play from %s"
+msgstr "Play from %s"
+
+msgctxt "#49245"
+msgid "from %s"
+msgstr "from %s"
+
+msgctxt "#49246"
+msgid "Its first scene, after the recap and intro"
+msgstr "Its first scene, after the recap and intro"
+
+msgctxt "#49247"
+msgid "Its first scene, after the recap"
+msgstr "Its first scene, after the recap"
+
+msgctxt "#49248"
+msgid "Its first scene, after the intro"
+msgstr "Its first scene, after the intro"
+
+msgctxt "#49249"
+msgid "The recap and intro will be skipped"
+msgstr "The recap and intro will be skipped"
+
+msgctxt "#49250"
+msgid "The recap will be skipped"
+msgstr "The recap will be skipped"
+
+msgctxt "#49251"
+msgid "The intro will be skipped"
+msgstr "The intro will be skipped"
+
+msgctxt "#49252"
+msgid "Season %d · next"
+msgstr "Season %d · next"
+
+msgctxt "#49253"
+msgid "%d of %d left"
+msgstr "%d of %d left"
+
+msgctxt "#49254"
+msgid "Back closes"
+msgstr "Back closes"

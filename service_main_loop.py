@@ -174,6 +174,7 @@ def _parse_segments_with_deferred_probe(ctx: ServiceLoopBindings, video, current
             import skip_canvas_dialog
 
             skip_canvas_dialog.warm()
+            skip_canvas_dialog.skip_canvas_extras.prepare(video, ctx.monitor.current_segments)
         except Exception as exc:
             log("⚠️ Skip dialog warm-up failed: %s" % exc)
     ctx.log_if_changed(

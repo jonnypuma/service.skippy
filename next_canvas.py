@@ -32,6 +32,14 @@ DESIGNS = (
     ("TakeVideo", "NTake", "Takeover + video", "F"),  # Takeover with what is playing small at the top right
     ("Queue", "NQueue", "Queue", "G"),
     ("Rail", "NRail", "Side rail", "H"),
+    # the designs of round 4 (next_canvas_ideas.py)
+    ("Landing", "NLanding", "Where you'll start", "I"),
+    ("Filmstrip", "NFilm", "Filmstrip", "J"),
+    ("Letterbox", "NLetter", "Letterbox", "K"),
+    ("Caption", "NCaption", "Caption", "L"),
+    ("SeasonMap", "NSeason", "Season map", "M"),
+    ("Logo", "NLogo", "Logo card", "N"),
+    ("BigCount", "NCount", "Big count", "O"),
     ("Poster", "NCard", "Poster card", "A"),  # the Card with the show's poster for its picture
 )
 DRAWN = {stored: design for stored, design, _name, _letter in DESIGNS}
@@ -105,6 +113,21 @@ class Texts:
     kicker: str = ""
     skip_word: str = ""
     ending: str = ""
+    # the designs of next_canvas_ideas.py
+    play_word: str = "Play"
+    back_hint: str = "Back cancels"
+    episode_short: str = "E3"
+    aspect: float = 2.39
+    start_thumb: str = ""  # Where you'll start: the frame where the episode starts
+    start_note: str = "Its first scene, after the recap · from 0:46"
+    skip_note: str = "The recap and intro will be skipped"
+    play_from: str = "Play from 0:46"  # "" when there is nothing to skip at the start
+    from_text: str = "from 0:46"
+    start_at: float = 0.0  # seconds: where Play starts the episode (0: at its start)
+    strip: tuple = ()  # Filmstrip: frames across the next episode
+    season: tuple = ()  # Season map: ``(episode number, watched | current | next | todo)``
+    season_text: str = "Season 1 · next"
+    left_text: str = "6 of 8 left"
 
 
 def _c(text, look) -> str:
@@ -963,3 +986,9 @@ def draw(options, texts) -> cv.Drawing:
         if options.size == "Full":
             options = cv.dataclasses.replace(options, zoom=100, place="BottomLeft")
     return cv.draw(options, texts)
+
+
+# the round 4 designs register themselves (their module needs this one, so it comes last)
+import next_canvas_ideas  # noqa: E402
+
+next_canvas_ideas.register()

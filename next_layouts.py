@@ -38,9 +38,17 @@ LAYOUT_NAMES = (
     ("Queue", "Queue"),  # the next three episodes side by side
     ("Rail", "Side rail"),
     ("Poster", "Poster card"),  # the Card with the show's poster for its picture
+    ("Landing", "Where you'll start"),  # the first scene after the recap; Play starts there
+    ("Filmstrip", "Filmstrip"),  # scenes across the next episode
+    ("Letterbox", "Letterbox"),  # in the black bar under a wide picture
+    ("Caption", "Caption"),  # one line, set like a subtitle
+    ("SeasonMap", "Season map"),
+    ("Logo", "Logo card"),
+    ("BigCount", "Big count"),
 )
 # the layouts Skippy draws itself: every one but the popup of earlier versions
-DRAWN_LAYOUTS = ("CardA", "Slab", "Ring", "Band", "Float", "Takeover", LAYOUT_TAKE_VIDEO, "Queue", "Rail", "Poster")
+DRAWN_LAYOUTS = ("CardA", "Slab", "Ring", "Band", "Float", "Takeover", LAYOUT_TAKE_VIDEO, "Queue", "Rail", "Poster",
+                 "Landing", "Filmstrip", "Letterbox", "Caption", "SeasonMap", "Logo", "BigCount")
 LAYOUTS = tuple(stored for stored, _name in LAYOUT_NAMES)
 NEW_LAYOUTS = LAYOUTS[1:]
 # What a new installation shows: the drawn Card in Fused Glass Dark (the user's choice, 2026-11-19).
@@ -48,7 +56,8 @@ NEW_LAYOUTS = LAYOUTS[1:]
 DEFAULT_LAYOUT = "CardA"
 DEFAULT_LOOK = sl.DEFAULT_SKIP_LOOK
 # popup layouts whose texts and buttons sit straight on the video
-BARE_LAYOUTS = ("Ring", "Band", "Float", "Takeover", LAYOUT_TAKE_VIDEO)
+BARE_LAYOUTS = ("Ring", "Band", "Float", "Takeover", LAYOUT_TAKE_VIDEO, "Letterbox", "Caption", "SeasonMap", "Logo",
+                "BigCount")
 
 # Control ids shared by every layout file.
 ID_ROOT = 5200

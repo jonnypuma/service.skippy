@@ -13,6 +13,7 @@ import xbmc
 
 import skip_canvas as cv
 import skip_canvas_draw as draw
+import skip_canvas_extras
 import skip_layout_dialog as layouts
 import skip_layouts as sl
 from addon_skin_resolution import reconcile_window_xml_skin_resolution
@@ -179,6 +180,9 @@ def tick(canvas, heading, kicker, countdown, seconds_left) -> None:
     # the small forms that write the time left in a line of their own
     canvas.set_text("countdown_line", "%s [B]%s[/B]" % (cv._caps(kicker, look), countdown))
     canvas.set_text("ends_line", cv._caps("%s %s" % (cv.Texts.ends_in, countdown), look))
+    _control, op = canvas.by_key.get("back_line") or (None, None)
+    if op:  # Caption: what Back does, then the time
+        canvas.set_text("back_line", "%s · %s" % (op["text"].split(" · ")[0], countdown))
     canvas.set_text("seconds", str(max(0, int(seconds_left))))
 
 
@@ -261,6 +265,8 @@ class SkipCanvasDialog(layouts.SkipLayoutDialog):
                 block = ""
         texts = texts_from(found, remaining, nested, self._duration_text(playhead), self._percent_at(playhead) or 0.0,
                            now=sl.clock(playhead), land=sl.clock(land) if land else "", block=block)
+        # the frames, the segment map, the logo, the picture's shape: for the designs that show them
+        skip_canvas_extras.fill(addon, texts, layout.name, self.player, self.segment, land)
         if options.background == "Fanart":
             # Background Fanart: the picture of what is playing (a show's own fanart before the episode's)
             texts.fanart = playing_fanart()

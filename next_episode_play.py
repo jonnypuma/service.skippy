@@ -32,6 +32,9 @@ def play_next(next_episode, *, resume=True) -> bool:
     (the same two ways Up Next does it).
     """
     source = next_episode.get("source")
+    # Where you'll start: begin after the next episode's recap and intro
+    start_at = float(next_episode.get("start_at") or 0)
+    leaving = _playing_file() if start_at else ""
     if source == SOURCE_PLAYLIST:
         response = jsonrpc(
             "Player.GoTo",
@@ -45,7 +48,7 @@ def play_next(next_episode, *, resume=True) -> bool:
             "Player.Open",
             {
                 "item": {"episodeid": next_episode.get("episodeid")},
-                "options": {"resume": bool(resume)},
+                "options": {"resume": _time(start_at) if start_at else bool(resume)},
             },
         )
     elif source == SOURCE_MOVIE:
@@ -63,7 +66,49 @@ def play_next(next_episode, *, resume=True) -> bool:
     ok = bool(response) and not response.get("error")
     if not ok:
         log_error("Next episode: Kodi refused to start %s: %s" % (source, response))
+    elif start_at and source not in (SOURCE_LIBRARY, SOURCE_MOVIE):
+        # a playlist entry or an add-on's episode cannot be opened at a time: go there once it plays
+        _seek_when_playing(leaving, start_at)
     return ok
+
+
+def _time(seconds) -> dict:
+    whole = int(seconds)
+    return {"hours": whole // 3600, "minutes": whole // 60 % 60, "seconds": whole % 60,
+            "milliseconds": int(round((seconds - whole) * 1000)) % 1000}
+
+
+def _playing_file() -> str:
+    try:
+        import xbmc
+
+        return xbmc.Player().getPlayingFile()
+    except Exception:
+        return ""
+
+
+def _seek_when_playing(leaving, start_at, tries=60, wait=0.5) -> None:
+    """Seek the next episode to ``start_at`` as soon as another file than ``leaving`` plays."""
+
+    def work():
+        try:
+            import xbmc
+
+            player = xbmc.Player()
+            for _try in range(tries):
+                time.sleep(wait)
+                try:
+                    if player.isPlayingVideo() and player.getPlayingFile() != leaving:
+                        if player.getTime() < start_at - 1:
+                            player.seekTime(start_at)
+                            log("Next episode: started at %.0f s, after the recap and intro" % start_at)
+                        return
+                except RuntimeError:
+                    continue  # between the two files
+        except Exception as exc:
+            log_error("Next episode: moving past the recap failed: %s" % exc)
+
+    threading.Thread(target=work, daemon=True).start()
 
 
 def _play_provider_item(item):

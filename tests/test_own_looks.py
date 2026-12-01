@@ -22,10 +22,10 @@ def luma(argb) -> float:
 
 
 class OwnLookTests(unittest.TestCase):
-    def test_there_are_twelve_after_the_six_of_the_skin(self):
+    def test_there_are_fourteen_after_the_six_of_the_skin(self):
         self.assertEqual(len(sl.FUSE_LOOKS), 6)
         self.assertEqual(sl.OWN_LOOKS, ("neon", "paper", "sunset", "ocean", "brutal", "term", "line", "luxe",
-                                        "pastel", "gloss", "mono", "vhs"))
+                                        "pastel", "gloss", "mono", "vhs", "hc", "oled"))
         self.assertEqual(sl.LOOKS, sl.FUSE_LOOKS + sl.OWN_LOOKS)
         self.assertEqual(sl.DEFAULT_LOOK, "fgf")
 
@@ -65,6 +65,8 @@ class OwnLookTests(unittest.TestCase):
         from PIL import Image
 
         for code in sl.OWN_LOOKS:
+            if code == "oled":
+                continue  # its focus is a thin outline, not a plate: nothing lights up
             for bare in (False, True):
                 props = sl.properties(code, "1080i", bare)
                 with Image.open(os.path.join(MEDIA, props["skl_focus"])) as picture:
@@ -77,11 +79,12 @@ class OwnLookTests(unittest.TestCase):
         self.assertEqual(sl.BARE_LAYOUTS, ("Dial", "Band", "Float"))
         self.assertTrue(sl.is_bare("Float"))
         self.assertFalse(sl.is_bare("Slab"))
-        self.assertEqual(nl.BARE_LAYOUTS, ("Ring", "Band", "Float", "Takeover", "TakeVideo"))
+        self.assertEqual(nl.BARE_LAYOUTS, ("Ring", "Band", "Float", "Takeover", "TakeVideo", "Letterbox",
+                                           "Caption", "SeasonMap", "Logo", "BigCount"))
 
     def test_presets_of_own_looks_keep_their_own_bar(self):
         presets = dict(sp.layout_presets())
-        self.assertEqual(len(presets), len(sl.NEW_LAYOUTS) * 18)
+        self.assertEqual(len(presets), len(sl.NEW_LAYOUTS) * 20)
         self.assertEqual(presets["Dial" + sp.LAYOUT_PRESET_SEP + "Neon"][sl.KEY_BAR_COLOR], sl.BAR_LOOK)
         self.assertEqual(presets["Dial" + sp.LAYOUT_PRESET_SEP + "Aeon"][sl.KEY_BAR_COLOR], sl.BAR_TYPE)
         for name, values in presets.items():

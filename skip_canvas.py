@@ -158,6 +158,7 @@ class Texts:
     close: str = "Close"
     left: str = "left"  # under the time in a ring
     skip_word: str = "Skip"  # on a tile
+    back_closes: str = "Back closes"  # Caption
     rest: str = "Episode"  # Timeline: what follows the segment Skip lands in
     t0: str = "0:46"  # Timeline: start of the segment, the playhead, the end of the line
     now: str = "1:32"
@@ -166,6 +167,16 @@ class Texts:
     ends_in: str = "ends in"
     seconds: str = "42"  # the short time in a small ring
     fanart: str = ""  # Background Fanart: the picture of what is playing
+    # the designs of skip_canvas_ideas.py
+    land_thumb: str = ""  # Where you'll land: the frame where Skip arrives
+    strip: tuple = ()  # Filmstrip: frames across the segment, the last one where Skip arrives
+    segments: tuple = ()  # Segment map: ``(from, to, colour, name, current)``, from and to as shares of the file
+    logo: str = ""  # Logo card: the show's clearlogo
+    title: str = ""  # Logo card: the show's name, where there is no clearlogo
+    aspect: float = 2.39  # Letterbox: the picture's width over its height
+    land_word: str = "You land at"
+    lands_word: str = "Lands at"
+    skips_word: str = "Skips"
     percent: float = 52.0
 
 
@@ -1355,7 +1366,7 @@ def names_type(options, texts) -> bool:
     """Whether the drawing says the segment type somewhere besides the Skip button. Then the button
     says Skip alone: the type is written once."""
     kicker = (texts.kicker or "").strip().lower()
-    if not kicker or not texts.skip_word or options.size == "Minimal":
+    if not kicker or not texts.skip_word or options.size == "Minimal" or options.design in ("Caption", "Logo"):
         return False
     if kicker in (texts.ending or "").lower():
         return True
@@ -1375,9 +1386,15 @@ def adjusted(look, options) -> dict:
     return look
 
 
+def rule_of(design, size="") -> dict:
+    """What a design fixes: the rule of this size of it, else the design's."""
+    found = RULES.get((design, size))
+    return found if found is not None else RULES.get(design, {})
+
+
 def draw(options: Options, texts: Texts) -> Drawing:
     """The finished drawing in screen pixels (1920 x 1080), placed where the options say."""
-    rule = RULES.get(options.design, {})
+    rule = rule_of(options.design, options.size)
     corners = rule.get("corners") or options.corners
     look = looks.look(options.look, corners)
     look = adjusted(look, options)
@@ -1400,7 +1417,7 @@ def draw(options: Options, texts: Texts) -> Drawing:
     finally:
         _TEXT = 1.0
     scale = looks.SCALE
-    seen = max(0.3, options.zoom / 100.0)
+    seen = max(0.3, rule.get("zoom", options.zoom) / 100.0)
     if rule.get("bare"):
         # the small pictures that lie on the video beside its texts get the same dark line around them
         for op in found.ops:
@@ -1409,8 +1426,8 @@ def draw(options: Options, texts: Texts) -> Drawing:
     for op in found.ops:
         # a picture cannot be drawn lower than twice its border: a low card takes the slot with the smaller one
         if op.get("slot") == "plate" and op["rect"][3] < 2 * BORDERS["1080"]["plate"]:
-            if look["r"] == 0:
-                op["slot"] = "plate_h"  # a square card: a small border does
+            if look["r"] == 0 or options.look == "hc":
+                op["slot"] = "plate_h"  # a square card: a small border does (High contrast keeps its square corners)
             else:
                 op["slot"] = "plate_c" if op["rect"][3] >= 2 * BORDERS["1080"]["plate_c"] else "plate_m"
     plate = next((op for op in found.ops if str(op.get("slot", "")).startswith("plate")), None)
@@ -1451,7 +1468,7 @@ def draw(options: Options, texts: Texts) -> Drawing:
         out.left = (SCREEN_W - out.width) / 2.0
         out.top = foot if place_name(options.place).startswith("Top") else SCREEN_H - foot - out.height
     else:
-        place = place_name(options.place)
+        place = place_name(rule.get("place") or options.place)
         if rule.get("centre"):
             place = "Top" if place.startswith("Top") else "Bottom"
         elif rule.get("edge") and not found.lift:
@@ -1532,3 +1549,9 @@ def ink(look, which, focused) -> tuple:
 def picture(code, corners, part, folder) -> str:
     """The picture of a look's part: ``plate``, ``box``, ``chip``, ``btn``, ``foc``, ``pill``, ``pillfoc``."""
     return "cv_%s%s_%s_%s.png" % (code if code in looks.LOOKS else "fgf", looks.corner_key(code, corners), part, folder)
+
+
+# the further designs register themselves (their module needs this one, so it comes last)
+import skip_canvas_ideas  # noqa: E402
+
+skip_canvas_ideas.register()

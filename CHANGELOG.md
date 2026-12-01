@@ -1,5 +1,15 @@
 # Changelog
 
+## [8.34.0] - 2026-11-30
+
+### Added
+
+- **Seven new skip dialog layouts**, each in Full, Compact and Minimal: **Where you'll land** (the frame where Skip arrives), **Filmstrip** (frames across the segment, the playhead moving through them), **Letterbox** (the whole dialog in the black bar under a wide picture), **Caption** (one line set like a subtitle), **Segment map** (the whole episode as a strip with every segment in its type colour), **Logo card** (the show's logo as the headline) and **Big count** (the time left in very large figures).
+- **The same seven for Up Next**: **Where you'll start** (the next episode's first scene), **Filmstrip** (scenes across it), **Letterbox**, **Caption**, **Season map** (the season's episodes: watched, playing, next), **Logo card** and **Big count**.
+- **Where you'll start begins the next episode after its recap and intro.** With this layout, Play and the countdown start the next episode where a recap or intro that opens it ends (an intro that comes after a first scene is left to the skip dialog, and a saved position further on is kept). The button says so: *Play from 0:46*. No other layout changes where an episode starts.
+- **Two new looks:** **High contrast** (black, a heavy white border, yellow focus, larger text) and **OLED night** (pure black, hairlines, dim text, a thin amber outline for the focus).
+- The frames come from the video's thumbnails (a `.bif` file or a `.trickplay` folder next to it). Without them a design shows its plain form. The skip dialog's frames are cut when playback starts, so the dialog is not kept waiting.
+
 ## [8.33.4] - 2026-11-20
 
 ### Fixed

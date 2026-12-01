@@ -16,6 +16,7 @@ import types
 import xbmc
 
 import next_canvas as nc
+import next_canvas_extras
 import next_episode_dialog as base
 import next_layouts as nl
 import skip_canvas as cv
@@ -180,6 +181,7 @@ def tick(canvas, shown, secs) -> None:
     """Write the time left wherever a design shows it (the popup every second, the Studio's preview as it plays)."""
     canvas.set_text("countdown", shown)
     canvas.set_text("skip_time", shown)
+    canvas.set_text("secs_digits", str(secs))  # Big count: the seconds in large figures
     # every line that has the time left in it is written again from its template
     for key, (_control, op) in list(canvas.by_key.items()):
         if op and op.get("fmt") and not str(key).startswith("shade:"):
@@ -243,6 +245,7 @@ def preload(addon, episode) -> dict:
     _READY.update(key=_episode_key(episode), queue=queue)
     options = options_for(addon, draft, design)
     texts = texts_for(addon, episode, "0:45", 45, 100.0, queue=queue or None)
+    next_canvas_extras.fill(addon, texts, design, episode)  # (frames of the video are cut here, ahead of time)
     nc.draw(options, texts)
     pictures = [episode.get(name) for name in ("thumb", "fanart", "poster", "logo")]
     pictures += [item.get("thumb") or item.get("fanart") for item in queue]
@@ -286,6 +289,14 @@ class NextCanvasDialog(base.NextEpisodeDialog):
                               self._bar_percent(head) or 0.0, self.still_watching, queue=self._nc_queue)
             if not _yes(reader(self.addon, self.draft)("logo")):
                 texts.logo = ""
+            next_canvas_extras.fill(self.addon, texts, self._nc_design, self.next_episode)
+            if self.still_watching:
+                texts.play_word, texts.play_from, texts.start_at = texts.play, "", 0.0
+            # Where you'll start: Play, and the countdown running out, begin after the recap and intro
+            if texts.start_at and self._nc_design == "NLanding":
+                self.next_episode["start_at"] = texts.start_at
+            else:
+                self.next_episode.pop("start_at", None)
             folder = "720" if str(self._skin_resolution).startswith("720") else "1080"
             media = os.path.join(self.addon.getAddonInfo("path"), "resources", "skins", "default", "media")
             self._canvas = draw.Canvas(self, folder, media)

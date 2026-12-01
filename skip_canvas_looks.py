@@ -120,6 +120,16 @@ LOOKS = {
                  foc_edge=white(1), foc_ink=rgb("0A0A3A"), foc_acc=rgb("0A0A3A"), acc=rgb("3BFF6F"), track=white(.30),
                  ink2=rgb("3BFF6F"), ink3=white(.7), nest=NONE, nest_edge=white(.5), chip=rgb("3BFF6F", .3), caps=True,
                  shadow=False, fringe=True),
+    # High contrast: solid black in white frames, yellow focus and bar, nothing see-through
+    "hc": _look(ov=(0, 0, 0), ova=0.9, r=6, ri=4, rb=4, pad=12, gap=12, tp=26, plate=rgb("000000"), plate_edge=white(1),
+                plate_stroke=5, btn=rgb("000000"), btn_edge=white(1), btn_stroke=4, foc=rgb("FFD500"), foc_edge=rgb("FFD500"),
+                foc_ink=rgb("000000"), foc_acc=rgb("000000"), acc=rgb("FFD500"), track=rgb("444444"), ink2=white(1),
+                ink3=white(.86), nest=NONE, nest_edge=white(1), chip=rgb("FFD500"), chip_ink=rgb("000000"), shadow=False),
+    # OLED night: pure black, hairlines, dimmed type; the focus is a thin amber line
+    "oled": _look(ov=(0, 0, 0), ova=0.6, r=18, ri=12, rb=12, pad=12, plate=rgb("000000"), plate_edge=white(.14), btn=NONE,
+                  btn_edge=white(.18), btn_ink=white(.45), foc=(0, 0, 0, 0), foc_edge=rgb("8A6F32"), foc_ink=rgb("B79A57"),
+                  foc_acc=rgb("B79A57"), acc=rgb("8A6F32"), track=white(.10), ink=white(.66), ink2=white(.45), ink3=white(.34),
+                  nest=NONE, nest_edge=white(.10), chip=white(.08), shadow=False),
 }
 CODES = tuple(LOOKS)
 

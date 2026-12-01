@@ -216,6 +216,7 @@ class NextStudio(xbmcgui.WindowXMLDialog):
     def _refresh_preview(self):
         """Draw the popup of the draft on the small screen (a drawn design), or say why there is none."""
         import next_canvas_dialog as ncd
+        import next_canvas_extras
         import skip_canvas_draw as cvdraw
 
         addon, draft = self.addon, self._draft
@@ -236,6 +237,7 @@ class NextStudio(xbmcgui.WindowXMLDialog):
             texts = ncd.texts_for(addon, episode, "0:20", 20, 55.0, queue=[episode] * 3 if design == "NQueue" else None)
             if not ns.yes(draft.get(nc.PREFIX + "logo")):
                 texts.logo = ""
+            next_canvas_extras.sample(addon, texts, design, os.path.join(addon.getAddonInfo("path") or "", "fanart.png"))
             if self._canvas is None:
                 folder = "720" if str(self._skin_resolution).startswith("720") else "1080"
                 media = os.path.join(addon.getAddonInfo("path") or "", "resources", "skins", "default", "media")

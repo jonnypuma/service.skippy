@@ -3716,8 +3716,8 @@ msgid "Skip dialog layout"
 msgstr "Disposizione della finestra di salto"
 
 msgctxt "#49011"
-msgid "How the skip dialog is built. Card is the dialog of earlier versions, with its presets and every option below. The others are new: Corner slab (a slab in the corner with the bar along its top), Dial (the time left as a ring), Cinema band (a band across the screen), Float (large text straight on the picture), Split (a big Skip tile that fills up), Timeline (where you are in the segment and where Skip lands) and Side rail (a tab on the side of the screen). Full mode shows the large form of a layout, Compact Full the small one; Minimal keeps its chip. The new layouts take their colours from Layout look and use Skip Dialog Position and Skip Button Format; the card's own options do not apply to them."
-msgstr "Come è costruita la finestra di salto. Card è la finestra delle versioni precedenti, con i suoi preset e tutte le opzioni qui sotto. Le altre sono nuove: Corner slab (una lastra nell'angolo con la barra lungo il bordo superiore), Dial (il tempo rimanente come anello), Cinema band (una fascia su tutto lo schermo), Float (testo grande direttamente sull'immagine), Split (un grande riquadro Salta che si riempie), Timeline (dove ti trovi nel segmento e dove porta Salta) e Side rail (una linguetta sul lato dello schermo). La modalità Completa mostra la forma grande di una disposizione, Completa compatta quella piccola; Minima mantiene la sua etichetta. Le nuove disposizioni prendono i colori da Aspetto della disposizione e usano la posizione della finestra e il formato del pulsante; le opzioni proprie della scheda non valgono per loro."
+msgid "How the skip dialog is built. Card is the dialog of earlier versions, with its presets and every option below. The others are new: Corner slab (a slab in the corner with the bar along its top), Dial (the time left as a ring), Cinema band (a band across the screen), Float (large text straight on the picture), Split (a big Skip tile that fills up), Timeline (where you are in the segment and where Skip lands) and Side rail (a tab on the side of the screen). Full mode shows the large form of a layout, Compact Full the small one; Minimal keeps its chip. The new layouts take their colours from Layout look and use Skip Dialog Position and Skip Button Format; the card's own options do not apply to them. Further layouts: Where you'll land and Filmstrip (frames of the video, from its thumbnails), Letterbox, Caption, Segment map, Logo card and Big count."
+msgstr "Come è costruita la finestra di salto. Card è la finestra delle versioni precedenti, con i suoi preset e tutte le opzioni qui sotto. Le altre sono nuove: Corner slab (una lastra nell'angolo con la barra lungo il bordo superiore), Dial (il tempo rimanente come anello), Cinema band (una fascia su tutto lo schermo), Float (testo grande direttamente sull'immagine), Split (un grande riquadro Salta che si riempie), Timeline (dove ti trovi nel segmento e dove porta Salta) e Side rail (una linguetta sul lato dello schermo). La modalità Completa mostra la forma grande di una disposizione, Completa compatta quella piccola; Minima mantiene la sua etichetta. Le nuove disposizioni prendono i colori da Aspetto della disposizione e usano la posizione della finestra e il formato del pulsante; le opzioni proprie della scheda non valgono per loro. Altri layout: Where you'll land e Filmstrip (fotogrammi del video, dalle sue miniature), Letterbox, Caption, Segment map, Logo card e Big count."
 
 msgctxt "#49012"
 msgid "Layout look"
@@ -3812,8 +3812,8 @@ msgid "Popup layout"
 msgstr "Disposizione del popup"
 
 msgctxt "#49042"
-msgid "How the next episode popup is built. Card is the popup of earlier versions, with its looks and every option of this page. The others are new: Poster card (the poster at the left), Picture slab (a slab in the corner with the picture across it), Play ring (the countdown as a ring on the picture), Lower third (a band across the screen), Float (large text straight on the video) and Side rail (a tab on the side of the screen). The new layouts take their colours from Layout look and use Popup position and Default button; Popup look, the colour rows, Popup size and the picture rows are for the Card."
-msgstr "Come è costruito il popup del prossimo episodio. Card è il popup delle versioni precedenti, con i suoi aspetti e tutte le opzioni di questa pagina. Le altre sono nuove: Poster card (la locandina a sinistra), Picture slab (una lastra nell'angolo con l'immagine per tutta la larghezza), Play ring (il conto alla rovescia come anello sull'immagine), Lower third (una fascia su tutto lo schermo), Float (testo grande direttamente sul video) e Side rail (una linguetta sul lato dello schermo). Le nuove disposizioni prendono i colori da Aspetto della disposizione e usano la posizione e il pulsante predefinito; l'aspetto, le righe dei colori, la dimensione e le righe dell'immagine valgono per Card."
+msgid "How the next episode popup is built. Card is the popup of earlier versions, with its looks and every option of this page. The others are new: Poster card (the poster at the left), Picture slab (a slab in the corner with the picture across it), Play ring (the countdown as a ring on the picture), Lower third (a band across the screen), Float (large text straight on the video) and Side rail (a tab on the side of the screen). The new layouts take their colours from Layout look and use Popup position and Default button; Popup look, the colour rows, Popup size and the picture rows are for the Card. Further layouts: Where you'll start (Play begins after the next episode's recap and intro), Filmstrip, Letterbox, Caption, Season map, Logo card and Big count."
+msgstr "Come è costruito il popup del prossimo episodio. Card è il popup delle versioni precedenti, con i suoi aspetti e tutte le opzioni di questa pagina. Le altre sono nuove: Poster card (la locandina a sinistra), Picture slab (una lastra nell'angolo con l'immagine per tutta la larghezza), Play ring (il conto alla rovescia come anello sull'immagine), Lower third (una fascia su tutto lo schermo), Float (testo grande direttamente sul video) e Side rail (una linguetta sul lato dello schermo). Le nuove disposizioni prendono i colori da Aspetto della disposizione e usano la posizione e il pulsante predefinito; l'aspetto, le righe dei colori, la dimensione e le righe dell'immagine valgono per Card. Altri layout: Where you'll start (la riproduzione inizia dopo il riassunto e la sigla del prossimo episodio), Filmstrip, Letterbox, Caption, Season map, Logo card e Big count."
 
 msgctxt "#49043"
 msgid "The look of the new popup layouts, after the skin Aeon Fuse: Fused Glass Dark, Fused Glass Frost, Fused Glass Clear, Fused Glass style, Aeon or Aeon Glass. The Card layout does not use it; it has Popup look."
@@ -4646,3 +4646,67 @@ msgstr "Video piccolo sopra la linea del tempo"
 msgctxt "#49238"
 msgid "List and drawer: the video plays small above the timeline, with nothing of it under the panels. Off: the video fills the screen behind the editor."
 msgstr "Elenco e cassetto: il video scorre in piccolo sopra la linea del tempo, nulla sotto i pannelli. Disattivato: il video riempie lo schermo dietro l'editor."
+
+msgctxt "#49239"
+msgid "You land at"
+msgstr "Arrivi a"
+
+msgctxt "#49240"
+msgid "Lands at"
+msgstr "Arriva a"
+
+msgctxt "#49241"
+msgid "Skips"
+msgstr "Salta"
+
+msgctxt "#49242"
+msgid "Play"
+msgstr "Riproduci"
+
+msgctxt "#49243"
+msgid "Back cancels"
+msgstr "Indietro annulla"
+
+msgctxt "#49244"
+msgid "Play from %s"
+msgstr "Riproduci da %s"
+
+msgctxt "#49245"
+msgid "from %s"
+msgstr "da %s"
+
+msgctxt "#49246"
+msgid "Its first scene, after the recap and intro"
+msgstr "La sua prima scena, dopo il riassunto e la sigla"
+
+msgctxt "#49247"
+msgid "Its first scene, after the recap"
+msgstr "La sua prima scena, dopo il riassunto"
+
+msgctxt "#49248"
+msgid "Its first scene, after the intro"
+msgstr "La sua prima scena, dopo la sigla"
+
+msgctxt "#49249"
+msgid "The recap and intro will be skipped"
+msgstr "Il riassunto e la sigla verranno saltati"
+
+msgctxt "#49250"
+msgid "The recap will be skipped"
+msgstr "Il riassunto verrà saltato"
+
+msgctxt "#49251"
+msgid "The intro will be skipped"
+msgstr "La sigla verrà saltata"
+
+msgctxt "#49252"
+msgid "Season %d · next"
+msgstr "Stagione %d · il prossimo"
+
+msgctxt "#49253"
+msgid "%d of %d left"
+msgstr "%d di %d rimasti"
+
+msgctxt "#49254"
+msgid "Back closes"
+msgstr "Indietro chiude"
