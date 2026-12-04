@@ -11,7 +11,7 @@ from __future__ import annotations
 import skip_canvas as cv
 
 NAMES = (("Landing", "Where you'll land"), ("Filmstrip", "Filmstrip"), ("Letterbox", "Letterbox"), ("Caption", "Caption"),
-         ("Map", "Segment map"), ("Logo", "Logo card"), ("Count", "Big count"))
+         ("Map", "Segment map"), ("Logo", "Logo card"), ("Count", "Big count"), ("Edge", "Edge line"))
 NUMERAL_W = 0.62  # a digit picture's width for each pixel of its height
 COLON_W = 0.30
 
@@ -514,7 +514,47 @@ def count_minimal(look, texts, options):
     return _count_row(look, texts, options, 60.0)
 
 
+# --- Edge line -----------------------------------------------------------------------------------
+def _edge(look, texts, options, bar, size, tail):
+    """No panel: a line along the whole foot of the screen that drains, with a word at its end."""
+    look = cv.bare_look(look)
+    ops = []
+    row = size * 1.5
+    height = row + 8 + bar
+    after = "%s · OK" % texts.countdown if tail == "time" else tail
+    after_w = cv.estimate(after, size * 0.8) + 16 if after else 0.0
+    word = cv._caps(texts.skip, look)
+    word_w = cv.estimate(word, size, True) + 16
+    right = 1920.0 - 42
+    left = right - after_w - word_w
+    ops.append({"t": "button", "which": "skip", "rect": (left - 12, 0.0, word_w + after_w + 24, row), "bare": True})
+    text(ops, (left, 0.0, word_w, row), word, size, (255, 255, 255, 255), bold=True, shadow=True, key="skip_label")
+    if after:
+        if tail == "time":
+            ops.append({"t": "text", "rect": (right - after_w, 0.0, after_w, row), "text": after, "size": size * 0.8,
+                        "color": (255, 255, 255, 170), "align": "r", "shadow": True, "key": "countdown_edge",
+                        "fmt": "{cd} · OK"})
+        else:
+            text(ops, (right - after_w, 0.0, after_w, row), after, size * 0.8, (255, 255, 255, 170), align="r", shadow=True)
+    if options.progress != "Off":
+        cv._line(ops, (0.0, row + 8, 1920.0, bar), {"track": (0, 0, 0, 115)}, acc_of(look, options), texts.percent)
+    return cv.Drawing(1920.0, height, ops=ops)
+
+
+def edge_full(look, texts, options):
+    return _edge(look, texts, options, 10.0, 30, "time")
+
+
+def edge_compact(look, texts, options):
+    return _edge(look, texts, options, 6.0, 23, "OK")
+
+
+def edge_minimal(look, texts, options):
+    return _edge(look, texts, options, 3.0, 18, "")
+
+
 BUILDERS = {
+    "Edge": (edge_full, edge_compact, edge_minimal),
     "Landing": (landing_full, landing_compact, landing_minimal),
     "Filmstrip": (filmstrip_full, filmstrip_compact, filmstrip_minimal),
     "Letterbox": (letterbox_full, letterbox_compact, letterbox_minimal),
@@ -533,6 +573,8 @@ RULES = {
     ("Map", "Full"): {"bare": True, "overlay": "Band", "band": True},
     "Logo": {"bare": True, "overlay": "Glow"},
     "Count": {"bare": True, "overlay": "Glow"},
+    # along the very foot of the screen, never zoomed
+    "Edge": {"bare": True, "flush": True, "shadow": False, "overlay": "None", "place": "Bottom", "zoom": 100},
 }
 
 

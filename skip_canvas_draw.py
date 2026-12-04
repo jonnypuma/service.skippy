@@ -16,6 +16,7 @@ import os
 import re
 import time
 
+import canvas_extras
 import skip_canvas as cv
 import skip_canvas_ideas as cv_ideas
 import skip_canvas_looks as looks
@@ -567,9 +568,9 @@ class Canvas:
                     self._slot(which + "_off", off, op["rect"])
                     self._slot(which + "_on", on, op["rect"])
                     self._place(cv.BUTTON_IDS.get(which, cv.ID_CLOSE), op["rect"])
-                    if which == "more":
-                        self.window.setProperty("cv_hot_more", "1")
-                        self.used.add("cv_hot_more")  # the third button is unseen until it is placed
+                    if which in ("more", "last"):
+                        self.window.setProperty("cv_hot_" + which, "1")
+                        self.used.add("cv_hot_" + which)  # the third and fourth button are unseen until placed
             elif kind == "hot":
                 # a place that takes the focus and draws nothing (a card of the Queue)
                 if not self.offset and op.get("name") in cv.HOT_IDS:
@@ -590,6 +591,8 @@ class Canvas:
                                                colorDiffuse=looks.argb(self._ink(op)))
                 self._add(control, op.get("key"), op, at=(left, top))
                 self._zoom(control)
+                if op.get("hidden"):
+                    control.setVisible(False)  # the focus around the stars: shown when they have it
             elif kind == "fillslot":
                 # a fill cut to the shape it lies in (the Skip tile, a pill): a picture slot above the buttons
                 rounded = {"fill_h": self.look["rb"] > 100, "fill_p": self.look["rb"] > 100,
@@ -847,6 +850,9 @@ class Canvas:
                 pass
 
     def set_text(self, key, text):
+        _control, op = self.by_key.get(key) or (None, None)
+        if op and op.get("suffix") and not str(text).endswith(op["suffix"]):
+            text = "%s%s" % (text, op["suffix"])  # words an extra added after the time stay
         if key in self.digit_places:
             self._write_digits(key, text)
             return
@@ -972,11 +978,28 @@ class Canvas:
                 except Exception:
                     pass
 
+    def set_stars(self, value) -> None:
+        """The rating shown: the first ``value`` stars are lit."""
+        for index in range(5):
+            found = self.by_key.get("star%d" % index)
+            if found:
+                try:
+                    found[0].setColorDiffuse(looks.argb(canvas_extras.STAR_ON if index < value else canvas_extras.STAR_OFF))
+                except Exception:
+                    pass
+
     def set_focus(self, which):
         """Skip or Close has the focus: what is written on the two buttons changes colour."""
         if which == self.focused:
             return
         self.focused = which
+        for index in range(4):
+            found = self.by_key.get("rate_frame%d" % index)
+            if found:
+                try:
+                    found[0].setVisible(which == "rate")
+                except Exception:
+                    pass
         for key, (control, op) in self.by_key.items():
             if not op or not (op.get("ink") or op.get("ink_acc") or op.get("bg")):
                 continue

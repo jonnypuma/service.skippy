@@ -356,6 +356,8 @@ _MODE_VISIBILITY = {
     "skip_canvas_background": _ANY,
     "skip_canvas_bar_edges": _ANY,
     "skip_canvas_time": _ANY,
+    "skip_canvas_saved": _ANY,
+    "skip_canvas_scene": _ANY,
     "skip_canvas_text_size": _ANY,
     "skip_canvas_zoom": _ANY,
     "skip_canvas_accent": _ANY,
@@ -799,6 +801,8 @@ def main():
     bool_setting(g, "skip_canvas_kicker", 1, "49081", "49082", True)
     bool_setting(g, "skip_canvas_nested", 1, "49083", "49084", True)
     bool_setting(g, "skip_canvas_time", 1, "49165", "49166", True)
+    bool_setting(g, "skip_canvas_saved", 1, "49287", "49288", False)
+    bool_setting(g, "skip_canvas_scene", 1, "49289", "49290", False)
     labelenum_setting(g, "skip_canvas_outline", 1, "49124", "49162", "Medium",
                       [("49088", "Off"), ("49161", "Light"), ("49090", "Medium"), ("49091", "Strong")])
     labelenum_setting(g, "skip_canvas_text_shadow", 1, "49086", "49087", "Mild",
@@ -1211,6 +1215,11 @@ def main():
     string_setting(g, "next_canvas_background", 3, "49041", "49042", "None", hidden=True, vis=_ne_custom)
     string_setting(g, "next_canvas_art_edges", 3, "49041", "49042", "Look", hidden=True, vis=_ne_custom)
     string_setting(g, "next_canvas_bar_edges", 3, "49041", "49042", "Straight", hidden=True, vis=_ne_custom)
+    string_setting(g, "next_canvas_extra_bedtime", 3, "49277", "49278", "false", hidden=True, vis=_ne_custom)
+    string_setting(g, "next_canvas_extra_season", 3, "49279", "49280", "false", hidden=True, vis=_ne_custom)
+    string_setting(g, "next_canvas_extra_rate", 3, "49281", "49282", "false", hidden=True, vis=_ne_custom)
+    string_setting(g, "next_canvas_extra_spoiler", 3, "49283", "49284", "false", hidden=True, vis=_ne_custom)
+    string_setting(g, "next_canvas_extra_mark", 3, "49285", "49286", "false", hidden=True, vis=_ne_custom)
     labelenum_setting(
         g,
         "next_episode_popup_layout_look",

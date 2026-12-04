@@ -17,6 +17,7 @@ import xbmc
 
 import next_canvas as nc
 import next_canvas_extras
+import next_episode_extras as extras_of
 import next_episode_dialog as base
 import next_layouts as nl
 import skip_canvas as cv
@@ -272,6 +273,39 @@ class NextCanvasDialog(base.NextEpisodeDialog):
         self._nc_queue = []  # the Queue: the episodes of its cards
         self._nc_card = 0  # and the chosen one
         self._nc_names = {}  # control id -> the name the drawing knows it by
+        self._nc_facts = None  # what the switched-on extras say about the next episode
+        self._nc_revealed = False  # Spoiler-safe: Up has shown what was hidden
+        self._nc_stars = 0
+        self._nc_paused = False  # the video waits while the stars have the focus
+
+    def _build(self, head):
+        """The options and the texts of the popup as it is now, drawn."""
+        left = seconds_left(head, self.total)
+        options = options_for(self.addon, self.draft, self._nc_design)
+        if self._nc_design == "NQueue" and not self._nc_queue:
+            self._nc_queue = self._find_queue()
+        texts = texts_for(self.addon, self.next_episode, clock(left), max(0, int(round(float(left)))),
+                          self._bar_percent(head) or 0.0, self.still_watching, queue=self._nc_queue)
+        if not _yes(reader(self.addon, self.draft)("logo")):
+            texts.logo = ""
+        next_canvas_extras.fill(self.addon, texts, self._nc_design, self.next_episode)
+        if self.still_watching:
+            texts.play_word, texts.play_from, texts.start_at = texts.play, "", 0.0
+        if self._nc_facts is None:
+            wanted = extras_of.wanted_from(reader(self.addon, self.draft))
+            self._nc_facts = extras_of.sample(wanted) if getattr(self, "preview", False) \
+                else extras_of.read(self.next_episode, wanted)
+        self._nc_facts["size"] = options.size
+        extras_of.apply(self.addon, texts, self._nc_design, self._nc_facts, self.next_episode,
+                        revealed=self._nc_revealed, still_watching=self.still_watching)
+        self._nc_stars = max(0, getattr(texts.extras, "stars", 0) or 0)
+        # Where you'll start: Play, and the countdown running out, begin after the recap and intro
+        if texts.start_at and self._nc_design == "NLanding":
+            self.next_episode["start_at"] = texts.start_at
+        else:
+            self.next_episode.pop("start_at", None)
+        self._canvas.draw(options, texts, build=nc.draw)
+        return options
 
     def onInit(self):
         draw.conceal()  # as early as can be: Kodi takes a frame or two to act on it
@@ -279,28 +313,13 @@ class NextCanvasDialog(base.NextEpisodeDialog):
             self, getattr(self, "_skin_resolution", None), control_ids=(cv.ID_PROBE,)
         )
         head = self._head()
-        left = seconds_left(head, self.total)
         options = None
         try:
-            options = options_for(self.addon, self.draft, self._nc_design)
-            if self._nc_design == "NQueue":
-                self._nc_queue = self._find_queue()
-            texts = texts_for(self.addon, self.next_episode, clock(left), max(0, int(round(float(left)))),
-                              self._bar_percent(head) or 0.0, self.still_watching, queue=self._nc_queue)
-            if not _yes(reader(self.addon, self.draft)("logo")):
-                texts.logo = ""
-            next_canvas_extras.fill(self.addon, texts, self._nc_design, self.next_episode)
-            if self.still_watching:
-                texts.play_word, texts.play_from, texts.start_at = texts.play, "", 0.0
-            # Where you'll start: Play, and the countdown running out, begin after the recap and intro
-            if texts.start_at and self._nc_design == "NLanding":
-                self.next_episode["start_at"] = texts.start_at
-            else:
-                self.next_episode.pop("start_at", None)
             folder = "720" if str(self._skin_resolution).startswith("720") else "1080"
             media = os.path.join(self.addon.getAddonInfo("path"), "resources", "skins", "default", "media")
             self._canvas = draw.Canvas(self, folder, media)
-            self._canvas.draw(options, texts, build=nc.draw)
+            self.next_episode.pop("last_one", None)
+            options = self._build(head)
             self._wire_focus()
         except Exception as exc:
             log("Next episode popup (drawn): set-up failed: %s" % exc)
@@ -348,15 +367,22 @@ class NextCanvasDialog(base.NextEpisodeDialog):
     def _wire_focus(self):
         """Where Left, Right, Up and Down go: along the cards, along the buttons, and between the two rows."""
         drawing = self._canvas.drawing
-        cards = sorted((op for op in drawing.ops if op["t"] == "hot"), key=lambda op: op["rect"][0])
-        buttons = sorted((op for op in drawing.ops if op["t"] == "button"), key=lambda op: op["rect"][0])
+        cards = sorted((op for op in drawing.ops if op["t"] == "hot" and op["name"] != "rate"), key=lambda op: op["rect"][0])
+        rate = next((op for op in drawing.ops if op["t"] == "hot" and op["name"] == "rate"), None)
+        buttons = sorted((op for op in drawing.ops if op["t"] == "button"),
+                         key=lambda op: (round(op["rect"][1]), op["rect"][0]))
         card_ids = [cv.HOT_IDS[op["name"]] for op in cards]
         button_ids = [cv.BUTTON_IDS[op["which"]] for op in buttons]
         self._nc_names = {cv.HOT_IDS[op["name"]]: op["name"] for op in cards}
         self._nc_names.update({cv.BUTTON_IDS[op["which"]]: op["which"] for op in buttons})
-        if not cards and len(buttons) <= 2:
+        hiding = self._nc_hiding()
+        if rate is not None:
+            self._nc_names[cv.HOT_IDS["rate"]] = "rate"
+        if not cards and len(buttons) <= 2 and rate is None and not hiding:
             return  # two buttons: the skin file already sends each to the other
         controls = {cid: self.getControl(cid) for cid in card_ids + button_ids}
+        stacked = len(buttons) > 1 and len({round(op["rect"][1]) for op in buttons}) == len(buttons)
+        stars = self.getControl(cv.HOT_IDS["rate"]) if rate is not None else None
 
         def step(ids, index, delta):
             return controls[ids[max(0, min(len(ids) - 1, index + delta))]]
@@ -364,9 +390,25 @@ class NextCanvasDialog(base.NextEpisodeDialog):
         for index, cid in enumerate(card_ids):
             down = controls[button_ids[0]] if button_ids else controls[cid]
             controls[cid].setNavigation(controls[cid], down, step(card_ids, index, -1), step(card_ids, index, 1))
+        beside = rate is not None and bool(buttons) and abs(rate["rect"][1] - buttons[0]["rect"][1]) < buttons[0]["rect"][3]
         for index, cid in enumerate(button_ids):
             up = controls[card_ids[min(self._nc_card, len(card_ids) - 1)]] if card_ids else controls[cid]
-            controls[cid].setNavigation(up, controls[cid], step(button_ids, index, -1), step(button_ids, index, 1))
+            left, right, down = step(button_ids, index, -1), step(button_ids, index, 1), controls[cid]
+            if stacked:
+                up, down = step(button_ids, index, -1), step(button_ids, index, 1)
+                left = right = controls[cid]
+            if stars is not None and not hiding:
+                # the stars: over the buttons, or in the small form before the first of them
+                if beside and index == 0:
+                    left = stars
+                elif not beside and (index == 0 or not stacked):
+                    up = stars
+            if hiding:
+                up = controls[cid]  # Up shows what Spoiler-safe hides (onAction)
+            controls[cid].setNavigation(up, down, left, right)
+        if stars is not None:
+            back = controls[button_ids[0]] if button_ids else stars
+            stars.setNavigation(back, back, stars, stars)  # Left and Right give the stars (onAction)
         if cards:
             self._canvas.set_card(self._nc_card)
         log("Up Next focus wired: cards %s, buttons %s" % (card_ids, button_ids))
@@ -385,6 +427,8 @@ class NextCanvasDialog(base.NextEpisodeDialog):
         """A later card of the Queue: that episode becomes the one to play."""
         if 0 < index < len(self._nc_queue) and self._nc_queue[index] is not self.next_episode:
             chosen = dict(self._nc_queue[index])
+            if self.next_episode.get("last_one"):
+                chosen["last_one"] = True
             self.next_episode.clear()
             self.next_episode.update(chosen)
         self._finish(True)
@@ -435,6 +479,7 @@ class NextCanvasDialog(base.NextEpisodeDialog):
 
     def close(self):
         """Leave the way Leaves says, then close."""
+        self._wait_for_rating(False)
         canvas = self._canvas
         if canvas is not None and not getattr(self, "_left", False):
             self._left = True
@@ -447,7 +492,51 @@ class NextCanvasDialog(base.NextEpisodeDialog):
         super(NextCanvasDialog, self).close()
 
     # -------------------------------------------------------------------- input
+    def _nc_hiding(self) -> bool:
+        return bool(self._nc_facts) and not self._nc_revealed and not self.still_watching \
+            and extras_of.hidden(self._nc_facts, self.next_episode)
+
+    def _reveal_spoiler(self):
+        self._nc_revealed = True
+        focus = self.getFocusId()
+        try:
+            self._canvas.clear()
+            self._nc_shown = None
+            self._build(self._head())
+            self._wire_focus()
+            self.setFocusId(focus)
+            self._canvas.focused = None
+            self._canvas.set_focus(self._nc_names.get(focus) or "skip")
+        except Exception as exc:
+            log("Up Next: showing the hidden episode failed: %s" % exc)
+
+    def _wait_for_rating(self, waiting):
+        """The countdown follows the video: it waits when the video does."""
+        if getattr(self, "preview", False) or waiting == self._nc_paused:
+            return
+        try:
+            paused = bool(xbmc.getCondVisibility("Player.Paused"))
+            if waiting and not paused:
+                xbmc.Player().pause()
+                self._nc_paused = True
+            elif not waiting and self._nc_paused:
+                if paused:
+                    xbmc.Player().pause()
+                self._nc_paused = False
+        except Exception:
+            pass
+
     def onAction(self, action):
+        try:
+            aid, focus = action.getId(), self.getFocusId()
+        except Exception:
+            aid, focus = 0, 0
+        if focus == cv.HOT_IDS["rate"] and aid in (1, 2) and self._canvas is not None:  # Left, Right
+            self._nc_stars = max(0, min(5, self._nc_stars + (1 if aid == 2 else -1)))
+            self._canvas.set_stars(self._nc_stars)
+        elif aid == 3 and self._nc_hiding() and self._canvas is not None:  # Up
+            self._reveal_spoiler()
+            return
         super(NextCanvasDialog, self).onAction(action)
         self._follow_focus()
 
@@ -461,7 +550,8 @@ class NextCanvasDialog(base.NextEpisodeDialog):
         try:
             name = self._nc_names.get(self.getFocusId()) or ("close" if self.getFocusId() == cv.ID_CLOSE else "skip")
             canvas.set_focus(name)
-            if name in cv.HOT_IDS and int(name[1:]) - 1 != self._nc_card:
+            self._wait_for_rating(name == "rate")
+            if name.startswith("q") and int(name[1:]) - 1 != self._nc_card:
                 self._choose_card(int(name[1:]) - 1)
                 # Up from the buttons comes back to this card
                 self._wire_focus()
@@ -474,7 +564,15 @@ class NextCanvasDialog(base.NextEpisodeDialog):
         except (TypeError, ValueError):
             return
         name = self._nc_names.get(cid, "")
-        if name in cv.HOT_IDS:
+        if name == "rate":
+            extras_of.save_rating(self._nc_facts or {}, self._nc_stars)
+            self.setFocusId(cv.ID_SKIP)  # on with the countdown
+            self._follow_focus()
+        elif cid == cv.ID_LAST:
+            # Stop after this: play it, and ask nothing when it ends
+            self.next_episode["last_one"] = True
+            self._play_card(self._nc_card)
+        elif name.startswith("q"):
             self._play_card(int(name[1:]) - 1)
         elif cid == cv.ID_SKIP:
             self._play_card(self._nc_card)

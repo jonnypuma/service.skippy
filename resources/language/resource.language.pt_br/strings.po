@@ -4704,3 +4704,151 @@ msgstr "Faltam %d de %d"
 msgctxt "#49254"
 msgid "Back closes"
 msgstr "Voltar fecha"
+
+msgctxt "#49255"
+msgid "Up to rate"
+msgstr "Cima para avaliar"
+
+msgctxt "#49256"
+msgid "How was %s?"
+msgstr "Que tal %s?"
+
+msgctxt "#49257"
+msgid "Stop after this"
+msgstr "Parar depois deste"
+
+msgctxt "#49258"
+msgid "Ends at %s"
+msgstr "Termina às %s"
+
+msgctxt "#49259"
+msgid "ends %s"
+msgstr "termina %s"
+
+msgctxt "#49260"
+msgid "%d episodes left · %s · done at %s"
+msgstr "Faltam %d episódios · %s · fim às %s"
+
+msgctxt "#49261"
+msgid "%d left"
+msgstr "faltam %d"
+
+msgctxt "#49262"
+msgid "Season finale"
+msgstr "Final de temporada"
+
+msgctxt "#49263"
+msgid "Season premiere"
+msgstr "Estreia de temporada"
+
+msgctxt "#49264"
+msgid "Finale"
+msgstr "Final"
+
+msgctxt "#49265"
+msgid "Premiere"
+msgstr "Estreia"
+
+msgctxt "#49266"
+msgid "Finale in"
+msgstr "Final em"
+
+msgctxt "#49267"
+msgid "Premiere in"
+msgstr "Estreia em"
+
+msgctxt "#49268"
+msgid "Episode %s"
+msgstr "Episódio %s"
+
+msgctxt "#49269"
+msgid "Plot hidden until you have watched it. Up shows it."
+msgstr "Sinopse oculta até você assistir. Cima mostra."
+
+msgctxt "#49270"
+msgid "%d h %d min"
+msgstr "%d h %d min"
+
+msgctxt "#49271"
+msgid "%s skipped this season"
+msgstr "%s pulados nesta temporada"
+
+msgctxt "#49272"
+msgid "%s saved"
+msgstr "%s economizados"
+
+msgctxt "#49273"
+msgid "Skip to the scene"
+msgstr "Ir para a cena"
+
+msgctxt "#49274"
+msgid "One more scene in"
+msgstr "Mais uma cena em"
+
+msgctxt "#49275"
+msgid "Scene after the credits at"
+msgstr "Cena pós-créditos em"
+
+msgctxt "#49276"
+msgid "Last episode of the season"
+msgstr "Último episódio da temporada"
+
+msgctxt "#49277"
+msgid "Extra: Bedtime"
+msgstr "Extra: Hora de dormir"
+
+msgctxt "#49278"
+msgid "Says when the next episode would end and adds a Stop after this button: play it, then ask nothing more."
+msgstr "Diz quando o próximo episódio terminaria e adiciona Parar depois deste: reproduza e não pergunte mais."
+
+msgctxt "#49279"
+msgid "Extra: Season progress"
+msgstr "Extra: Andamento da temporada"
+
+msgctxt "#49280"
+msgid "Shows the season as blocks, how many episodes are left, how long they take and when you would be done."
+msgstr "Mostra a temporada em blocos, quantos episódios faltam, quanto duram e quando você terminaria."
+
+msgctxt "#49281"
+msgid "Extra: Rate what you watched"
+msgstr "Extra: Avalie o que viu"
+
+msgctxt "#49282"
+msgid "Five stars for what you have just watched, saved to your library. The video waits while the stars have the focus."
+msgstr "Cinco estrelas para o que você acabou de ver, salvas na biblioteca. O vídeo espera enquanto elas têm o foco."
+
+msgctxt "#49283"
+msgid "Extra: Spoiler-safe"
+msgstr "Extra: Sem spoilers"
+
+msgctxt "#49284"
+msgid "Hides the picture, title and plot of an episode you have not watched. Up shows them."
+msgstr "Oculta imagem, título e sinopse de um episódio não visto. Cima os mostra."
+
+msgctxt "#49285"
+msgid "Extra: Premiere and finale mark"
+msgstr "Extra: Marca de estreia e final"
+
+msgctxt "#49286"
+msgid "Says when the next episode opens a season or closes one."
+msgstr "Avisa quando o próximo episódio abre ou fecha uma temporada."
+
+msgctxt "#49287"
+msgid "Time saved this season"
+msgstr "Tempo economizado na temporada"
+
+msgctxt "#49288"
+msgid "Adds how much Skippy has skipped in the season you are watching. Not shown in the Minimal form, nor under a minute."
+msgstr "Mostra quanto o Skippy pulou na temporada atual. Não na forma mínima nem abaixo de um minuto."
+
+msgctxt "#49289"
+msgid "Scene after the credits"
+msgstr "Cena pós-créditos"
+
+msgctxt "#49290"
+msgid "When credits end well before the file does, the dialog says there is a scene after them and its button skips to that scene."
+msgstr "Se os créditos acabam bem antes do arquivo, a janela avisa da cena e o botão pula até ela."
+
+msgctxt "#49291"
+msgid "Scene at"
+msgstr "Cena em"

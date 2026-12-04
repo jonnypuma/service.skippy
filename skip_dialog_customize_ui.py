@@ -102,9 +102,11 @@ ID_CV_FOCUS = 4166
 ID_CV_TIME = 4167
 ID_CV_BACKGROUND = 4168  # Background: None, Fanart, Colour (the Studio's row; the classic screen has none)
 ID_CV_BAR_EDGES = 4169  # Progress bar edges: Straight, Rounded
+ID_CV_SAVED = 4170  # Time saved this season (the Studio's rows; the classic screen has neither)
+ID_CV_SCENE = 4171  # Scene after the credits
 CANVAS_ROW_IDS = (ID_CORNERS, ID_CV_CLOSE, ID_CV_ICONS, ID_CV_KICKER, ID_CV_NESTED, ID_CV_SHADOW, ID_CV_TEXT_SIZE,
                   ID_CV_ZOOM, ID_CV_ACCENT, ID_CV_PROGRESS, ID_CV_GRADIENT, ID_CV_GRADIENT_TYPE, ID_CV_OUTLINE,
-                  ID_CV_DISTANCE, ID_CV_FOCUS, ID_CV_TIME, ID_CV_BACKGROUND, ID_CV_BAR_EDGES)
+                  ID_CV_DISTANCE, ID_CV_FOCUS, ID_CV_TIME, ID_CV_BACKGROUND, ID_CV_BAR_EDGES, ID_CV_SAVED, ID_CV_SCENE)
 BACKGROUND_NAMES = (("None", 49052, "None"), ("Fanart", 49039, "Fanart"), ("Colour", 49228, "Colour"))
 BAR_EDGE_NAMES = (("Straight", 49231, "Straight"), ("Rounded", 49076, "Rounded"))
 FOCUS_NAMES = (("Skip", 40000, "Skip"), ("Close", 40001, "Close"))
@@ -394,6 +396,8 @@ DRAFT_BOOL_KEYS = (
     "skip_canvas_nested",
     "skip_canvas_overlay_gradient",
     "skip_canvas_time",
+    "skip_canvas_saved",
+    "skip_canvas_scene",
 )
 DRAFT_TEXT_KEYS = (
     "skip_dialog_mode",
@@ -484,6 +488,8 @@ _BOOL_DEFAULTS = {
     "skip_canvas_nested": True,
     "skip_canvas_overlay_gradient": False,
     "skip_canvas_time": True,
+    "skip_canvas_saved": False,
+    "skip_canvas_scene": False,
 }
 
 
@@ -1228,6 +1234,10 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
             self._set_row(row_id, get_localized(addon, label_id, label), shown)
         self._set_row(ID_CV_TIME, get_localized(addon, 49165, "Time on the Skip button"),
                       _yes_no(addon, d.get("skip_canvas_time", True)))
+        self._set_row(ID_CV_SAVED, get_localized(addon, 49287, "Time saved this season"),
+                      _yes_no(addon, d.get("skip_canvas_saved", False)))
+        self._set_row(ID_CV_SCENE, get_localized(addon, 49289, "Scene after the credits"),
+                      _yes_no(addon, d.get("skip_canvas_scene", False)))
         self._set_row(ID_CV_DISTANCE, get_localized(addon, 49129, "Distance from the edge"),
                       "%d px" % canvas_distance(d.get("skip_canvas_distance")))
         self._set_row(ID_CV_GRADIENT, get_localized(addon, 49116, "Overlay gradient"),
@@ -1400,6 +1410,9 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
             d[key] = _cycle(values, skip_layouts.normalize_choice(d.get(key), values, default), delta)
         elif control_id == ID_CV_TIME:
             d["skip_canvas_time"] = not d.get("skip_canvas_time", True)
+        elif control_id in (ID_CV_SAVED, ID_CV_SCENE):
+            key = "skip_canvas_saved" if control_id == ID_CV_SAVED else "skip_canvas_scene"
+            d[key] = not d.get(key, False)
         elif control_id == ID_CV_DISTANCE:
             value = canvas_distance(d.get("skip_canvas_distance")) + DISTANCE_STEP * delta
             d["skip_canvas_distance"] = max(0, min(DISTANCE_MAX, value))

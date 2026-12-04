@@ -1105,6 +1105,14 @@
           <texture border="30">$INFO[Window.Property(cv_more_off_p)]</texture>
           <visible>!String.IsEmpty(Window.Property(cv_more_off_p))</visible>
         </control>
+        <control type="image" id="23327">
+          <left>0</left>
+          <top>0</top>
+          <width>2</width>
+          <height>2</height>
+          <texture border="30">$INFO[Window.Property(cv_last_off_p)]</texture>
+          <visible>!String.IsEmpty(Window.Property(cv_last_off_p))</visible>
+        </control>
         <control type="image" id="23317">
           <left>0</left>
           <top>0</top>

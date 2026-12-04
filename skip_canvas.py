@@ -18,6 +18,7 @@ from __future__ import annotations
 import dataclasses
 from dataclasses import dataclass, field
 
+import canvas_extras
 import skip_canvas_looks as looks
 
 XML = "SkipCanvas.xml"
@@ -36,15 +37,16 @@ PROBE_W = 520  # at 720p; the 1080i file has 780
 ID_SKIP = 3210  # the two buttons keep the ids of the other skip dialog files
 ID_CLOSE = 3220
 ID_MORE = 3230  # a third button (Up Next: Play a later one); unseen until a design places it
-BUTTON_IDS = {"skip": ID_SKIP, "close": ID_CLOSE, "more": ID_MORE}
+ID_LAST = 3240  # a fourth button (Up Next: Stop after this); unseen until a design places it
+BUTTON_IDS = {"skip": ID_SKIP, "close": ID_CLOSE, "more": ID_MORE, "last": ID_LAST}
 # places that take the focus but draw nothing themselves (Up Next: the cards of the Queue)
-HOT_IDS = {"q1": 3251, "q2": 3252, "q3": 3253}
+HOT_IDS = {"q1": 3251, "q2": 3252, "q3": 3253, "rate": 3254}
 SLOT_IDS = {
     "overlay9": 3301, "overlay": 3302, "shadow": 3303, "plate": 3304, "plate2": 3305, "box": 3306, "chip": 3307,
     "skip_off": 3308, "skip_on": 3309, "close_off": 3310, "close_on": 3311,
     "box2": 3314, "box3": 3315, "outline": 3316, "fill_v": 3317, "fill_h": 3318, "plate_h": 3319,
     "shadow_2": 3320, "shadow_3": 3321, "shadow_s": 3322, "shadow_s2": 3323, "shadow_s3": 3324,
-    "fill_b": 3325, "fill_p": 3326,
+    "fill_b": 3325, "fill_p": 3326, "last_off": 3327, "last_on": 3328,
     # pictures (the Up Next designs): behind everything with its shade, in a card with rounded corners, as a
     # small rounded tile, with hard corners, and a logo that keeps its shape
     "back": 3370, "back_shade": 3371, "pic": 3372, "pic_s": 3373, "pic_h": 3374, "logo": 3375,
@@ -159,6 +161,8 @@ class Texts:
     left: str = "left"  # under the time in a ring
     skip_word: str = "Skip"  # on a tile
     back_closes: str = "Back closes"  # Caption
+    scene: bool = False  # credits with a scene after them: the words of the dialog say so
+    extras: object = None  # canvas_extras.Extras: what the user has switched on
     rest: str = "Episode"  # Timeline: what follows the segment Skip lands in
     t0: str = "0:46"  # Timeline: start of the segment, the playhead, the end of the line
     now: str = "1:32"
@@ -1366,7 +1370,9 @@ def names_type(options, texts) -> bool:
     """Whether the drawing says the segment type somewhere besides the Skip button. Then the button
     says Skip alone: the type is written once."""
     kicker = (texts.kicker or "").strip().lower()
-    if not kicker or not texts.skip_word or options.size == "Minimal" or options.design in ("Caption", "Logo"):
+    if getattr(texts, "scene", False):
+        return False  # "Skip to the scene" says where it goes
+    if not kicker or not texts.skip_word or options.size == "Minimal" or options.design in ("Caption", "Logo", "Edge"):
         return False
     if kicker in (texts.ending or "").lower():
         return True
@@ -1414,6 +1420,8 @@ def draw(options: Options, texts: Texts) -> Drawing:
         texts = dataclasses.replace(texts, skip=texts.skip_word)  # the type is said once
     try:
         found = builder(look, texts, options)
+        # what the user has switched on goes into the design as it was built, whatever the design
+        canvas_extras.apply(found, look, texts, options, estimate, bare=bool(rule.get("bare")))
     finally:
         _TEXT = 1.0
     scale = looks.SCALE

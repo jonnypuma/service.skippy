@@ -63,7 +63,9 @@ class RowTests(unittest.TestCase):
         look = self.rows("look")
         self.assertEqual(look[app.KEY_STYLE], "")
         self.assertTrue(all(why for key, why in look.items() if key != app.KEY_STYLE))
-        self.assertTrue(all(not why or key == "next_episode_still_watching_after" for key, why in self.rows("autoplay").items()))
+        self.assertTrue(all(not why or key == "next_episode_still_watching_after" or "extra_" in key for key, why in self.rows("autoplay").items()))
+        # the extras are drawn into Skippy's own popup: dimmed with the toast
+        self.assertTrue(all(why for key, why in self.rows("autoplay").items() if "extra_" in key))
 
     def test_rows_step_their_values(self):
         d = self.draft

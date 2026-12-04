@@ -373,6 +373,7 @@
                             <option label="Segment map">Map</option>
                             <option label="Logo card">Logo</option>
                             <option label="Big count">Count</option>
+                            <option label="Edge line">Edge</option>
                             <option label="Poster card">Poster</option>
                         </options>
                         <allowempty>true</allowempty>
@@ -507,6 +508,16 @@
                 <setting id="skip_canvas_time" type="boolean" label="49165" help="49166">
                     <level>1</level>
                     <default>true</default>
+                    <control type="toggle"></control>
+                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                <setting id="skip_canvas_saved" type="boolean" label="49287" help="49288">
+                    <level>1</level>
+                    <default>false</default>
+                    <control type="toggle"></control>
+                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                <setting id="skip_canvas_scene" type="boolean" label="49289" help="49290">
+                    <level>1</level>
+                    <default>false</default>
                     <control type="toggle"></control>
                 <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
                 <setting id="skip_canvas_outline" type="string" label="49124" help="49162">
@@ -1825,6 +1836,81 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
+                        <hidden>true</hidden>
+                    </control>
+                    <dependencies>
+                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
+                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
+                    </dependencies>
+                </setting>
+                <setting id="next_canvas_extra_bedtime" type="string" label="49277" help="49278">
+                    <level>3</level>
+                    <default>false</default>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>49277</heading>
+                        <hidden>true</hidden>
+                    </control>
+                    <dependencies>
+                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
+                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
+                    </dependencies>
+                </setting>
+                <setting id="next_canvas_extra_season" type="string" label="49279" help="49280">
+                    <level>3</level>
+                    <default>false</default>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>49279</heading>
+                        <hidden>true</hidden>
+                    </control>
+                    <dependencies>
+                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
+                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
+                    </dependencies>
+                </setting>
+                <setting id="next_canvas_extra_rate" type="string" label="49281" help="49282">
+                    <level>3</level>
+                    <default>false</default>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>49281</heading>
+                        <hidden>true</hidden>
+                    </control>
+                    <dependencies>
+                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
+                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
+                    </dependencies>
+                </setting>
+                <setting id="next_canvas_extra_spoiler" type="string" label="49283" help="49284">
+                    <level>3</level>
+                    <default>false</default>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>49283</heading>
+                        <hidden>true</hidden>
+                    </control>
+                    <dependencies>
+                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
+                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
+                    </dependencies>
+                </setting>
+                <setting id="next_canvas_extra_mark" type="string" label="49285" help="49286">
+                    <level>3</level>
+                    <default>false</default>
+                    <constraints>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="edit" format="string">
+                        <heading>49285</heading>
                         <hidden>true</hidden>
                     </control>
                     <dependencies>

@@ -83,5 +83,69 @@ class DrawingTests(unittest.TestCase):
                     self.assertGreater(drawing.width * drawing.height, 0, (design, size))
 
 
+
+
+class ExtrasTests(unittest.TestCase):
+    def test_every_design_takes_the_extras_in_every_size(self):
+        import canvas_extras
+        import next_episode_extras as extras_of
+
+        episode = {"season": 1, "episode": 3, "episodeid": 5}
+        with mock.patch.object(extras_of, "get_localized", lambda _a, _i, text: text):
+            for _stored, design, _name, _letter in nc.DESIGNS:
+                for size in nc.SIZES:
+                    texts = nc.Texts(thumb="t.jpg", fanart="f.jpg")
+                    facts = extras_of.sample(extras_of.NAMES)
+                    facts["size"] = size
+                    extras_of.apply(None, texts, design, facts, episode)
+                    self.assertEqual(texts.title, "Episode 3", design)  # not watched: hidden
+                    drawing = nc.draw(cv.Options(design=design, size=size), texts)
+                    buttons = [op["which"] for op in drawing.ops if op["t"] == "button"]
+                    hot = [op["name"] for op in drawing.ops if op["t"] == "hot"]
+                    self.assertEqual("last" in buttons, size == "Full", (design, size))
+                    self.assertEqual("rate" in hot, size != "Minimal", (design, size))
+        line = canvas_extras.Extras(rows=(("text", "4 min"),), suffix="4 min saved", short="4 min saved")
+        for design, _name in cv.DESIGNS:
+            for size in nc.SIZES:
+                texts = cv.Texts()
+                texts.extras = line
+                self.assertGreater(cv.draw(cv.Options(design=design, size=size), texts).height, 0, (design, size))
+
+    def test_nothing_switched_on_changes_nothing(self):
+        import next_episode_extras as extras_of
+
+        texts = nc.Texts()
+        extras_of.apply(None, texts, "NCard", {"wanted": set()}, {"season": 1, "episode": 1})
+        self.assertIsNone(texts.extras)
+
+    def test_finale_needs_more_than_the_newest_episode(self):
+        import next_episode_extras as extras_of
+
+        rows = [{"season": 1, "episode": n, "runtime": 100} for n in range(1, 4)]
+        episode = {"season": 1, "episode": 3}
+        facts = {"season": extras_of.season_facts(rows, 1, 3)}
+        self.assertEqual(extras_of.mark_of(episode, facts), "")
+        self.assertEqual(extras_of.mark_of(episode, dict(facts, ended=True)), "finale")
+        facts = {"season": extras_of.season_facts(rows + [{"season": 2, "episode": 1}], 1, 3)}
+        self.assertEqual(extras_of.mark_of(episode, facts), "finale")
+        self.assertEqual(extras_of.mark_of({"season": 2, "episode": 1}, {}), "premiere")
+
+
+class SceneTests(unittest.TestCase):
+    def test_credits_with_room_after_them(self):
+        import skip_canvas_extras as sextras
+
+        self.assertTrue(sextras.has_scene(seg(2500, 2800, "credits"), 2900))
+        self.assertFalse(sextras.has_scene(seg(2500, 2890, "credits"), 2900))
+        self.assertFalse(sextras.has_scene(seg(2500, 2800, "intro"), 2900))
+        self.assertFalse(sextras.has_scene(seg(2500, 2800, "credits"), 2900, [seg(2801, 2850, "preview")]))
+
+    def test_season_time_is_counted(self):
+        import skippy_stats
+
+        rows = skippy_stats._normalized_titles({"tv:1": {"name": "x", "skips": 1, "seconds_saved": 5, "seasons": {"2": 5}}})
+        self.assertEqual(rows["tv:1"]["seasons"], {"2": 5.0})
+
+
 if __name__ == "__main__":
     unittest.main()

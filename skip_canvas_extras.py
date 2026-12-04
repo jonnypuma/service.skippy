@@ -8,6 +8,7 @@ from __future__ import annotations
 import threading
 import time
 
+import canvas_extras
 import skippy_thumbs
 from settings_utils import get_localized, log
 
@@ -121,3 +122,86 @@ def fill(addon, texts, design, player, segment, land) -> None:
             texts.aspect = aspect()
     except Exception as exc:
         log("Skip dialog: extras for %s: %s" % (design, exc))
+
+
+# --- the switches of the skip dialog --------------------------------------------------------------
+SCENE_ROOM = 30.0  # seconds that have to follow the credits for there to be a scene after them
+CREDIT_KINDS = ("credits", "outro")
+
+
+def has_scene(segment, total, segments=()) -> bool:
+    """Credits that end well before the file does, with no preview of the next episode right after them."""
+    from segment_editor_layout import chip_key
+
+    if chip_key(getattr(segment, "segment_type_label", "") or "") not in CREDIT_KINDS:
+        return False
+    end = float(segment.end_seconds)
+    if not total or total - end < SCENE_ROOM:
+        return False
+    for item in segments or ():
+        if abs(item.start_seconds - end) < 5 and chip_key(item.segment_type_label or "") == "preview":
+            return False
+    return True
+
+
+def _clock(seconds) -> str:
+    seconds = max(0, int(seconds))
+    if seconds >= 3600:
+        return "%d:%02d:%02d" % (seconds // 3600, seconds // 60 % 60, seconds % 60)
+    return "%d:%02d" % (seconds // 60, seconds % 60)
+
+
+def saved_words(addon, seconds) -> tuple:
+    """``(the line of Full, the words of Compact)`` for the time skipped, ("", "") under a minute."""
+    if seconds < 60:
+        return "", ""
+    minutes = int(seconds // 60)
+    if minutes >= 60:
+        amount = get_localized(addon, 49270, "%d h %d min") % (minutes // 60, minutes % 60)
+    else:
+        amount = get_localized(addon, 49196, "%d min") % minutes
+    return (get_localized(addon, 49271, "%s skipped this season") % ("[B]%s[/B]" % amount),
+            get_localized(addon, 49272, "%s saved") % amount)
+
+
+def season_saved(path="") -> float:
+    """Seconds Skippy has skipped in the season that is playing."""
+    from playback_identity import title_identity
+    from skippy_stats import load_statistics
+
+    season = _info("VideoPlayer.Season")
+    if not season:
+        return 0.0
+    key, _name = title_identity({"showtitle": _info("VideoPlayer.TVShowTitle"), "tvshowid": _info("VideoPlayer.TvShowDBID")},
+                                path, "episode")
+    row = (load_statistics().get("skips", {}).get("by_title") or {}).get(key) or {}
+    return float((row.get("seasons") or {}).get(str(season), 0.0))
+
+
+def switches(addon, texts, player, segment, saved_on, scene_on) -> tuple:
+    """Word the switched-on extras of the skip dialog into ``texts``. Returns ``(heading, kicker)`` the dialog
+    writes from now on, empty when they stay as they are."""
+    heading = kicker = ""
+    texts.extras = None
+    try:
+        if scene_on:
+            from playback_segment_cache import get_parse_cache_snapshot
+
+            segments = (get_parse_cache_snapshot() or {}).get("segments") or []
+            if has_scene(segment, player.getTotalTime(), segments):
+                texts.scene = True
+                texts.skip = get_localized(addon, 49273, "Skip to the scene")
+                heading = texts.ending = get_localized(addon, 49274, "One more scene in")
+                texts.nested_line = ""
+                texts.nested = get_localized(addon, 49275, "Scene after the credits at")
+                texts.nested_time = _clock(segment.end_seconds)
+                texts.nested_short = texts.nested_long = get_localized(addon, 49291, "Scene at")
+                texts.chip = ""
+        if saved_on:
+            line, short = saved_words(addon, season_saved(player.getPlayingFile()))
+            if line:
+                # Full has the line, Compact a few words before Skip, Minimal nothing
+                texts.extras = canvas_extras.Extras(rows=(("text", line),), before=short)
+    except Exception as exc:
+        log("Skip dialog: extras: %s" % exc)
+    return heading, kicker

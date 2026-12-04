@@ -63,6 +63,9 @@ OPTION_KEYS = {
     "follow_skin": "false", "subtitles": "false", "focus_style": "Look",
     # the whole screen behind the popup, the corners of its pictures and the ends of its progress line
     "background": "None", "art_edges": "Look", "bar_edges": "Straight",
+    # the extras (next_episode_extras.py): each off until switched on, and they work with every design
+    "extra_bedtime": "false", "extra_season": "false", "extra_rate": "false", "extra_spoiler": "false",
+    "extra_mark": "false",
 }
 
 cv.RULES.update({
@@ -113,6 +116,7 @@ class Texts:
     kicker: str = ""
     skip_word: str = ""
     ending: str = ""
+    extras: object = None  # canvas_extras.Extras: what the user has switched on
     # the designs of next_canvas_ideas.py
     play_word: str = "Play"
     back_hint: str = "Back cancels"

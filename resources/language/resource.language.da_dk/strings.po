@@ -4710,3 +4710,151 @@ msgstr "%d af %d tilbage"
 msgctxt "#49254"
 msgid "Back closes"
 msgstr "Tilbage lukker"
+
+msgctxt "#49255"
+msgid "Up to rate"
+msgstr "Op for at bedømme"
+
+msgctxt "#49256"
+msgid "How was %s?"
+msgstr "Hvordan var %s?"
+
+msgctxt "#49257"
+msgid "Stop after this"
+msgstr "Stop efter dette"
+
+msgctxt "#49258"
+msgid "Ends at %s"
+msgstr "Slutter kl. %s"
+
+msgctxt "#49259"
+msgid "ends %s"
+msgstr "slutter %s"
+
+msgctxt "#49260"
+msgid "%d episodes left · %s · done at %s"
+msgstr "%d afsnit tilbage · %s · færdig kl. %s"
+
+msgctxt "#49261"
+msgid "%d left"
+msgstr "%d tilbage"
+
+msgctxt "#49262"
+msgid "Season finale"
+msgstr "Sæsonfinale"
+
+msgctxt "#49263"
+msgid "Season premiere"
+msgstr "Sæsonpremiere"
+
+msgctxt "#49264"
+msgid "Finale"
+msgstr "Finale"
+
+msgctxt "#49265"
+msgid "Premiere"
+msgstr "Premiere"
+
+msgctxt "#49266"
+msgid "Finale in"
+msgstr "Finale om"
+
+msgctxt "#49267"
+msgid "Premiere in"
+msgstr "Premiere om"
+
+msgctxt "#49268"
+msgid "Episode %s"
+msgstr "Afsnit %s"
+
+msgctxt "#49269"
+msgid "Plot hidden until you have watched it. Up shows it."
+msgstr "Handlingen er skjult, indtil du har set det. Op viser den."
+
+msgctxt "#49270"
+msgid "%d h %d min"
+msgstr "%d t %d min"
+
+msgctxt "#49271"
+msgid "%s skipped this season"
+msgstr "%s sprunget over i denne sæson"
+
+msgctxt "#49272"
+msgid "%s saved"
+msgstr "%s sparet"
+
+msgctxt "#49273"
+msgid "Skip to the scene"
+msgstr "Spring til scenen"
+
+msgctxt "#49274"
+msgid "One more scene in"
+msgstr "Endnu en scene om"
+
+msgctxt "#49275"
+msgid "Scene after the credits at"
+msgstr "Scene efter rulleteksterne ved"
+
+msgctxt "#49276"
+msgid "Last episode of the season"
+msgstr "Sæsonens sidste afsnit"
+
+msgctxt "#49277"
+msgid "Extra: Bedtime"
+msgstr "Ekstra: Sengetid"
+
+msgctxt "#49278"
+msgid "Says when the next episode would end and adds a Stop after this button: play it, then ask nothing more."
+msgstr "Viser hvornår næste afsnit slutter, og tilføjer knappen Stop efter dette: afspil det, og spørg ikke igen."
+
+msgctxt "#49279"
+msgid "Extra: Season progress"
+msgstr "Ekstra: Sæsonforløb"
+
+msgctxt "#49280"
+msgid "Shows the season as blocks, how many episodes are left, how long they take and when you would be done."
+msgstr "Viser sæsonen som felter, hvor mange afsnit der er tilbage, hvor længe de varer, og hvornår du er færdig."
+
+msgctxt "#49281"
+msgid "Extra: Rate what you watched"
+msgstr "Ekstra: Bedøm det sete"
+
+msgctxt "#49282"
+msgid "Five stars for what you have just watched, saved to your library. The video waits while the stars have the focus."
+msgstr "Fem stjerner til det, du lige har set, gemt i dit bibliotek. Videoen venter, mens stjernerne har fokus."
+
+msgctxt "#49283"
+msgid "Extra: Spoiler-safe"
+msgstr "Ekstra: Uden spoilere"
+
+msgctxt "#49284"
+msgid "Hides the picture, title and plot of an episode you have not watched. Up shows them."
+msgstr "Skjuler billede, titel og handling for et afsnit, du ikke har set. Op viser dem."
+
+msgctxt "#49285"
+msgid "Extra: Premiere and finale mark"
+msgstr "Ekstra: Premiere- og finalemærke"
+
+msgctxt "#49286"
+msgid "Says when the next episode opens a season or closes one."
+msgstr "Fortæller, når næste afsnit åbner eller afslutter en sæson."
+
+msgctxt "#49287"
+msgid "Time saved this season"
+msgstr "Tid sparet i denne sæson"
+
+msgctxt "#49288"
+msgid "Adds how much Skippy has skipped in the season you are watching. Not shown in the Minimal form, nor under a minute."
+msgstr "Viser hvor meget Skippy har sprunget over i den sæson, du ser. Ikke i den mindste form og ikke under et minut."
+
+msgctxt "#49289"
+msgid "Scene after the credits"
+msgstr "Scene efter rulleteksterne"
+
+msgctxt "#49290"
+msgid "When credits end well before the file does, the dialog says there is a scene after them and its button skips to that scene."
+msgstr "Når rulleteksterne slutter længe før filen, siger dialogen, at der kommer en scene, og knappen springer til den."
+
+msgctxt "#49291"
+msgid "Scene at"
+msgstr "Scene ved"

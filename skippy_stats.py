@@ -94,11 +94,14 @@ def _normalized_titles(raw) -> dict:
             "skips": _as_int(row.get("skips")),
             "seconds_saved": _as_float(row.get("seconds_saved")),
         }
+        if isinstance(row.get("seasons"), dict) and row["seasons"]:
+            titles[key]["seasons"] = {str(k): _as_float(v) for k, v in row["seasons"].items()}
     return titles
 
 
 def _copy_titles(titles) -> dict:
-    return {key: dict(row) for key, row in (titles or {}).items()}
+    return {key: dict(row, **({"seasons": dict(row["seasons"])} if "seasons" in row else {}))
+            for key, row in (titles or {}).items()}
 
 
 def _normalized(data) -> dict:
@@ -169,7 +172,7 @@ def _flush() -> None:
     _cache_stamp = file_stamp(_stats_path())
 
 
-def record_skip(segment_label, seconds_saved=0.0, title=None) -> None:
+def record_skip(segment_label, seconds_saved=0.0, title=None, season=None) -> None:
     """Count one skip and the playback time it saved.
 
     ``title`` is ``(key, name)`` of the show or film (``playback_identity``); its skips and
@@ -198,6 +201,9 @@ def record_skip(segment_label, seconds_saved=0.0, title=None) -> None:
                 row["name"] = name
             row["skips"] += 1
             row["seconds_saved"] = round(row["seconds_saved"] + _as_float(seconds_saved), 3)
+            if season:
+                seasons = row.setdefault("seasons", {})
+                seasons[str(season)] = round(_as_float(seasons.get(str(season))) + _as_float(seconds_saved), 3)
         _flush()
 
 
@@ -266,6 +272,10 @@ def merge_statistics_from_backup(incoming) -> bool:
             for field in ("skips", "seconds_saved"):
                 if row[field] > mine[field]:
                     mine[field] = row[field]
+                    changed = True
+            for number, value in (row.get("seasons") or {}).items():
+                if value > mine.setdefault("seasons", {}).get(number, 0.0):
+                    mine["seasons"][number] = value
                     changed = True
             if row["name"] and not mine["name"]:
                 mine["name"] = row["name"]

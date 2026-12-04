@@ -80,7 +80,15 @@ def _record_skip_stats(segment, position_before, jump_to, monitor=None, video=""
             title = (key, name)
     except Exception:
         title = None
-    record_skip(getattr(segment, "segment_type_label", ""), saved, title=title)
+    season = ""
+    try:
+        import xbmc
+
+        season = str(xbmc.getInfoLabel("VideoPlayer.Season") or "")
+    except Exception:
+        season = ""
+    record_skip(getattr(segment, "segment_type_label", ""), saved, title=title,
+                season=season if season.isdigit() else None)
 
 
 def _resolved_seek_land(jump_to, actual_time) -> float:

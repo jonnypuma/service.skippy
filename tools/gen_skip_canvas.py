@@ -155,6 +155,10 @@ def icons() -> dict:
     d = ImageDraw.Draw(close)
     line(d, [(6, 6), (18, 18)])
     line(d, [(18, 6), (6, 18)])
+    star = canvas()
+    d = ImageDraw.Draw(star)
+    d.polygon([(x * s, y * s) for x, y in ((12, 3), (14.7, 8.8), (21, 9.6), (16.4, 14), (17.6, 20.3), (12, 17.2), (6.4, 20.3),
+                                           (7.6, 14), (3, 9.6), (9.3, 8.8))], fill=255)
     jump = canvas()
     d = ImageDraw.Draw(jump)
     arc = [(5 + 4 - 4 * math.cos(math.radians(a)), 11 + 4 * math.sin(math.radians(a))) for a in range(0, 91, 10)]
@@ -209,7 +213,7 @@ def icons() -> dict:
     arc_picture.putalpha(arc)
     out["cv_arc.png"] = arc_picture.resize((200, 60), Image.LANCZOS)
     for name, mask in (("cv_ic_skip.png", skip), ("cv_ic_close.png", close), ("cv_ic_jump.png", jump),
-                       ("cv_ic_play.png", play), ("cv_dot.png", dot)):
+                       ("cv_ic_play.png", play), ("cv_dot.png", dot), ("cv_ic_star.png", star)):
         picture = Image.new("RGBA", mask.size, (255, 255, 255, 0))
         picture.putalpha(mask.resize(mask.size, Image.LANCZOS))
         out[name] = picture.resize((96, 96), Image.LANCZOS) if name != "cv_dot.png" else picture
@@ -448,6 +452,7 @@ def slots_xml(folder, offset=0, indent="      ") -> str:
         out += picture("skip_on", borders["box"])
         out += picture("close_off", borders["box"])
         out += picture("more_off", borders["box"])
+        out += picture("last_off", borders["box"])
         out += picture("fill_v", borders["fill_v"])
         out += picture("fill_h", borders["fill_h"])
         out += picture("fill_b", borders["fill_b"])
@@ -460,6 +465,9 @@ def slots_xml(folder, offset=0, indent="      ") -> str:
     more = cv.ID_MORE + offset
     out += picture("more_off", borders["box"], " + !Control.HasFocus(%d)" % more)
     out += picture("more_on", borders["box"], " + Control.HasFocus(%d)" % more)
+    last = cv.ID_LAST + offset
+    out += picture("last_off", borders["box"], " + !Control.HasFocus(%d)" % last)
+    out += picture("last_on", borders["box"], " + Control.HasFocus(%d)" % last)
     out += picture("fill_v", borders["fill_v"])
     out += picture("fill_h", borders["fill_h"])
     out += picture("fill_b", borders["fill_b"])
@@ -473,7 +481,7 @@ def slots_xml(folder, offset=0, indent="      ") -> str:
         out += "%s</control>\n" % indent
     # a third button and the places that only take the focus: unseen (so the focus cannot land there) until
     # a design places them. Where Left, Right, Up and Down go from each is set by the dialog.
-    for name, cid in [("more", more)] + [(name, cid + offset) for name, cid in sorted(cv.HOT_IDS.items())]:
+    for name, cid in [("more", more), ("last", last)] + [(name, cid + offset) for name, cid in sorted(cv.HOT_IDS.items())]:
         out += '%s<control type="button" id="%d">\n' % (indent, cid)
         out += "%s  <left>0</left>\n%s  <top>0</top>\n%s  <width>1</width>\n%s  <height>1</height>\n" % ((indent,) * 4)
         out += "%s  <label></label>\n%s  <texturefocus>-</texturefocus>\n%s  <texturenofocus>-</texturenofocus>\n" % ((indent,) * 3)

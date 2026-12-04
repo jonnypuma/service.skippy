@@ -177,6 +177,7 @@ def tick(canvas, heading, kicker, countdown, seconds_left) -> None:
     countdown = short_clock(countdown)
     canvas.set_text("heading", ("%s %s" % (cv._caps(heading, look), countdown)).strip())
     canvas.set_text("countdown", countdown)
+    canvas.set_text("countdown_edge", "%s · OK" % countdown)  # Edge line
     # the small forms that write the time left in a line of their own
     canvas.set_text("countdown_line", "%s [B]%s[/B]" % (cv._caps(kicker, look), countdown))
     canvas.set_text("ends_line", cv._caps("%s %s" % (cv.Texts.ends_in, countdown), look))
@@ -265,6 +266,14 @@ class SkipCanvasDialog(layouts.SkipLayoutDialog):
                 block = ""
         texts = texts_from(found, remaining, nested, self._duration_text(playhead), self._percent_at(playhead) or 0.0,
                            now=sl.clock(playhead), land=sl.clock(land) if land else "", block=block)
+        # the switches: a scene after the credits, the time skipped this season
+        heading, _kicker = skip_canvas_extras.switches(
+            addon, texts, self.player, self.segment,
+            addon_get_bool(addon, "skip_canvas_saved", False), addon_get_bool(addon, "skip_canvas_scene", False))
+        if heading:
+            self._heading = heading
+        if texts.scene:
+            options = cv.dataclasses.replace(options, nested=True)
         # the frames, the segment map, the logo, the picture's shape: for the designs that show them
         skip_canvas_extras.fill(addon, texts, layout.name, self.player, self.segment, land)
         if options.background == "Fanart":

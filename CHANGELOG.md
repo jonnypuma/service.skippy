@@ -1,5 +1,20 @@
 # Changelog
 
+## [8.35.0] - 2026-12-04
+
+### Added
+
+- **Five extras for Up Next**, each off until you switch it on (Up Next Studio, Autoplay tab), working with every drawn design:
+  - **Bedtime:** when the next episode would end, and **Stop after this** (play it, then ask nothing more).
+  - **Season progress:** the season as blocks, how many episodes are left, how long they take and when you would be done.
+  - **Rate what you watched:** five stars saved to your library. Up (Left in Compact) reaches them, Left / Right picks, OK saves; the video waits while they have the focus. Not in Minimal.
+  - **Spoiler-safe:** picture, title and plot of an unwatched episode are hidden; Up shows them. The picture is blurred where Kodi has Pillow, else the show's fanart stands in.
+  - **Premiere and finale mark.** A season's newest episode counts as its finale only when a later season is in the library or the show has ended.
+  - Full shows them all; Compact and Minimal show a few words (end time, episodes left) and small stars in Compact.
+- **Edge line**, a new skip dialog layout: no panel, a line along the whole foot of the screen that drains, with a word at its end.
+- **Time saved this season** (skip Studio, Behaviour tab; off by default): how much Skippy has skipped in the season you are watching. Counting per season starts with this version.
+- **Scene after the credits** (skip Studio, Behaviour tab; off by default): when credits end at least 30 seconds before the file does and no preview follows, the dialog says so and its button reads Skip to the scene.
+
 ## [8.34.0] - 2026-11-30
 
 ### Added

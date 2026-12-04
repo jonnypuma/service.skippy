@@ -4710,3 +4710,151 @@ msgstr "%d av %d kvar"
 msgctxt "#49254"
 msgid "Back closes"
 msgstr "Tillbaka stänger"
+
+msgctxt "#49255"
+msgid "Up to rate"
+msgstr "Upp för att betygsätta"
+
+msgctxt "#49256"
+msgid "How was %s?"
+msgstr "Hur var %s?"
+
+msgctxt "#49257"
+msgid "Stop after this"
+msgstr "Sluta efter detta"
+
+msgctxt "#49258"
+msgid "Ends at %s"
+msgstr "Slutar kl. %s"
+
+msgctxt "#49259"
+msgid "ends %s"
+msgstr "slutar %s"
+
+msgctxt "#49260"
+msgid "%d episodes left · %s · done at %s"
+msgstr "%d avsnitt kvar · %s · klart kl. %s"
+
+msgctxt "#49261"
+msgid "%d left"
+msgstr "%d kvar"
+
+msgctxt "#49262"
+msgid "Season finale"
+msgstr "Säsongsfinal"
+
+msgctxt "#49263"
+msgid "Season premiere"
+msgstr "Säsongspremiär"
+
+msgctxt "#49264"
+msgid "Finale"
+msgstr "Final"
+
+msgctxt "#49265"
+msgid "Premiere"
+msgstr "Premiär"
+
+msgctxt "#49266"
+msgid "Finale in"
+msgstr "Final om"
+
+msgctxt "#49267"
+msgid "Premiere in"
+msgstr "Premiär om"
+
+msgctxt "#49268"
+msgid "Episode %s"
+msgstr "Avsnitt %s"
+
+msgctxt "#49269"
+msgid "Plot hidden until you have watched it. Up shows it."
+msgstr "Handlingen är dold tills du har sett det. Upp visar den."
+
+msgctxt "#49270"
+msgid "%d h %d min"
+msgstr "%d t %d min"
+
+msgctxt "#49271"
+msgid "%s skipped this season"
+msgstr "%s överhoppat den här säsongen"
+
+msgctxt "#49272"
+msgid "%s saved"
+msgstr "%s sparat"
+
+msgctxt "#49273"
+msgid "Skip to the scene"
+msgstr "Hoppa till scenen"
+
+msgctxt "#49274"
+msgid "One more scene in"
+msgstr "En scen till om"
+
+msgctxt "#49275"
+msgid "Scene after the credits at"
+msgstr "Scen efter eftertexterna vid"
+
+msgctxt "#49276"
+msgid "Last episode of the season"
+msgstr "Säsongens sista avsnitt"
+
+msgctxt "#49277"
+msgid "Extra: Bedtime"
+msgstr "Extra: Läggdags"
+
+msgctxt "#49278"
+msgid "Says when the next episode would end and adds a Stop after this button: play it, then ask nothing more."
+msgstr "Visar när nästa avsnitt slutar och lägger till Sluta efter detta: spela det och fråga inget mer."
+
+msgctxt "#49279"
+msgid "Extra: Season progress"
+msgstr "Extra: Säsongsläge"
+
+msgctxt "#49280"
+msgid "Shows the season as blocks, how many episodes are left, how long they take and when you would be done."
+msgstr "Visar säsongen som rutor, hur många avsnitt som återstår, hur långa de är och när du är klar."
+
+msgctxt "#49281"
+msgid "Extra: Rate what you watched"
+msgstr "Extra: Betygsätt det du sett"
+
+msgctxt "#49282"
+msgid "Five stars for what you have just watched, saved to your library. The video waits while the stars have the focus."
+msgstr "Fem stjärnor för det du just sett, sparade i biblioteket. Videon väntar medan stjärnorna har fokus."
+
+msgctxt "#49283"
+msgid "Extra: Spoiler-safe"
+msgstr "Extra: Utan spoilers"
+
+msgctxt "#49284"
+msgid "Hides the picture, title and plot of an episode you have not watched. Up shows them."
+msgstr "Döljer bild, titel och handling för ett osett avsnitt. Upp visar dem."
+
+msgctxt "#49285"
+msgid "Extra: Premiere and finale mark"
+msgstr "Extra: Premiär- och finalmärke"
+
+msgctxt "#49286"
+msgid "Says when the next episode opens a season or closes one."
+msgstr "Säger till när nästa avsnitt öppnar eller avslutar en säsong."
+
+msgctxt "#49287"
+msgid "Time saved this season"
+msgstr "Sparad tid den här säsongen"
+
+msgctxt "#49288"
+msgid "Adds how much Skippy has skipped in the season you are watching. Not shown in the Minimal form, nor under a minute."
+msgstr "Visar hur mycket Skippy hoppat över i säsongen du ser. Inte i minsta formen och inte under en minut."
+
+msgctxt "#49289"
+msgid "Scene after the credits"
+msgstr "Scen efter eftertexterna"
+
+msgctxt "#49290"
+msgid "When credits end well before the file does, the dialog says there is a scene after them and its button skips to that scene."
+msgstr "När eftertexterna slutar långt före filen säger dialogen att en scen kommer, och knappen hoppar dit."
+
+msgctxt "#49291"
+msgid "Scene at"
+msgstr "Scen vid"

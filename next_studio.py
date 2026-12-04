@@ -31,6 +31,13 @@ KEY_LEGACY = "next_studio_legacy"  # the row that opens the options of the popup
 Row = namedtuple("Row", "key kind name choices about low high")
 
 
+T_BEDTIME = "Says when the next episode would end and adds a Stop after this button: play it, then ask nothing more."
+T_SEASON = "Shows the season as blocks, how many episodes are left, how long they take and when you would be done."
+T_RATE = "Five stars for what you have just watched, saved to your library. The video waits while the stars have the focus."
+T_SPOILER = "Hides the picture, title and plot of an episode you have not watched. Up shows them."
+T_MARK = "Says when the next episode opens a season or closes one."
+
+
 def row(key, kind, name, choices=(), about=None, low=0, high=0) -> Row:
     return Row(key, kind, name, tuple(choices), about, low, high)
 
@@ -124,6 +131,12 @@ TAB_ROWS = (
         row("next_episode_still_watching", "toggle", (47060, "Ask if you are still watching")),
         row("next_episode_still_watching_after", "slider", (47062, "Episodes in a row before asking"), low=1, high=10),
         row("next_episode_resume", "toggle", (47013, "Resume a partly watched next episode")),
+        # the extras: each off until switched on, with any drawn design
+        row(P + "extra_bedtime", "toggle", (49277, "Extra: Bedtime"), about=(49278, T_BEDTIME)),
+        row(P + "extra_season", "toggle", (49279, "Extra: Season progress"), about=(49280, T_SEASON)),
+        row(P + "extra_rate", "toggle", (49281, "Extra: Rate what you watched"), about=(49282, T_RATE)),
+        row(P + "extra_spoiler", "toggle", (49283, "Extra: Spoiler-safe"), about=(49284, T_SPOILER)),
+        row(P + "extra_mark", "toggle", (49285, "Extra: Premiere and finale mark"), about=(49286, T_MARK)),
     ),
 )
 SLIDER_STEP = {P + "distance": 8, "next_episode_lead_seconds": 5, "next_episode_still_watching_after": 1, P + "speed": 20}
@@ -151,6 +164,7 @@ BOOL_ROWS = frozenset(r.key for rows in TAB_ROWS for r in rows if r.kind == "tog
 # rows of a drawn design only; with the popup of earlier versions they are dimmed
 DRAWN_ONLY = frozenset(r.key for rows in TAB_ROWS[:5] for r in rows
                        if r.key.startswith(P) or r.key in (app.KEY_LAYOUT_LOOK,)) - {KEY_PRESET}
+DRAWN_ONLY |= frozenset(P + "extra_" + name for name in ("bedtime", "season", "rate", "spoiler", "mark"))
 WHY = {
     "drawn": (49158, "For the drawn designs: choose a Design other than Card to use it."),
     "soon": (49160, "Not built for the drawn designs yet."),

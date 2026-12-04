@@ -52,13 +52,14 @@ TAB_ROWS = (
     # Motion
     (base.ID_APPEAR, base.ID_LEAVE, base.ID_PULSE),
     # Behaviour
-    (base.ID_PROGRESS, base.ID_COUNTDOWN, base.ID_PROGRESS_STYLE, base.ID_HEIGHT),
+    (base.ID_PROGRESS, base.ID_COUNTDOWN, base.ID_PROGRESS_STYLE, base.ID_HEIGHT, base.ID_CV_SAVED, base.ID_CV_SCENE),
 )
 # Rows that are a yes / no: drawn as a toggle.
 TOGGLE_ROWS = frozenset((
     base.ID_ALL_CAPS, base.ID_HIDE_ENDING, base.ID_OVERLAP, base.ID_HIDE_CLOSE, base.ID_HIDE_ICONS,
     base.ID_FOCUS_FRAME, base.ID_COMBINED, base.ID_PROGRESS, base.ID_COUNTDOWN, base.ID_PULSE,
     base.ID_CV_CLOSE, base.ID_CV_ICONS, base.ID_CV_KICKER, base.ID_CV_NESTED, base.ID_CV_GRADIENT, base.ID_CV_TIME,
+    base.ID_CV_SAVED, base.ID_CV_SCENE,
 ))
 # Rows whose few choices stand side by side: row id -> (draft key, ((stored, string id, English), ...), default)
 SEG_ROWS = {
@@ -118,6 +119,7 @@ ROW_KEYS = {
     base.ID_CV_GRADIENT: "skip_canvas_overlay_gradient", base.ID_CV_GRADIENT_TYPE: "skip_canvas_gradient",
     base.ID_CV_OUTLINE: "skip_canvas_outline", base.ID_CV_DISTANCE: "skip_canvas_distance",
     base.ID_CV_FOCUS: "skip_canvas_focus", base.ID_CV_TIME: "skip_canvas_time",
+    base.ID_CV_SAVED: "skip_canvas_saved", base.ID_CV_SCENE: "skip_canvas_scene",
     base.ID_CV_BACKGROUND: "skip_canvas_background", base.ID_CV_BAR_EDGES: "skip_canvas_bar_edges", base.ID_CARD: "skip_card_style", base.ID_OPACITY: "skip_card_opacity",
     base.ID_HIDE_ENDING: "hide_ending_text", base.ID_FONT: "skip_dialog_font_color",
     base.ID_OVERLAP: "skip_overlapping_segments", base.ID_ALL_CAPS: "skip_dialog_all_caps",

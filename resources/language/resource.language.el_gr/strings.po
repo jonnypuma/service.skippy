@@ -4710,3 +4710,151 @@ msgstr "Απομένουν %d από %d"
 msgctxt "#49254"
 msgid "Back closes"
 msgstr "Το Πίσω κλείνει"
+
+msgctxt "#49255"
+msgid "Up to rate"
+msgstr "Πάνω για βαθμολογία"
+
+msgctxt "#49256"
+msgid "How was %s?"
+msgstr "Πώς ήταν το %s;"
+
+msgctxt "#49257"
+msgid "Stop after this"
+msgstr "Διακοπή μετά από αυτό"
+
+msgctxt "#49258"
+msgid "Ends at %s"
+msgstr "Τελειώνει στις %s"
+
+msgctxt "#49259"
+msgid "ends %s"
+msgstr "τελειώνει %s"
+
+msgctxt "#49260"
+msgid "%d episodes left · %s · done at %s"
+msgstr "Απομένουν %d επεισόδια · %s · τέλος στις %s"
+
+msgctxt "#49261"
+msgid "%d left"
+msgstr "απομένουν %d"
+
+msgctxt "#49262"
+msgid "Season finale"
+msgstr "Φινάλε κύκλου"
+
+msgctxt "#49263"
+msgid "Season premiere"
+msgstr "Πρεμιέρα κύκλου"
+
+msgctxt "#49264"
+msgid "Finale"
+msgstr "Φινάλε"
+
+msgctxt "#49265"
+msgid "Premiere"
+msgstr "Πρεμιέρα"
+
+msgctxt "#49266"
+msgid "Finale in"
+msgstr "Φινάλε σε"
+
+msgctxt "#49267"
+msgid "Premiere in"
+msgstr "Πρεμιέρα σε"
+
+msgctxt "#49268"
+msgid "Episode %s"
+msgstr "Επεισόδιο %s"
+
+msgctxt "#49269"
+msgid "Plot hidden until you have watched it. Up shows it."
+msgstr "Η υπόθεση είναι κρυμμένη μέχρι να το δείτε. Πάνω για εμφάνιση."
+
+msgctxt "#49270"
+msgid "%d h %d min"
+msgstr "%d ώ %d λ"
+
+msgctxt "#49271"
+msgid "%s skipped this season"
+msgstr "Παραλείφθηκαν %s σε αυτόν τον κύκλο"
+
+msgctxt "#49272"
+msgid "%s saved"
+msgstr "κέρδος %s"
+
+msgctxt "#49273"
+msgid "Skip to the scene"
+msgstr "Μετάβαση στη σκηνή"
+
+msgctxt "#49274"
+msgid "One more scene in"
+msgstr "Μία ακόμη σκηνή σε"
+
+msgctxt "#49275"
+msgid "Scene after the credits at"
+msgstr "Σκηνή μετά τους τίτλους στο"
+
+msgctxt "#49276"
+msgid "Last episode of the season"
+msgstr "Τελευταίο επεισόδιο του κύκλου"
+
+msgctxt "#49277"
+msgid "Extra: Bedtime"
+msgstr "Έξτρα: Ώρα ύπνου"
+
+msgctxt "#49278"
+msgid "Says when the next episode would end and adds a Stop after this button: play it, then ask nothing more."
+msgstr "Δείχνει πότε θα τελειώσει το επόμενο επεισόδιο και προσθέτει διακοπή μετά από αυτό, χωρίς άλλη ερώτηση."
+
+msgctxt "#49279"
+msgid "Extra: Season progress"
+msgstr "Έξτρα: Πορεία κύκλου"
+
+msgctxt "#49280"
+msgid "Shows the season as blocks, how many episodes are left, how long they take and when you would be done."
+msgstr "Δείχνει τον κύκλο σε τετράγωνα, πόσα επεισόδια μένουν, πόσο διαρκούν και πότε θα τελειώνατε."
+
+msgctxt "#49281"
+msgid "Extra: Rate what you watched"
+msgstr "Έξτρα: Βαθμολογήστε ό,τι είδατε"
+
+msgctxt "#49282"
+msgid "Five stars for what you have just watched, saved to your library. The video waits while the stars have the focus."
+msgstr "Πέντε αστέρια για ό,τι μόλις είδατε, αποθηκευμένα στη βιβλιοθήκη. Το βίντεο περιμένει όσο είναι επιλεγμένα."
+
+msgctxt "#49283"
+msgid "Extra: Spoiler-safe"
+msgstr "Έξτρα: Χωρίς σπόιλερ"
+
+msgctxt "#49284"
+msgid "Hides the picture, title and plot of an episode you have not watched. Up shows them."
+msgstr "Κρύβει εικόνα, τίτλο και υπόθεση επεισοδίου που δεν έχετε δει. Πάνω για εμφάνιση."
+
+msgctxt "#49285"
+msgid "Extra: Premiere and finale mark"
+msgstr "Έξτρα: Σήμανση πρεμιέρας και φινάλε"
+
+msgctxt "#49286"
+msgid "Says when the next episode opens a season or closes one."
+msgstr "Δείχνει πότε το επόμενο επεισόδιο ανοίγει ή κλείνει κύκλο."
+
+msgctxt "#49287"
+msgid "Time saved this season"
+msgstr "Χρόνος που κερδήθηκε στον κύκλο"
+
+msgctxt "#49288"
+msgid "Adds how much Skippy has skipped in the season you are watching. Not shown in the Minimal form, nor under a minute."
+msgstr "Δείχνει πόσο έχει παραλείψει το Skippy στον τρέχοντα κύκλο. Όχι στην ελάχιστη μορφή ούτε κάτω του λεπτού."
+
+msgctxt "#49289"
+msgid "Scene after the credits"
+msgstr "Σκηνή μετά τους τίτλους"
+
+msgctxt "#49290"
+msgid "When credits end well before the file does, the dialog says there is a scene after them and its button skips to that scene."
+msgstr "Όταν οι τίτλοι τελειώνουν πολύ πριν το αρχείο, το πλαίσιο λέει ότι ακολουθεί σκηνή και το κουμπί πηγαίνει εκεί."
+
+msgctxt "#49291"
+msgid "Scene at"
+msgstr "Σκηνή στο"

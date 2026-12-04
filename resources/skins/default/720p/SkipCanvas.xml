@@ -382,6 +382,22 @@
           <texture border="20">$INFO[Window.Property(cv_more_on)]</texture>
           <visible>!String.IsEmpty(Window.Property(cv_more_on)) + Control.HasFocus(3230)</visible>
         </control>
+        <control type="image" id="3327">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="20">$INFO[Window.Property(cv_last_off)]</texture>
+          <visible>!String.IsEmpty(Window.Property(cv_last_off)) + !Control.HasFocus(3240)</visible>
+        </control>
+        <control type="image" id="3328">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="20">$INFO[Window.Property(cv_last_on)]</texture>
+          <visible>!String.IsEmpty(Window.Property(cv_last_on)) + Control.HasFocus(3240)</visible>
+        </control>
         <control type="image" id="3317">
           <left>0</left>
           <top>0</top>
@@ -450,6 +466,16 @@
           <texturenofocus>-</texturenofocus>
           <visible>!String.IsEmpty(Window.Property(cv_hot_more))</visible>
         </control>
+        <control type="button" id="3240">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <label></label>
+          <texturefocus>-</texturefocus>
+          <texturenofocus>-</texturenofocus>
+          <visible>!String.IsEmpty(Window.Property(cv_hot_last))</visible>
+        </control>
         <control type="button" id="3251">
           <left>0</left>
           <top>0</top>
@@ -479,6 +505,16 @@
           <texturefocus>-</texturefocus>
           <texturenofocus>-</texturenofocus>
           <visible>!String.IsEmpty(Window.Property(cv_hot_q3))</visible>
+        </control>
+        <control type="button" id="3254">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <label></label>
+          <texturefocus>-</texturefocus>
+          <texturenofocus>-</texturenofocus>
+          <visible>!String.IsEmpty(Window.Property(cv_hot_rate))</visible>
         </control>
       </control>
     </control>

@@ -504,6 +504,9 @@ Same SkipDialog XML and Full-mode styles (button focus, skip label format, corne
 | **Segment map** | The whole episode as one strip, every segment in its type colour, the current one lit. |
 | **Logo card** | The show's logo as the headline (its name where there is no logo), a draining line and the button. |
 | **Big count** | The time left in very large figures, with the buttons under or beside them. |
+| **Edge line** | No panel: a line along the whole foot of the screen that drains, with a word at its end. OK skips, Back closes. |
+
+Two more switches work with the drawn layouts (Studio, **Behaviour** tab, both off by default): **Time saved this season** adds how much Skippy has skipped in the season you are watching, and **Scene after the credits** says when something follows the credits and skips to it. Up Next has five **extras** of its own (Up Next Studio, **Autoplay** tab): Bedtime with Stop after this, Season progress, Rate what you watched, Spoiler-safe and the premiere / finale mark.
 
 Every layout but Card has three forms: **Full** mode shows the large one, **Compact Full** the small one, and **Minimal** the smallest (the Skip button and how far the segment is, built like its family). Only the Card layout keeps the classic Minimal chip and its plate styles. **Layout look** gives them one of the looks of the skin Aeon Fuse: Fused Glass Dark, Fused Glass Frost (the default), Fused Glass Clear, Fused Glass style, Aeon or Aeon Glass. After those come fourteen looks of their own: Neon, Paper, Sunset, Ocean, Brutal, Terminal, Wireframe, Luxe, Pastel, Gloss, Mono, VHS, High contrast and OLED night. **Where you'll land** and **Filmstrip** take their frames from the video's thumbnails (a `.bif` file or a `.trickplay` folder next to it). Paper, Brutal and Pastel have a light card with dark text; in the layouts that sit straight on the video (Dial, Cinema band, Float) their text turns light. All looks use the font of the active skin.
 
@@ -521,7 +524,7 @@ Every layout but Card has three forms: **Full** mode shows the large one, **Comp
 
 A new installation shows the **Stack card in Fused Glass Dark**. A built-in preset of a drawn layout is the layout as drawn: choosing it sets the layout's own options back, and a preset you save keeps them. **Time on the Skip button** switches the time on a drawn layout's Skip button on or off, whatever Skip Button Format says.
 
-Every new layout in every look is also a **preset** with its own name, such as *Dial · Fused Glass Frost* or *Timeline · Neon* (320 in all); they lead the preset list, look by look. Choosing one sets the layout, its look and the bar colour (by segment kind for the looks of the skin, the look's own colour for the fourteen others); choosing a card preset goes back to the Card layout. Presets you save remember the layout too.
+Every new layout in every look is also a **preset** with its own name, such as *Dial · Fused Glass Frost* or *Timeline · Neon* (340 in all); they lead the preset list, look by look. Choosing one sets the layout, its look and the bar colour (by segment kind for the looks of the skin, the look's own colour for the fourteen others); choosing a card preset goes back to the Card layout. Presets you save remember the layout too.
 
 **Customize Skip Dialog** (the Studio) has both choices as rows on its Look tab and shows the chosen layout on a small screen in the look you picked; with a new layout its tabs keep only the rows that apply.
 

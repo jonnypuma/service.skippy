@@ -73,6 +73,7 @@ LAYOUT_NAMES = (
     ("Map", "Segment map"),
     ("Logo", "Logo card"),
     ("Count", "Big count"),
+    ("Edge", "Edge line"),
     ("Poster", "Poster card"),
 )
 LAYOUTS = tuple(stored for stored, _name in LAYOUT_NAMES)
@@ -230,8 +231,11 @@ _ALL = _ALL + (
 # measures with everything shown. They are not in ``all_layouts()``, which lists the skin files.
 CANVAS_XML = "SkipCanvas.xml"
 CANVAS_LAYOUTS = ("Stack", "Slab", "Dial", "Band", "Float", "Split", "Timeline", "Rail", "Landing", "Filmstrip",
-                  "Letterbox", "Caption", "Map", "Logo", "Count")
+                  "Letterbox", "Caption", "Map", "Logo", "Count", "Edge")
 _CANVAS = (
+    Layout("Edge", SIZE_FULL, 1280, 42, ANCHOR_BAND, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Edge", SIZE_COMPACT, 1280, 33, ANCHOR_BAND, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Edge", SIZE_MINIMAL, 1280, 25, ANCHOR_BAND, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
     Layout("Landing", SIZE_FULL, 480, 251, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), canvas=True),
     Layout("Landing", SIZE_COMPACT, 453, 82, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_next_line=False, canvas=True),
     Layout("Landing", SIZE_MINIMAL, 240, 56, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),

@@ -4710,3 +4710,151 @@ msgstr "Nog %d van %d"
 msgctxt "#49254"
 msgid "Back closes"
 msgstr "Terug sluit"
+
+msgctxt "#49255"
+msgid "Up to rate"
+msgstr "Omhoog om te beoordelen"
+
+msgctxt "#49256"
+msgid "How was %s?"
+msgstr "Hoe was %s?"
+
+msgctxt "#49257"
+msgid "Stop after this"
+msgstr "Stoppen na deze"
+
+msgctxt "#49258"
+msgid "Ends at %s"
+msgstr "Eindigt om %s"
+
+msgctxt "#49259"
+msgid "ends %s"
+msgstr "eindigt %s"
+
+msgctxt "#49260"
+msgid "%d episodes left · %s · done at %s"
+msgstr "Nog %d afleveringen · %s · klaar om %s"
+
+msgctxt "#49261"
+msgid "%d left"
+msgstr "nog %d"
+
+msgctxt "#49262"
+msgid "Season finale"
+msgstr "Seizoensfinale"
+
+msgctxt "#49263"
+msgid "Season premiere"
+msgstr "Seizoenspremière"
+
+msgctxt "#49264"
+msgid "Finale"
+msgstr "Finale"
+
+msgctxt "#49265"
+msgid "Premiere"
+msgstr "Première"
+
+msgctxt "#49266"
+msgid "Finale in"
+msgstr "Finale over"
+
+msgctxt "#49267"
+msgid "Premiere in"
+msgstr "Première over"
+
+msgctxt "#49268"
+msgid "Episode %s"
+msgstr "Aflevering %s"
+
+msgctxt "#49269"
+msgid "Plot hidden until you have watched it. Up shows it."
+msgstr "Verhaal verborgen tot je haar hebt gezien. Omhoog toont het."
+
+msgctxt "#49270"
+msgid "%d h %d min"
+msgstr "%d u %d min"
+
+msgctxt "#49271"
+msgid "%s skipped this season"
+msgstr "%s overgeslagen dit seizoen"
+
+msgctxt "#49272"
+msgid "%s saved"
+msgstr "%s bespaard"
+
+msgctxt "#49273"
+msgid "Skip to the scene"
+msgstr "Naar de scène"
+
+msgctxt "#49274"
+msgid "One more scene in"
+msgstr "Nog een scène over"
+
+msgctxt "#49275"
+msgid "Scene after the credits at"
+msgstr "Scène na de aftiteling bij"
+
+msgctxt "#49276"
+msgid "Last episode of the season"
+msgstr "Laatste aflevering van het seizoen"
+
+msgctxt "#49277"
+msgid "Extra: Bedtime"
+msgstr "Extra: Bedtijd"
+
+msgctxt "#49278"
+msgid "Says when the next episode would end and adds a Stop after this button: play it, then ask nothing more."
+msgstr "Zegt wanneer de volgende aflevering eindigt en voegt Stoppen na deze toe: afspelen en dan niets meer vragen."
+
+msgctxt "#49279"
+msgid "Extra: Season progress"
+msgstr "Extra: Seizoensstand"
+
+msgctxt "#49280"
+msgid "Shows the season as blocks, how many episodes are left, how long they take and when you would be done."
+msgstr "Toont het seizoen in blokjes, hoeveel afleveringen er nog zijn, hoe lang ze duren en wanneer je klaar bent."
+
+msgctxt "#49281"
+msgid "Extra: Rate what you watched"
+msgstr "Extra: Beoordeel wat je zag"
+
+msgctxt "#49282"
+msgid "Five stars for what you have just watched, saved to your library. The video waits while the stars have the focus."
+msgstr "Vijf sterren voor wat je net zag, bewaard in je bibliotheek. De video wacht zolang de sterren de focus hebben."
+
+msgctxt "#49283"
+msgid "Extra: Spoiler-safe"
+msgstr "Extra: Zonder spoilers"
+
+msgctxt "#49284"
+msgid "Hides the picture, title and plot of an episode you have not watched. Up shows them."
+msgstr "Verbergt beeld, titel en verhaal van een niet geziene aflevering. Omhoog toont ze."
+
+msgctxt "#49285"
+msgid "Extra: Premiere and finale mark"
+msgstr "Extra: Première- en finalemerk"
+
+msgctxt "#49286"
+msgid "Says when the next episode opens a season or closes one."
+msgstr "Meldt wanneer de volgende aflevering een seizoen opent of sluit."
+
+msgctxt "#49287"
+msgid "Time saved this season"
+msgstr "Bespaarde tijd dit seizoen"
+
+msgctxt "#49288"
+msgid "Adds how much Skippy has skipped in the season you are watching. Not shown in the Minimal form, nor under a minute."
+msgstr "Toont hoeveel Skippy dit seizoen heeft overgeslagen. Niet in de kleinste vorm en niet onder een minuut."
+
+msgctxt "#49289"
+msgid "Scene after the credits"
+msgstr "Scène na de aftiteling"
+
+msgctxt "#49290"
+msgid "When credits end well before the file does, the dialog says there is a scene after them and its button skips to that scene."
+msgstr "Eindigt de aftiteling ruim voor het bestand, dan meldt het venster een scène en springt de knop ernaartoe."
+
+msgctxt "#49291"
+msgid "Scene at"
+msgstr "Scène bij"
