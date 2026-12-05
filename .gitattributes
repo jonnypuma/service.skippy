@@ -10,3 +10,8 @@ openapi_theintrodb_v*.yaml export-ignore
 .gitignore export-ignore
 .gitattributes export-ignore
 *-Jon.* export-ignore
+
+# Line endings: LF in the repository and in the working copy (Kodi reads either; one kind per file keeps diffs
+# clean on Windows too). Batch files stay CRLF for cmd.exe.
+* text=auto eol=lf
+*.bat text eol=crlf

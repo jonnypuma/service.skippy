@@ -64,10 +64,51 @@ def titles_by_time_saved(by_title):
     return rows
 
 
+def period_totals(by_day, today=None) -> list:
+    """``[(days, seconds)]`` saved today, in the last 7, 30 and 365 days (``by_day``: ``{"YYYY-MM-DD": s}``)."""
+    import datetime
+
+    today = today or datetime.date.today()
+    out = []
+    for days in (1, 7, 30, 365):
+        first = (today - datetime.timedelta(days=days - 1)).isoformat()
+        out.append((days, sum(v for d, v in (by_day or {}).items() if first <= d <= today.isoformat())))
+    return out
+
+
+def _period_lines(addon, by_day):
+    words = {1: (49294, "Today"), 7: (49295, "Last 7 days"), 30: (49296, "Last 30 days"), 365: (49297, "Last 365 days")}
+    return [(get_localized(addon, *words[days]), format_saved_time(addon, seconds))
+            for days, seconds in period_totals(by_day)]
+
+
+def _season_lines(addon, row):
+    """``(name, value)`` per season of a show, the latest season first; none for a single season or a film."""
+    seasons = []
+    for number, seconds in ((row or {}).get("seasons") or {}).items():
+        try:
+            seasons.append((int(number), float(seconds)))
+        except (TypeError, ValueError):
+            continue
+    if len(seasons) < 2:
+        return []
+    seasons.sort(reverse=True)
+    return [("    " + get_localized(addon, 49298, "Season %s") % number, format_saved_time(addon, seconds))
+            for number, seconds in seasons if seconds > 0]
+
+
 def _title_lines(addon, by_title):
-    """``(name, value)`` pairs for the per-title section, capped at :data:`MAX_TITLE_ROWS`."""
+    """``(name, value)`` pairs for the per-title section, capped at :data:`MAX_TITLE_ROWS`; the seasons of a
+    show follow it."""
     titles = titles_by_time_saved(by_title)
-    out = [(name, format_saved_time(addon, seconds)) for name, seconds, _ in titles[:MAX_TITLE_ROWS]]
+    rows_by_name = {}
+    for key, row in (by_title or {}).items():
+        if isinstance(row, dict):
+            rows_by_name.setdefault(str(row.get("name") or "").strip() or str(key).split(":", 1)[-1], row)
+    out = []
+    for name, seconds, _ in titles[:MAX_TITLE_ROWS]:
+        out.append((name, format_saved_time(addon, seconds)))
+        out.extend(_season_lines(addon, rows_by_name.get(name)))
     rest = titles[MAX_TITLE_ROWS:]
     if rest:
         out.append(
@@ -96,8 +137,12 @@ def build_statistics_rows(addon, stats=None):
     rows = [
         _name_value_row(get_localized(addon, 44021, "Time saved: %s", saved), saved),
         _name_value_row(get_localized(addon, 44025, "Segments skipped: %d", total), total),
-        PanelRow(heading.rstrip().rstrip(":\uff1a").rstrip(), header=True),
     ]
+    periods = _period_lines(addon, skips.get("by_day"))
+    if skips.get("by_day"):
+        rows.append(PanelRow(get_localized(addon, 49299, "Time saved recently"), header=True))
+        rows.extend(PanelRow(name, value) for name, value in periods)
+    rows.append(PanelRow(heading.rstrip().rstrip(":\uff1a").rstrip(), header=True))
     if by_type:
         for label, count in sorted(by_type.items(), key=lambda kv: (-kv[1], kv[0])):
             rows.append(PanelRow(format_segment_label_for_ui(label), str(int(count))))

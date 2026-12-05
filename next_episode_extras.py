@@ -207,7 +207,7 @@ def apply(addon, texts, design, facts, episode, revealed=False, still_watching=F
         rows, suffix = [], []
         current, now = facts.get("current") or {}, facts.get("now") or datetime.datetime.now()
         twelve = _twelve_hours()
-        runtime = facts.get("runtime") or 0
+        runtime = facts.get("runtime") or _as_seconds(episode.get("runtime"))
         season = facts.get("season") or {}
         if hidden(facts, episode) and not revealed:
             _hide(addon, texts, episode)
@@ -237,12 +237,15 @@ def apply(addon, texts, design, facts, episode, revealed=False, still_watching=F
             extras.stars = int(round((current.get("userrating") or 0) / 2.0))
             rows.append(("stars", get_localized(addon, 49256, "How was %s?") % what, get_localized(addon, 49255, "Up to rate")))
             extras.small_stars = True
-        if "bedtime" in wanted and runtime:
-            end = clock(now + datetime.timedelta(seconds=current.get("remaining", 0) + runtime), twelve)
-            rows.append(("text", "%s · %s" % (get_localized(addon, 49258, "Ends at %s") % ("[B]%s[/B]" % end), length(addon, runtime))))
+        if "bedtime" in wanted:
+            # Stop after this needs nothing to be known; the end time needs the next episode's running time
             extras.stop = get_localized(addon, 49257, "Stop after this")
-            suffix.append(get_localized(addon, 49259, "ends %s") % end)
-            extras.short = end
+            if runtime:
+                end = clock(now + datetime.timedelta(seconds=current.get("remaining", 0) + runtime), twelve)
+                rows.append(("text", "%s · %s" % (get_localized(addon, 49258, "Ends at %s") % ("[B]%s[/B]" % end),
+                                                  length(addon, runtime))))
+                suffix.append(get_localized(addon, 49259, "ends %s") % end)
+                extras.short = end
         extras.rows = tuple(rows)
         # a small form has room for one thing after the time: the end time before the count
         extras.suffix = suffix[-1] if suffix else ""
@@ -250,6 +253,13 @@ def apply(addon, texts, design, facts, episode, revealed=False, still_watching=F
             texts.extras = extras
     except Exception as exc:
         log("Up Next extras: %s" % exc)
+
+
+def _as_seconds(value) -> float:
+    try:
+        return max(0.0, float(value or 0))
+    except (TypeError, ValueError):
+        return 0.0
 
 
 def texts_size_is_small(facts) -> bool:

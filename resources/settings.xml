@@ -2409,6 +2409,28 @@
                         <dependency type="visible" setting="segment_marker_enabled">true</dependency>
                     </dependencies>
                 </setting>
+                <setting id="segment_marker_overlay" type="boolean" label="49300" help="49301">
+                    <level>1</level>
+                    <default>true</default>
+                    <control type="toggle"></control>
+                    <dependencies>
+                        <dependency type="visible" setting="segment_marker_enabled">true</dependency>
+                    </dependencies>
+                </setting>
+                <setting id="segment_marker_overlay_seconds" type="integer" label="49302" help="49303">
+                    <level>2</level>
+                    <default>8</default>
+                    <constraints>
+                        <minimum>3</minimum>
+                        <maximum>30</maximum>
+                        <step>1</step>
+                    </constraints>
+                    <control type="spinner" format="integer"></control>
+                    <dependencies>
+                        <dependency type="visible" setting="segment_marker_enabled">true</dependency>
+                        <dependency type="visible" setting="segment_marker_overlay">true</dependency>
+                    </dependencies>
+                </setting>
                 <setting id="segment_marker_backup_before_write" type="boolean" label="36033" help="36034">
                     <level>1</level>
                     <default>true</default>
@@ -2757,6 +2779,19 @@
                     <level>0</level>
                     <default>false</default>
                     <control type="toggle"></control>
+                </setting>
+                <setting id="per_show_autoskip_after" type="integer" label="49306" help="49307">
+                    <level>0</level>
+                    <default>3</default>
+                    <constraints>
+                        <minimum>1</minimum>
+                        <maximum>10</maximum>
+                        <step>1</step>
+                    </constraints>
+                    <control type="spinner" format="integer"></control>
+                    <dependencies>
+                        <dependency type="visible" setting="per_show_autoskip_override">true</dependency>
+                    </dependencies>
                 </setting>
                 <setting id="settings_action_manage_show_overrides" type="action" label="44061" help="44062">
                     <level>0</level>

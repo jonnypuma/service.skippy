@@ -20,10 +20,13 @@ class _File:
         self._buffer = b""
         if "w" in mode:
             # A path in ``fail_writes_to`` fails that many writes (a dropped connection, say).
-            left = vfs.fail_writes_to.get(path, 0)
+            # (keys compared as OS paths: Skippy writes "C:/a/b" where a test may name "C:\a\b")
+            key = next((k for k in vfs.fail_writes_to if os.path.normcase(os.path.normpath(k))
+                        == os.path.normcase(os.path.normpath(path))), path)
+            left = vfs.fail_writes_to.get(key, 0)
             self._broken = left > 0
             if left:
-                vfs.fail_writes_to[path] = left - 1
+                vfs.fail_writes_to[key] = left - 1
             if vfs.truncate_on_open or not os.path.exists(path):
                 with open(path, "wb"):
                     pass

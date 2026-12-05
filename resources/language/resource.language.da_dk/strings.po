@@ -4858,3 +4858,59 @@ msgstr "Når rulleteksterne slutter længe før filen, siger dialogen, at der ko
 msgctxt "#49291"
 msgid "Scene at"
 msgstr "Scene ved"
+
+msgctxt "#49292"
+msgid "Start"
+msgstr "Start"
+
+msgctxt "#49293"
+msgid "saved"
+msgstr "gemt"
+
+msgctxt "#49294"
+msgid "Today"
+msgstr "I dag"
+
+msgctxt "#49295"
+msgid "Last 7 days"
+msgstr "Seneste 7 dage"
+
+msgctxt "#49296"
+msgid "Last 30 days"
+msgstr "Seneste 30 dage"
+
+msgctxt "#49297"
+msgid "Last 365 days"
+msgstr "Seneste 365 dage"
+
+msgctxt "#49298"
+msgid "Season %s"
+msgstr "Sæson %s"
+
+msgctxt "#49299"
+msgid "Time saved recently"
+msgstr "Tid sparet for nylig"
+
+msgctxt "#49300"
+msgid "Show the marks on the seek bar"
+msgstr "Vis markeringerne på søgelinjen"
+
+msgctxt "#49301"
+msgid "After the first press a thin seek bar along the foot of the video shows where the segment starts and how far it runs to now; after a save it shows the saved segment in its type's colour. It never shows while a marker or editor window is open, takes no keys, and goes away by itself."
+msgstr "Efter første tryk viser en tynd søgelinje nederst i videoen, hvor segmentet starter, og hvor langt det løber indtil nu; efter en gemning vises det gemte segment i typens farve. Den vises aldrig, mens et markør- eller editorvindue er åbent, tager ingen taster og forsvinder af sig selv."
+
+msgctxt "#49302"
+msgid "Seconds the marks stay"
+msgstr "Sekunder markeringerne bliver"
+
+msgctxt "#49303"
+msgid "How long the seek bar stays after a press, a save or a seek. Seeking while a start is marked brings it back."
+msgstr "Hvor længe søgelinjen bliver efter et tryk, en gemning eller en søgning. At søge, mens en start er markeret, viser den igen."
+
+msgctxt "#49306"
+msgid "Ask after it was skipped in (episodes)"
+msgstr "Spørg efter spring i (afsnit)"
+
+msgctxt "#49307"
+msgid "Ask only once you have skipped the same segment type by hand in this many different episodes of a show (or plays of a film), 1 to 10."
+msgstr "Spørg først, når du har sprunget den samme segmenttype over manuelt i så mange forskellige afsnit af en serie (eller visninger af en film), 1 til 10."

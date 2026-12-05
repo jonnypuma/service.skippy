@@ -30,6 +30,50 @@ def per_show_override_enabled(addon) -> bool:
     return addon_get_bool(addon, "per_show_autoskip_override", False)
 
 
+EPISODES_SETTING = "per_show_autoskip_after"
+EPISODES_DEFAULT = 3
+EPISODES_MAX = 10
+
+
+def offer_after(addon) -> int:
+    """How many episodes (films: plays) the segment has to be skipped by hand in before auto-skip is offered."""
+    try:
+        value = int((addon.getSetting(EPISODES_SETTING) if addon else "") or EPISODES_DEFAULT)
+    except (TypeError, ValueError, RuntimeError):
+        value = EPISODES_DEFAULT
+    return max(1, min(EPISODES_MAX, value))
+
+
+def note_skip_by_hand(key: str, segment_label, episode: str, title: str = "") -> int:
+    """Remember that this segment type was skipped by hand in ``episode`` (a file or library id) of the title.
+    Returns in how many different episodes it has been skipped so far (the newest ``EPISODES_MAX`` are kept)."""
+    if not key or not episode:
+        return 0
+    path = _store_path(key)
+    if not path:
+        return 0
+    existing = read_json(path, default=None)
+    payload = existing if isinstance(existing, dict) else {}
+    seen = payload.get("skipped_by_hand")
+    if not isinstance(seen, dict):
+        seen = {}
+    store_key = _canonical_override_key(segment_label)
+    episodes = [e for e in (seen.get(store_key) or []) if isinstance(e, str)]
+    if episode in episodes:
+        return len(episodes)
+    episodes = (episodes + [episode])[-EPISODES_MAX:]
+    seen[store_key] = episodes
+    payload.update(schema=SCHEMA, key=key, skipped_by_hand=seen)
+    payload.setdefault("segments", {})
+    if title:
+        payload["title"] = title
+    if not write_json(path, payload):
+        log("⚠️ Per-show override: could not write %s" % path)
+        return 0
+    _cache.pop(key, None)
+    return len(episodes)
+
+
 def override_key_for_identity(identity) -> str | None:
     """``tv_tmdb_1396`` / ``movie_imdb_tt0133093`` style id, or None when unknown."""
     if not identity:

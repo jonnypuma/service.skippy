@@ -138,6 +138,10 @@ class StatisticsTextTests(_ProfileTempDir):
             [
                 ("Time saved", "2m 20s"),
                 ("Segments skipped", "3"),
+                ("Today", "2m 20s"),
+                ("Last 7 days", "2m 20s"),
+                ("Last 30 days", "2m 20s"),
+                ("Last 365 days", "2m 20s"),
                 ("Intro", "2"),
                 ("Recap", "1"),
                 ("Online segments downloaded", "7"),
@@ -145,9 +149,28 @@ class StatisticsTextTests(_ProfileTempDir):
             ],
         )
         headers = [r.label for r in rows if r.header]
-        self.assertEqual(headers[0], "Skips by segment type")
-        self.assertEqual(headers[1], "")  # a gap before the online rows
+        self.assertEqual(headers[:2], ["Time saved recently", "Skips by segment type"])
+        self.assertEqual(headers[2], "")  # a gap before the online rows
         self.assertTrue(footnote.startswith("Counting since "))
+
+    def test_time_saved_per_period_and_per_season(self):
+        import datetime
+
+        today = datetime.date(2026, 12, 5)
+        days = {"2026-12-05": 60.0, "2026-12-01": 120.0, "2026-11-20": 300.0, "2025-01-01": 900.0}
+        self.assertEqual(skippy_statistics_ui.period_totals(days, today),
+                         [(1, 60.0), (7, 180.0), (30, 480.0), (365, 480.0)])
+        by_title = {"tv:1": {"name": "Show", "skips": 3, "seconds_saved": 400.0, "seasons": {"1": 100.0, "2": 300.0}},
+                    "movie:2": {"name": "Film", "skips": 1, "seconds_saved": 60.0}}
+        lines = skippy_statistics_ui._title_lines(None, by_title)
+        self.assertEqual([name.strip() for name, _value in lines], ["Show", "Season 2", "Season 1", "Film"])
+
+    def test_days_are_kept_and_merged_from_a_backup(self):
+        skippy_stats.record_skip("Intro", 30.0)
+        days = skippy_stats.load_statistics()["skips"]["by_day"]
+        self.assertEqual(list(days.values()), [30.0])
+        skippy_stats.merge_statistics_from_backup({"skips": {"by_day": {"2026-01-02": 50.0}}})
+        self.assertEqual(skippy_stats.load_statistics()["skips"]["by_day"]["2026-01-02"], 50.0)
 
     def test_without_skips_the_placeholder_is_a_plain_row(self):
         rows, _footnote = skippy_statistics_ui.build_statistics_rows(None)

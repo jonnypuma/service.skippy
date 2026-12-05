@@ -4858,3 +4858,59 @@ msgstr "Endet der Abspann deutlich vor der Datei, weist der Dialog auf eine Szen
 msgctxt "#49291"
 msgid "Scene at"
 msgstr "Szene bei"
+
+msgctxt "#49292"
+msgid "Start"
+msgstr "Start"
+
+msgctxt "#49293"
+msgid "saved"
+msgstr "gespeichert"
+
+msgctxt "#49294"
+msgid "Today"
+msgstr "Heute"
+
+msgctxt "#49295"
+msgid "Last 7 days"
+msgstr "Letzte 7 Tage"
+
+msgctxt "#49296"
+msgid "Last 30 days"
+msgstr "Letzte 30 Tage"
+
+msgctxt "#49297"
+msgid "Last 365 days"
+msgstr "Letzte 365 Tage"
+
+msgctxt "#49298"
+msgid "Season %s"
+msgstr "Staffel %s"
+
+msgctxt "#49299"
+msgid "Time saved recently"
+msgstr "Zuletzt gesparte Zeit"
+
+msgctxt "#49300"
+msgid "Show the marks on the seek bar"
+msgstr "Markierungen auf der Zeitleiste zeigen"
+
+msgctxt "#49301"
+msgid "After the first press a thin seek bar along the foot of the video shows where the segment starts and how far it runs to now; after a save it shows the saved segment in its type's colour. It never shows while a marker or editor window is open, takes no keys, and goes away by itself."
+msgstr "Nach dem ersten Druck zeigt eine schmale Zeitleiste am unteren Rand des Videos, wo das Segment beginnt und wie weit es bis jetzt reicht; nach dem Speichern zeigt sie das gespeicherte Segment in der Farbe seines Typs. Sie erscheint nie, solange ein Markierungs- oder Editorfenster offen ist, nimmt keine Tasten an und verschwindet von selbst."
+
+msgctxt "#49302"
+msgid "Seconds the marks stay"
+msgstr "Sekunden, die die Markierungen bleiben"
+
+msgctxt "#49303"
+msgid "How long the seek bar stays after a press, a save or a seek. Seeking while a start is marked brings it back."
+msgstr "Wie lange die Zeitleiste nach einem Druck, dem Speichern oder einem Sprung bleibt. Ein Sprung, während ein Start markiert ist, zeigt sie wieder."
+
+msgctxt "#49306"
+msgid "Ask after it was skipped in (episodes)"
+msgstr "Fragen nach Überspringen in (Folgen)"
+
+msgctxt "#49307"
+msgid "Ask only once you have skipped the same segment type by hand in this many different episodes of a show (or plays of a film), 1 to 10."
+msgstr "Erst fragen, wenn du denselben Segmenttyp in so vielen verschiedenen Folgen einer Serie (oder Wiedergaben eines Films) von Hand übersprungen hast, 1 bis 10."

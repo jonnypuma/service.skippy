@@ -1517,6 +1517,9 @@ def main():
         ),
         vis=v_marker,
     )
+    bool_setting(g, "segment_marker_overlay", 1, "49300", "49301", True, vis=v_marker)
+    int_setting(g, "segment_marker_overlay_seconds", 2, "49302", "49303", 8, minimum=3, maximum=30, step=1, slider=True,
+                vis=v_marker + [("segment_marker_overlay", "true")])
     bool_setting(
         g,
         "segment_marker_backup_before_write",
@@ -1791,6 +1794,8 @@ def main():
     cat = ET.SubElement(section, "category", id="title_autoskip", label="44060")
     g = ET.SubElement(cat, "group", id="g_title_autoskip", label="")
     bool_setting(g, "per_show_autoskip_override", 0, "44005", "44006", False)
+    int_setting(g, "per_show_autoskip_after", 0, "49306", "49307", 3, minimum=1, maximum=10, step=1, slider=True,
+                vis=[("per_show_autoskip_override", "true")])
     action_setting(
         g,
         "settings_action_manage_show_overrides",

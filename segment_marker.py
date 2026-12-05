@@ -1196,6 +1196,14 @@ def main():
 
         edl_saved = edl_ok is True
         xml_saved = xml_ok is True
+        if edl_saved or xml_saved:
+            # the seek bar shows the saved segment for a moment (marker_overlay)
+            try:
+                xbmcgui.Window(10000).setProperty(
+                    "skippy_marker_saved", "%s|%s|%s|%s" % (start_time, end_time, label, time.time())
+                )
+            except Exception:
+                pass
         edl_skipped = edl_ok == "skipped"
         xml_skipped = xml_ok == "skipped"
 

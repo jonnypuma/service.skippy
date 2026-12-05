@@ -4858,3 +4858,59 @@ msgstr "Si los créditos acaban mucho antes que el archivo, el diálogo avisa de
 msgctxt "#49291"
 msgid "Scene at"
 msgstr "Escena en"
+
+msgctxt "#49292"
+msgid "Start"
+msgstr "Inicio"
+
+msgctxt "#49293"
+msgid "saved"
+msgstr "guardado"
+
+msgctxt "#49294"
+msgid "Today"
+msgstr "Hoy"
+
+msgctxt "#49295"
+msgid "Last 7 days"
+msgstr "Últimos 7 días"
+
+msgctxt "#49296"
+msgid "Last 30 days"
+msgstr "Últimos 30 días"
+
+msgctxt "#49297"
+msgid "Last 365 days"
+msgstr "Últimos 365 días"
+
+msgctxt "#49298"
+msgid "Season %s"
+msgstr "Temporada %s"
+
+msgctxt "#49299"
+msgid "Time saved recently"
+msgstr "Tiempo ahorrado recientemente"
+
+msgctxt "#49300"
+msgid "Show the marks on the seek bar"
+msgstr "Mostrar las marcas en la barra de búsqueda"
+
+msgctxt "#49301"
+msgid "After the first press a thin seek bar along the foot of the video shows where the segment starts and how far it runs to now; after a save it shows the saved segment in its type's colour. It never shows while a marker or editor window is open, takes no keys, and goes away by itself."
+msgstr "Tras la primera pulsación, una barra fina al pie del vídeo muestra dónde empieza el segmento y hasta dónde llega ahora; tras guardar muestra el segmento guardado en el color de su tipo. Nunca aparece mientras hay abierta una ventana del marcador o del editor, no recibe teclas y desaparece sola."
+
+msgctxt "#49302"
+msgid "Seconds the marks stay"
+msgstr "Segundos que se quedan las marcas"
+
+msgctxt "#49303"
+msgid "How long the seek bar stays after a press, a save or a seek. Seeking while a start is marked brings it back."
+msgstr "Cuánto se queda la barra tras una pulsación, un guardado o un salto. Saltar mientras hay un inicio marcado la vuelve a mostrar."
+
+msgctxt "#49306"
+msgid "Ask after it was skipped in (episodes)"
+msgstr "Preguntar tras saltarlo en (episodios)"
+
+msgctxt "#49307"
+msgid "Ask only once you have skipped the same segment type by hand in this many different episodes of a show (or plays of a film), 1 to 10."
+msgstr "Preguntar solo cuando hayas saltado a mano el mismo tipo de segmento en tantos episodios distintos de una serie (o reproducciones de una película), de 1 a 10."

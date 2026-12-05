@@ -399,6 +399,8 @@ Skippy writes these choices to Kodi userdata at `userdata/keymaps/skippy_marker.
 
 Press the marker hotkey once to set **start**, then again for **end**, then choose a segment type and save. While you are between presses, Skippy shows short **Kodi notifications** (about two seconds) with the marked time — not a persistent on-screen chip. Toggle that feedback under **Toast Notifications → Enable toast notifications for segment marker**; the same setting covers cancel toasts when you back out before saving.
 
+**Marks on the seek bar** (Segment Marker, **Show the marks on the seek bar**, default **on**): after the first press a thin bar along the foot of the video shows where the segment starts and how far it runs to the playhead; after a save it shows the saved segment in its type's colour. It is drawn on the video window itself, not as a dialog, so it takes no keys (seeking, the OSD and the second press work as usual). It never shows while a marker or editor window is open, and it goes away by itself after **Seconds the marks stay** (default 8); seeking while a start is marked brings it back.
+
 When saving marked segments, **How to save marked segments** controls how Skippy combines a new marker range with existing sidecar entries: merge only when non-overlapping, remove overlapping entries first, append anyway, replace the file, or ask each time. In **Ask each time** mode, Skippy shows the save-method picker only when at least one sidecar selected by **Save format** already exists; otherwise it goes straight to segment type selection. When shown, the picker includes an overlap warning when needed. **Back up files before marker save** follows **Save format**: EDL only backs up `.edl`, Chapters XML only backs up chapter XML, and Both backs up both existing files to `*.bck`.
 
 ---
@@ -610,6 +612,8 @@ Filter `kodi.log` for `service.skippy` with **verbose logging** when diagnosing 
 - **Yes** — the segment type becomes **Auto** for that title, no matter what your global **Ask** list says.
 - **Not now** — the decline is remembered too, so you are not asked about that title and segment type again.
 
+**Ask after it was skipped in (episodes)** (1 to 10, default 3) holds the question back until you have skipped the same segment type by hand in that many different episodes of the show (or plays of the film).
+
 Choices are stored per title, not per file: `addon_data/service.skippy/show_overrides/<kind>_tmdb_<id>.json` (for example `tv_tmdb_1396.json`), with the IMDb id as fallback when TMDB is missing. A different release, re-encode, or rename of the same movie or episode reuses the same file. Titles with no TMDB or IMDb id in Kodi's library cannot be keyed, so no prompt appears for them.
 
 The identity is read from Kodi's library metadata only — never from a network call. The yes/no prompt runs **after** any chained skip (for example recap → intro) so it does not freeze the playhead used for the next seek.
@@ -670,7 +674,8 @@ The **Statistics** category opens a modal (the same navy panel with tinted rows 
 
 - **Time saved** — sum of the playback time each skip actually jumped over (playhead after seek vs before, when Kodi reports a landing time).
 - **Segments skipped** — total, plus a breakdown per segment type (Intro, Recap, Credits, …).
-- **Time saved by show or film** — the same time saved, added up per show (episodes) or film, most time saved first; the 25 biggest are listed and the rest are summed in one **And N more** line. Skips from before this list existed are in the totals only.
+- **Time saved recently** — today, the last 7, 30 and 365 days (counted per day from 8.36.0 on).
+- **Time saved by show or film** — the same time saved, added up per show (episodes) or film, most time saved first, with a show's seasons under it when there is more than one; the 25 biggest are listed and the rest are summed in one **And N more** line. Skips from before this list existed are in the totals only.
 - **Online segments downloaded / uploaded** — segments received from TheIntroDB / IntroDB.app lookups and accepted by an upload.
 
 Counters live in `addon_data/service.skippy/statistics.json` and start from the date shown under the rows of the modal. The modal itself is read-only; **Reset statistics** (same category, Standard level) zeroes every counter after a confirmation prompt.

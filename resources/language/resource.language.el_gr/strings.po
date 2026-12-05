@@ -4858,3 +4858,59 @@ msgstr "Όταν οι τίτλοι τελειώνουν πολύ πριν το �
 msgctxt "#49291"
 msgid "Scene at"
 msgstr "Σκηνή στο"
+
+msgctxt "#49292"
+msgid "Start"
+msgstr "Αρχή"
+
+msgctxt "#49293"
+msgid "saved"
+msgstr "αποθηκεύτηκε"
+
+msgctxt "#49294"
+msgid "Today"
+msgstr "Σήμερα"
+
+msgctxt "#49295"
+msgid "Last 7 days"
+msgstr "Τελευταίες 7 ημέρες"
+
+msgctxt "#49296"
+msgid "Last 30 days"
+msgstr "Τελευταίες 30 ημέρες"
+
+msgctxt "#49297"
+msgid "Last 365 days"
+msgstr "Τελευταίες 365 ημέρες"
+
+msgctxt "#49298"
+msgid "Season %s"
+msgstr "Σεζόν %s"
+
+msgctxt "#49299"
+msgid "Time saved recently"
+msgstr "Χρόνος που κερδήθηκε πρόσφατα"
+
+msgctxt "#49300"
+msgid "Show the marks on the seek bar"
+msgstr "Εμφάνιση των σημαδιών στη γραμμή αναζήτησης"
+
+msgctxt "#49301"
+msgid "After the first press a thin seek bar along the foot of the video shows where the segment starts and how far it runs to now; after a save it shows the saved segment in its type's colour. It never shows while a marker or editor window is open, takes no keys, and goes away by itself."
+msgstr "Μετά το πρώτο πάτημα, μια λεπτή γραμμή στο κάτω μέρος του βίντεο δείχνει πού αρχίζει το τμήμα και πόσο φτάνει ως τώρα· μετά την αποθήκευση δείχνει το αποθηκευμένο τμήμα στο χρώμα του τύπου του. Δεν εμφανίζεται ποτέ όσο είναι ανοιχτό παράθυρο σήμανσης ή επεξεργαστή, δεν δέχεται πλήκτρα και κρύβεται μόνη της."
+
+msgctxt "#49302"
+msgid "Seconds the marks stay"
+msgstr "Δευτερόλεπτα που μένουν τα σημάδια"
+
+msgctxt "#49303"
+msgid "How long the seek bar stays after a press, a save or a seek. Seeking while a start is marked brings it back."
+msgstr "Πόσο μένει η γραμμή μετά από πάτημα, αποθήκευση ή αναζήτηση. Η αναζήτηση όσο είναι σημειωμένη μια αρχή την ξαναφέρνει."
+
+msgctxt "#49306"
+msgid "Ask after it was skipped in (episodes)"
+msgstr "Ερώτηση μετά από παράλειψη σε (επεισόδια)"
+
+msgctxt "#49307"
+msgid "Ask only once you have skipped the same segment type by hand in this many different episodes of a show (or plays of a film), 1 to 10."
+msgstr "Ερώτηση μόνο αφού παραλείψετε χειροκίνητα τον ίδιο τύπο τμήματος σε τόσα διαφορετικά επεισόδια μιας σειράς (ή προβολές μιας ταινίας), 1 έως 10."

@@ -4852,3 +4852,59 @@ msgstr "Se os créditos acabam bem antes do arquivo, a janela avisa da cena e o 
 msgctxt "#49291"
 msgid "Scene at"
 msgstr "Cena em"
+
+msgctxt "#49292"
+msgid "Start"
+msgstr "Início"
+
+msgctxt "#49293"
+msgid "saved"
+msgstr "salvo"
+
+msgctxt "#49294"
+msgid "Today"
+msgstr "Hoje"
+
+msgctxt "#49295"
+msgid "Last 7 days"
+msgstr "Últimos 7 dias"
+
+msgctxt "#49296"
+msgid "Last 30 days"
+msgstr "Últimos 30 dias"
+
+msgctxt "#49297"
+msgid "Last 365 days"
+msgstr "Últimos 365 dias"
+
+msgctxt "#49298"
+msgid "Season %s"
+msgstr "Temporada %s"
+
+msgctxt "#49299"
+msgid "Time saved recently"
+msgstr "Tempo economizado recentemente"
+
+msgctxt "#49300"
+msgid "Show the marks on the seek bar"
+msgstr "Mostrar as marcas na barra de busca"
+
+msgctxt "#49301"
+msgid "After the first press a thin seek bar along the foot of the video shows where the segment starts and how far it runs to now; after a save it shows the saved segment in its type's colour. It never shows while a marker or editor window is open, takes no keys, and goes away by itself."
+msgstr "Após o primeiro toque, uma barra fina no pé do vídeo mostra onde o segmento começa e até onde vai agora; após salvar, mostra o segmento salvo na cor do seu tipo. Nunca aparece enquanto uma janela do marcador ou do editor está aberta, não recebe teclas e some sozinha."
+
+msgctxt "#49302"
+msgid "Seconds the marks stay"
+msgstr "Segundos que as marcas ficam"
+
+msgctxt "#49303"
+msgid "How long the seek bar stays after a press, a save or a seek. Seeking while a start is marked brings it back."
+msgstr "Quanto tempo a barra fica após um toque, um salvamento ou uma busca. Buscar enquanto um início está marcado a traz de volta."
+
+msgctxt "#49306"
+msgid "Ask after it was skipped in (episodes)"
+msgstr "Perguntar após pular em (episódios)"
+
+msgctxt "#49307"
+msgid "Ask only once you have skipped the same segment type by hand in this many different episodes of a show (or plays of a film), 1 to 10."
+msgstr "Perguntar só depois de pular à mão o mesmo tipo de segmento em tantos episódios diferentes de uma série (ou reproduções de um filme), de 1 a 10."

@@ -491,6 +491,12 @@ def _process_deferred_remote_probe_for_playback(video, playback_type):
 log_always('📡 XML-EDL Intro Skipper service started.')
 install_marker_keymap(get_addon())
 install_editor_keymap(get_addon())
+try:
+    import marker_overlay
+
+    marker_overlay.start(monitor, get_addon)
+except Exception as _overlay_error:
+    log_always('Segment marker overlay not started: %s' % _overlay_error)
 
 run_service_main_loop(
     ServiceLoopBindings(

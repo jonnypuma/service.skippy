@@ -11,6 +11,8 @@ from per_show_overrides import (
     MODE_AUTO,
     MODE_DECLINED,
     lookup_override,
+    note_skip_by_hand,
+    offer_after,
     override_key_for_identity,
     per_show_override_enabled,
     save_override,
@@ -103,6 +105,21 @@ def _override_prompt_texts(addon, segment_label, title):
     return heading, message, yes_label, no_label
 
 
+def _episode_id(monitor, video_path) -> str:
+    """The playing episode or film as a short id: its library id when it has one, else its file name."""
+    import os
+
+    try:
+        snapshot = get_player_snapshot(monitor)
+        item = snapshot.item if snapshot_matches_path(snapshot, video_path) else None
+        number = (item or {}).get("id") or (item or {}).get("episodeid") or (item or {}).get("movieid")
+        if number:
+            return "%s:%s" % ((item or {}).get("type") or "item", number)
+    except Exception:
+        pass
+    return os.path.basename(str(video_path or "").replace("\\", "/").rstrip("/")) or str(video_path or "")
+
+
 def maybe_prompt_per_show_override(ctx: Any, addon, segment, video_path) -> None:
     """
     After a confirmed skip, offer to auto-skip this segment type for this title.
@@ -117,6 +134,14 @@ def maybe_prompt_per_show_override(ctx: Any, addon, segment, video_path) -> None
         return
     segment_label = getattr(segment, "segment_type_label", "") or ""
     if lookup_override(key, segment_label) is not None:
+        return
+    # offered once it has been skipped by hand in enough different episodes (Settings: after 1 to 10)
+    episode = _episode_id(monitor, video_path)
+    count = note_skip_by_hand(key, segment_label, episode, title)
+    wanted = offer_after(addon)
+    if count < wanted:
+        _log_detail("override prompt waits: %s skipped by hand in %d of %d episodes"
+                    % (normalize_label(segment_label), count, wanted))
         return
 
     try:

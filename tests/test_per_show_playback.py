@@ -85,7 +85,11 @@ class PromptTests(_PerShowTest):
             patch.object(per_show, "sidecar_overwrite_yesno_show", self._ask),
             patch.object(per_show, "get_localized", lambda _a, _i, default="", *args: default % args if args else default),
             patch.object(per_show.xbmcgui, "Dialog", MagicMock()),
+            # asked at the first hand skip here (the setting's own test is below)
+            patch.object(per_show, "offer_after", lambda _addon: 1),
+            patch.object(per_show, "note_skip_by_hand", lambda *a, **k: self.hand_skips.pop(0) if self.hand_skips else 1),
         ]
+        self.hand_skips = []
         for p in stack:
             p.start()
             self.addCleanup(p.stop)
@@ -106,6 +110,17 @@ class PromptTests(_PerShowTest):
         self.assertEqual(self.saved, {(key, "intro"): per_show.MODE_AUTO})
         self.assertEqual(self.questions, ["Automatically skip Intro for Breaking Bad from now on?"])
         self.assertFalse(self.monitor.skip_dialog_modal_active)
+
+    def test_asked_only_after_enough_episodes(self):
+        self.answers = [True]
+        with patch.object(per_show, "offer_after", lambda _addon: 3):
+            self.hand_skips = [1, 2]
+            self.prompt()
+            self.prompt()
+            self.assertEqual(self.questions, [])
+            self.hand_skips = [3]
+            self.prompt()
+        self.assertEqual(len(self.questions), 1)
 
     def test_not_now_is_remembered_too(self):
         self.answers = [False]

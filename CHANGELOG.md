@@ -1,5 +1,23 @@
 # Changelog
 
+## [8.36.0] - 2026-12-05
+
+### Added
+
+- **Segment Marker: marks on the seek bar** (Segment Marker settings, on by default). After the first press a thin bar along the foot of the video shows where the segment starts and how far it runs to now; after a save it shows the saved segment in its type's colour. Drawn on the video window itself, so it takes no keys. It never shows while a marker or editor window is open and goes away after **Seconds the marks stay** (8 by default); seeking while a start is marked brings it back.
+- **Statistics: time saved recently** (today, last 7, 30 and 365 days) and **per season** under each show. Days are counted from this version on.
+- **Ask after it was skipped in (episodes)** (Title autoskip, 1 to 10, default 3): the per-show auto-skip question waits until you have skipped the same segment type by hand in that many different episodes. The option itself stays off by default.
+
+### Fixed
+
+- **Stop after this** was missing when the next episode's running time was unknown (playlist and add-on items); the button now always shows with Bedtime, the end time only when the running time is known.
+- **"Error loading keymap … skippy_editor.xml"** at every start: the keymaps are now written whole (Kodi could read one half written while it reloaded the other) and only when they change.
+
+### Changed
+
+- Files keep one kind of line ending (LF; batch files CRLF), set in `.gitattributes`.
+- A test of the Segment Marker's failed-save handling failed on Windows only (its fake file system did not match `C:/` with `C:\`); Skippy itself already reported failed saves correctly.
+
 ## [8.35.2] - 2026-12-05
 
 ### Fixed

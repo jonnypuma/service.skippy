@@ -36,7 +36,7 @@ def _empty_stats() -> dict:
     return {
         "schema": SCHEMA,
         "since_utc": _utc_now(),
-        "skips": {"total": 0, "seconds_saved": 0.0, "by_type": {}, "by_title": {}},
+        "skips": {"total": 0, "seconds_saved": 0.0, "by_type": {}, "by_title": {}, "by_day": {}},
         "online": {"segments_downloaded": 0, "segments_uploaded": 0},
     }
 
@@ -99,6 +99,25 @@ def _normalized_titles(raw) -> dict:
     return titles
 
 
+DAYS_KEPT = 400  # time saved per day, for the last week / month / year (statistics screen)
+
+
+def _normalized_days(raw) -> dict:
+    """``{"YYYY-MM-DD": seconds}``, the newest ``DAYS_KEPT`` days."""
+    days = {}
+    if isinstance(raw, dict):
+        for day, value in raw.items():
+            if isinstance(day, str) and len(day) == 10 and day[4] == "-" and day[7] == "-":
+                days[day] = _as_float(value)
+    return dict(sorted(days.items())[-DAYS_KEPT:])
+
+
+def _today() -> str:
+    import datetime
+
+    return datetime.date.today().isoformat()
+
+
 def _copy_titles(titles) -> dict:
     return {key: dict(row, **({"seasons": dict(row["seasons"])} if "seasons" in row else {}))
             for key, row in (titles or {}).items()}
@@ -118,6 +137,7 @@ def _normalized(data) -> dict:
         if isinstance(by_type, dict):
             stats["skips"]["by_type"] = _fold_by_type(by_type)
         stats["skips"]["by_title"] = _normalized_titles(skips.get("by_title"))
+        stats["skips"]["by_day"] = _normalized_days(skips.get("by_day"))
     online = data.get("online")
     if isinstance(online, dict):
         stats["online"]["segments_downloaded"] = _as_int(
@@ -157,6 +177,7 @@ def load_statistics() -> dict:
                 "seconds_saved": _cache["skips"]["seconds_saved"],
                 "by_type": dict(_cache["skips"]["by_type"]),
                 "by_title": _copy_titles(_cache["skips"]["by_title"]),
+                "by_day": dict(_cache["skips"].get("by_day") or {}),
             },
             "online": dict(_cache["online"]),
         }
@@ -192,6 +213,11 @@ def record_skip(segment_label, seconds_saved=0.0, title=None, season=None) -> No
         )
         by_type = _cache["skips"]["by_type"]
         by_type[label] = by_type.get(label, 0) + 1
+        days = _cache["skips"].setdefault("by_day", {})
+        today = _today()
+        days[today] = round(_as_float(days.get(today)) + _as_float(seconds_saved), 3)
+        if len(days) > DAYS_KEPT:
+            _cache["skips"]["by_day"] = _normalized_days(days)
         if isinstance(title, (tuple, list)) and len(title) == 2 and title[0]:
             key, name = str(title[0]), str(title[1] or "").strip()
             row = _cache["skips"]["by_title"].setdefault(
@@ -279,6 +305,11 @@ def merge_statistics_from_backup(incoming) -> bool:
                     changed = True
             if row["name"] and not mine["name"]:
                 mine["name"] = row["name"]
+                changed = True
+        days = local_skips.setdefault("by_day", {})
+        for day, value in (incoming_skips.get("by_day") or {}).items():
+            if value > days.get(day, 0.0):
+                days[day] = value
                 changed = True
         if incoming_skips["seconds_saved"] > local_skips["seconds_saved"]:
             local_skips["seconds_saved"] = incoming_skips["seconds_saved"]

@@ -273,6 +273,41 @@ def build_editor_keymap_tree(addon=None):
     return ET.ElementTree(root)
 
 
+def _write_keymap(path, xml_text) -> bool:
+    """Write a keymap file whole. Returns False when it already says exactly this (no reload needed).
+
+    Kodi reloads every keymap when asked, on its own thread: a file opened for writing at that moment is empty, and
+    Kodi logged "Error loading keymap ... Line 0" (both keymaps are written at start, one right after the other's
+    reload). So the text goes to a file Kodi does not read (not .xml) and is then moved into place."""
+    try:
+        if xbmcvfs.exists(path):
+            handle = xbmcvfs.File(path)
+            try:
+                if handle.read() == xml_text:
+                    return False
+            finally:
+                handle.close()
+    except Exception:
+        pass
+    temporary = path + ".part"
+    handle = xbmcvfs.File(temporary, "w")
+    try:
+        handle.write(xml_text)
+    finally:
+        handle.close()
+    if xbmcvfs.exists(path):
+        xbmcvfs.delete(path)
+    if not xbmcvfs.rename(temporary, path):
+        # a file system without rename: write in place as before
+        handle = xbmcvfs.File(path, "w")
+        try:
+            handle.write(xml_text)
+        finally:
+            handle.close()
+        xbmcvfs.delete(temporary)
+    return True
+
+
 def install_editor_keymap(addon=None, notify=False):
     try:
         path = get_editor_keymap_path()
@@ -288,11 +323,8 @@ def install_editor_keymap(addon=None, notify=False):
         xml_text = ET.tostring(tree.getroot(), encoding="unicode")
         xml_text = '<?xml version="1.0" encoding="UTF-8"?>\n' + xml_text + "\n"
 
-        handle = xbmcvfs.File(path, "w")
-        handle.write(xml_text)
-        handle.close()
-
-        xbmc.executebuiltin("Action(reloadkeymaps)")
+        if _write_keymap(path, xml_text):
+            xbmc.executebuiltin("Action(reloadkeymaps)")
         remote_value = _setting_text(addon, "segment_editor_remote_button", "") if addon else ""
         remote_press = (
             _setting_text(addon, "segment_editor_remote_press_type", "normal")
@@ -342,11 +374,8 @@ def install_marker_keymap(addon=None, notify=False):
         xml_text = ET.tostring(tree.getroot(), encoding="unicode")
         xml_text = '<?xml version="1.0" encoding="UTF-8"?>\n' + xml_text + "\n"
 
-        handle = xbmcvfs.File(path, "w")
-        handle.write(xml_text)
-        handle.close()
-
-        xbmc.executebuiltin("Action(reloadkeymaps)")
+        if _write_keymap(path, xml_text):
+            xbmc.executebuiltin("Action(reloadkeymaps)")
         remote_value = _setting_text(addon, "segment_marker_remote_button", "") if addon else ""
         remote_press = _setting_text(addon, "segment_marker_remote_press_type", "normal") if addon else "normal"
         _log(

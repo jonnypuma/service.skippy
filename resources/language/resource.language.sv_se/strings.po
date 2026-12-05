@@ -4858,3 +4858,59 @@ msgstr "När eftertexterna slutar långt före filen säger dialogen att en scen
 msgctxt "#49291"
 msgid "Scene at"
 msgstr "Scen vid"
+
+msgctxt "#49292"
+msgid "Start"
+msgstr "Start"
+
+msgctxt "#49293"
+msgid "saved"
+msgstr "sparat"
+
+msgctxt "#49294"
+msgid "Today"
+msgstr "I dag"
+
+msgctxt "#49295"
+msgid "Last 7 days"
+msgstr "Senaste 7 dagarna"
+
+msgctxt "#49296"
+msgid "Last 30 days"
+msgstr "Senaste 30 dagarna"
+
+msgctxt "#49297"
+msgid "Last 365 days"
+msgstr "Senaste 365 dagarna"
+
+msgctxt "#49298"
+msgid "Season %s"
+msgstr "Säsong %s"
+
+msgctxt "#49299"
+msgid "Time saved recently"
+msgstr "Tid sparad nyligen"
+
+msgctxt "#49300"
+msgid "Show the marks on the seek bar"
+msgstr "Visa markeringarna på sökfältet"
+
+msgctxt "#49301"
+msgid "After the first press a thin seek bar along the foot of the video shows where the segment starts and how far it runs to now; after a save it shows the saved segment in its type's colour. It never shows while a marker or editor window is open, takes no keys, and goes away by itself."
+msgstr "Efter första trycket visar ett tunt sökfält längst ned i videon var segmentet börjar och hur långt det sträcker sig nu; efter sparning visar det det sparade segmentet i typens färg. Det visas aldrig medan ett markör- eller redigeringsfönster är öppet, tar inga tangenter och försvinner av sig självt."
+
+msgctxt "#49302"
+msgid "Seconds the marks stay"
+msgstr "Sekunder markeringarna stannar"
+
+msgctxt "#49303"
+msgid "How long the seek bar stays after a press, a save or a seek. Seeking while a start is marked brings it back."
+msgstr "Hur länge sökfältet stannar efter ett tryck, en sparning eller en sökning. Att söka medan en start är markerad visar det igen."
+
+msgctxt "#49306"
+msgid "Ask after it was skipped in (episodes)"
+msgstr "Fråga efter hopp i (avsnitt)"
+
+msgctxt "#49307"
+msgid "Ask only once you have skipped the same segment type by hand in this many different episodes of a show (or plays of a film), 1 to 10."
+msgstr "Fråga först när du har hoppat över samma segmenttyp manuellt i så många olika avsnitt av en serie (eller uppspelningar av en film), 1 till 10."

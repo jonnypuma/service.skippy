@@ -137,3 +137,19 @@ class InstallTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WriteTests(unittest.TestCase):
+    """Kodi reads keymaps on its own thread: a keymap must never be seen half written."""
+
+    def setUp(self):
+        self.vfs, self.folder = fake_vfs.install(self, km)
+        self.path = os.path.join(self.folder, "skippy_editor.xml")
+
+    def test_written_whole_and_only_when_it_changes(self):
+        self.assertTrue(km._write_keymap(self.path, "<keymap/>\n"))
+        self.assertEqual(fake_vfs.read(self.path), "<keymap/>\n")
+        self.assertFalse(os.path.exists(self.path + ".part"))
+        self.assertFalse(km._write_keymap(self.path, "<keymap/>\n"))  # the same: no reload
+        self.assertTrue(km._write_keymap(self.path, "<keymap><global/></keymap>\n"))
+        self.assertEqual(fake_vfs.read(self.path), "<keymap><global/></keymap>\n")
