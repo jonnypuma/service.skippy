@@ -1601,7 +1601,11 @@ class SettingsDefinitionTests(unittest.TestCase):
                 for d in setting.iter("dependency")
                 if d.get("type") == "visible"
             ]
-            if sid == "next_episode_enabled":
+            if setting.findtext("visible") == "false":
+                # a stored value without a row: a visibility dependency would bring the row back
+                self.assertEqual(deps, [], sid)
+                self.assertIsNone(setting.find("control/hidden"), sid)
+            elif sid == "next_episode_enabled":
                 self.assertEqual(deps, [])
             else:
                 self.assertIn(("next_episode_enabled", "true"), deps, sid)

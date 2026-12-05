@@ -1018,6 +1018,10 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
         texts = cvd.texts_from(found, countdown_mmss(MOCK_INTRO_END - MOCK_PLAYHEAD), nested, duration, percent or 0.0)
         # the further designs in the preview: the Studio's own picture stands in for frames and logo-less shows
         skip_canvas_extras.words(addon, texts)
+        scene_heading = skip_canvas_extras.sample(addon, texts, segment, settings.get_bool("skip_canvas_saved", False),
+                                                  settings.get_bool("skip_canvas_scene", False))
+        if scene_heading:
+            options.nested = True
         still = os.path.join(addon.getAddonInfo("path") or "", "fanart.png")
         texts.land_thumb, texts.strip = still, (still,) * 8
         texts.title = "Skippy"
@@ -1030,7 +1034,7 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
             self._mock_canvas = cvdraw.Canvas(self, folder, media, offset=cv.MOCK_OFFSET, stage=self._mock_stage(),
                                               prefix="cv_mock")
         # what the preview is showing, for a screen that plays it (the Studio): the drawing can be made again
-        self._mock_show = (options, texts, found.get("skl_heading", ""), found.get("skl_kicker", ""))
+        self._mock_show = (options, texts, scene_heading or found.get("skl_heading", ""), found.get("skl_kicker", ""))
         if getattr(self, "_opening", False):
             return  # the Studio, as it opens: its preview thread draws this at once (see SkipStudio.onInit)
         with self._mock_lock():

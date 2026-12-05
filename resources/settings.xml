@@ -1317,6 +1317,7 @@
                     </dependencies>
                 </setting>
                 <setting id="next_canvas_corners" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Skin</default>
                     <constraints>
@@ -1324,14 +1325,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_close" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>true</default>
                     <constraints>
@@ -1339,14 +1336,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_icons" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>true</default>
                     <constraints>
@@ -1354,14 +1347,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_plot" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>true</default>
                     <constraints>
@@ -1369,14 +1358,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_picture" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Episode</default>
                     <constraints>
@@ -1384,14 +1369,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_progress" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Auto</default>
                     <constraints>
@@ -1399,14 +1380,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_accent" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Auto</default>
                     <constraints>
@@ -1414,12 +1391,7 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_zoom" type="string" label="49099" help="49100">
                     <level>1</level>
@@ -1439,6 +1411,7 @@
                     </dependencies>
                 </setting>
                 <setting id="next_canvas_place" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default></default>
                     <constraints>
@@ -1446,14 +1419,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_distance" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>64</default>
                     <constraints>
@@ -1461,14 +1430,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_overlay" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Auto</default>
                     <constraints>
@@ -1476,14 +1441,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_overlay_gradient" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>false</default>
                     <constraints>
@@ -1491,14 +1452,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_gradient" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Auto</default>
                     <constraints>
@@ -1506,14 +1463,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_appear" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Fade</default>
                     <constraints>
@@ -1521,14 +1474,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_leave" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Fade</default>
                     <constraints>
@@ -1536,14 +1485,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_pulse" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>false</default>
                     <constraints>
@@ -1551,14 +1496,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_text_shadow" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Mild</default>
                     <constraints>
@@ -1566,14 +1507,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_outline" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Medium</default>
                     <constraints>
@@ -1581,14 +1518,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_text_size" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>100</default>
                     <constraints>
@@ -1596,14 +1529,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_kicker" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>true</default>
                     <constraints>
@@ -1611,14 +1540,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_logo" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>true</default>
                     <constraints>
@@ -1626,14 +1551,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_same_look" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>false</default>
                     <constraints>
@@ -1641,14 +1562,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_fill_on" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Button</default>
                     <constraints>
@@ -1656,14 +1573,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_caps" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Look</default>
                     <constraints>
@@ -1671,14 +1584,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_fallback" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Fanart</default>
                     <constraints>
@@ -1686,14 +1595,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_time" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>true</default>
                     <constraints>
@@ -1701,14 +1606,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_credits" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>false</default>
                     <constraints>
@@ -1716,14 +1617,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_bar" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Smooth</default>
                     <constraints>
@@ -1731,14 +1628,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_speed" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>0</default>
                     <constraints>
@@ -1746,14 +1639,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_follow_skin" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>false</default>
                     <constraints>
@@ -1761,14 +1650,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_subtitles" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>false</default>
                     <constraints>
@@ -1776,14 +1661,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_focus_style" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Look</default>
                     <constraints>
@@ -1791,14 +1672,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_background" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>None</default>
                     <constraints>
@@ -1806,14 +1683,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_art_edges" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Look</default>
                     <constraints>
@@ -1821,14 +1694,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_bar_edges" type="string" label="49041" help="49042">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>Straight</default>
                     <constraints>
@@ -1836,14 +1705,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49041</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_extra_bedtime" type="string" label="49277" help="49278">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>false</default>
                     <constraints>
@@ -1851,14 +1716,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49277</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_extra_season" type="string" label="49279" help="49280">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>false</default>
                     <constraints>
@@ -1866,14 +1727,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49279</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_extra_rate" type="string" label="49281" help="49282">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>false</default>
                     <constraints>
@@ -1881,14 +1738,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49281</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_extra_spoiler" type="string" label="49283" help="49284">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>false</default>
                     <constraints>
@@ -1896,14 +1749,10 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49283</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_canvas_extra_mark" type="string" label="49285" help="49286">
+                    <visible>false</visible>
                     <level>3</level>
                     <default>false</default>
                     <constraints>
@@ -1911,12 +1760,7 @@
                     </constraints>
                     <control type="edit" format="string">
                         <heading>49285</heading>
-                        <hidden>true</hidden>
                     </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
                 </setting>
                 <setting id="next_episode_popup_layout_look" type="string" label="49012" help="49043">
                     <level>1</level>

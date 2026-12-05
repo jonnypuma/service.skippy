@@ -217,8 +217,9 @@ def _rows(found, look, options, extras, rows, estimate, bare) -> None:
     total += 6.0
     if column is not None:
         words, bottom = column
-        dots = [op for op in found.ops if op["rect"][1] < bottom and
-                ((op["t"] == "img" and op["rect"][2] <= 12) or (op["t"] == "rect" and op["rect"][3] <= 34))]
+        # the dot, the arrow, a chip's pill: small parts beside the words move with them
+        dots = [op for op in found.ops if op["rect"][1] < bottom and (skip is None or op["rect"][0] < skip["rect"][0] - 40) and
+                ((op["t"] == "img" and op["rect"][2] <= 24) or (op["t"] in ("rect", "slot", "fillslot") and op["rect"][3] <= 34))]
         room_below(found, -1.0, total)
         for op in words + dots:
             _move(op, dy=-total)

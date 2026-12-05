@@ -532,10 +532,10 @@ def _edge(look, texts, options, bar, size, tail):
     if after:
         if tail == "time":
             ops.append({"t": "text", "rect": (right - after_w, 0.0, after_w, row), "text": after, "size": size * 0.8,
-                        "color": (255, 255, 255, 170), "align": "r", "shadow": True, "key": "countdown_edge",
+                        "color": (255, 255, 255, 235), "align": "r", "shadow": True, "key": "countdown_edge",
                         "fmt": "{cd} · OK"})
         else:
-            text(ops, (right - after_w, 0.0, after_w, row), after, size * 0.8, (255, 255, 255, 170), align="r", shadow=True)
+            text(ops, (right - after_w, 0.0, after_w, row), after, size * 0.8, (255, 255, 255, 235), align="r", shadow=True)
     if options.progress != "Off":
         cv._line(ops, (0.0, row + 8, 1920.0, bar), {"track": (0, 0, 0, 115)}, acc_of(look, options), texts.percent)
     return cv.Drawing(1920.0, height, ops=ops)

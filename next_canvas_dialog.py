@@ -276,7 +276,7 @@ class NextCanvasDialog(base.NextEpisodeDialog):
         self._nc_facts = None  # what the switched-on extras say about the next episode
         self._nc_revealed = False  # Spoiler-safe: Up has shown what was hidden
         self._nc_stars = 0
-        self._nc_paused = False  # the video waits while the stars have the focus
+        self._nc_was = 0  # where the focus was after the last key (Kodi has moved it before a key is told here)
 
     def _build(self, head):
         """The options and the texts of the popup as it is now, drawn."""
@@ -397,7 +397,7 @@ class NextCanvasDialog(base.NextEpisodeDialog):
             if stacked:
                 up, down = step(button_ids, index, -1), step(button_ids, index, 1)
                 left = right = controls[cid]
-            if stars is not None and not hiding:
+            if stars is not None:
                 # the stars: over the buttons, or in the small form before the first of them
                 if beside and index == 0:
                     left = stars
@@ -479,7 +479,6 @@ class NextCanvasDialog(base.NextEpisodeDialog):
 
     def close(self):
         """Leave the way Leaves says, then close."""
-        self._wait_for_rating(False)
         canvas = self._canvas
         if canvas is not None and not getattr(self, "_left", False):
             self._left = True
@@ -510,28 +509,13 @@ class NextCanvasDialog(base.NextEpisodeDialog):
         except Exception as exc:
             log("Up Next: showing the hidden episode failed: %s" % exc)
 
-    def _wait_for_rating(self, waiting):
-        """The countdown follows the video: it waits when the video does."""
-        if getattr(self, "preview", False) or waiting == self._nc_paused:
-            return
-        try:
-            paused = bool(xbmc.getCondVisibility("Player.Paused"))
-            if waiting and not paused:
-                xbmc.Player().pause()
-                self._nc_paused = True
-            elif not waiting and self._nc_paused:
-                if paused:
-                    xbmc.Player().pause()
-                self._nc_paused = False
-        except Exception:
-            pass
-
     def onAction(self, action):
         try:
             aid, focus = action.getId(), self.getFocusId()
         except Exception:
             aid, focus = 0, 0
-        if focus == cv.HOT_IDS["rate"] and aid in (1, 2) and self._canvas is not None:  # Left, Right
+        # Left, Right on the stars; the Left that only brought the focus there changes nothing
+        if focus == self._nc_was == cv.HOT_IDS["rate"] and aid in (1, 2) and self._canvas is not None:
             self._nc_stars = max(0, min(5, self._nc_stars + (1 if aid == 2 else -1)))
             self._canvas.set_stars(self._nc_stars)
         elif aid == 3 and self._nc_hiding() and self._canvas is not None:  # Up
@@ -539,6 +523,10 @@ class NextCanvasDialog(base.NextEpisodeDialog):
             return
         super(NextCanvasDialog, self).onAction(action)
         self._follow_focus()
+        try:
+            self._nc_was = self.getFocusId()
+        except Exception:
+            self._nc_was = 0
 
     def onFocus(self, controlId):
         self._follow_focus()
@@ -550,7 +538,6 @@ class NextCanvasDialog(base.NextEpisodeDialog):
         try:
             name = self._nc_names.get(self.getFocusId()) or ("close" if self.getFocusId() == cv.ID_CLOSE else "skip")
             canvas.set_focus(name)
-            self._wait_for_rating(name == "rate")
             if name.startswith("q") and int(name[1:]) - 1 != self._nc_card:
                 self._choose_card(int(name[1:]) - 1)
                 # Up from the buttons comes back to this card
@@ -567,6 +554,7 @@ class NextCanvasDialog(base.NextEpisodeDialog):
         if name == "rate":
             extras_of.save_rating(self._nc_facts or {}, self._nc_stars)
             self.setFocusId(cv.ID_SKIP)  # on with the countdown
+            self._nc_was = cv.ID_SKIP
             self._follow_focus()
         elif cid == cv.ID_LAST:
             # Stop after this: play it, and ask nothing when it ends

@@ -178,6 +178,40 @@ def season_saved(path="") -> float:
     return float((row.get("seasons") or {}).get(str(season), 0.0))
 
 
+def _scene_words(addon, texts, segment) -> str:
+    """Word the scene after the credits into ``texts``; returns the heading."""
+    texts.scene = True
+    texts.skip = get_localized(addon, 49273, "Skip to the scene")
+    texts.ending = get_localized(addon, 49274, "One more scene in")
+    texts.nested_line = ""
+    texts.nested = get_localized(addon, 49275, "Scene after the credits at")
+    texts.nested_time = _clock(segment.end_seconds)
+    texts.nested_short = texts.nested_long = get_localized(addon, 49291, "Scene at")
+    texts.chip = ""
+    return texts.ending
+
+
+def _saved_line(addon, texts, seconds) -> None:
+    line, short = saved_words(addon, seconds)
+    if line:
+        # Full has the line, Compact a few words before Skip, Minimal nothing
+        texts.extras = canvas_extras.Extras(rows=(("text", line),), before=short)
+
+
+def sample(addon, texts, segment, saved_on, scene_on) -> str:
+    """The switches in the Studio's preview, with made-up figures. The scene shows when the previewed type is the
+    credits. Returns the heading the preview writes, empty when it stays."""
+    from segment_editor_layout import chip_key
+
+    texts.extras = None
+    heading = ""
+    if scene_on and chip_key(getattr(segment, "segment_type_label", "") or "") in CREDIT_KINDS:
+        heading = _scene_words(addon, texts, segment)
+    if saved_on:
+        _saved_line(addon, texts, 4 * 60)
+    return heading
+
+
 def switches(addon, texts, player, segment, saved_on, scene_on) -> tuple:
     """Word the switched-on extras of the skip dialog into ``texts``. Returns ``(heading, kicker)`` the dialog
     writes from now on, empty when they stay as they are."""
@@ -189,19 +223,9 @@ def switches(addon, texts, player, segment, saved_on, scene_on) -> tuple:
 
             segments = (get_parse_cache_snapshot() or {}).get("segments") or []
             if has_scene(segment, player.getTotalTime(), segments):
-                texts.scene = True
-                texts.skip = get_localized(addon, 49273, "Skip to the scene")
-                heading = texts.ending = get_localized(addon, 49274, "One more scene in")
-                texts.nested_line = ""
-                texts.nested = get_localized(addon, 49275, "Scene after the credits at")
-                texts.nested_time = _clock(segment.end_seconds)
-                texts.nested_short = texts.nested_long = get_localized(addon, 49291, "Scene at")
-                texts.chip = ""
+                heading = _scene_words(addon, texts, segment)
         if saved_on:
-            line, short = saved_words(addon, season_saved(player.getPlayingFile()))
-            if line:
-                # Full has the line, Compact a few words before Skip, Minimal nothing
-                texts.extras = canvas_extras.Extras(rows=(("text", line),), before=short)
+            _saved_line(addon, texts, season_saved(player.getPlayingFile()))
     except Exception as exc:
         log("Skip dialog: extras: %s" % exc)
     return heading, kicker

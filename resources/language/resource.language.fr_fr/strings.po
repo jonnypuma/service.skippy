@@ -4820,8 +4820,8 @@ msgid "Extra: Rate what you watched"
 msgstr "Extra : Noter ce que vous avez vu"
 
 msgctxt "#49282"
-msgid "Five stars for what you have just watched, saved to your library. The video waits while the stars have the focus."
-msgstr "Cinq étoiles pour ce que vous venez de voir, enregistrées dans la médiathèque. La vidéo attend tant qu'elles ont le focus."
+msgid "Five stars for what you have just watched, saved to your library."
+msgstr "Cinq étoiles pour ce que vous venez de voir, enregistrées dans la médiathèque."
 
 msgctxt "#49283"
 msgid "Extra: Spoiler-safe"

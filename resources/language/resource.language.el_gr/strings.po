@@ -4820,8 +4820,8 @@ msgid "Extra: Rate what you watched"
 msgstr "Έξτρα: Βαθμολογήστε ό,τι είδατε"
 
 msgctxt "#49282"
-msgid "Five stars for what you have just watched, saved to your library. The video waits while the stars have the focus."
-msgstr "Πέντε αστέρια για ό,τι μόλις είδατε, αποθηκευμένα στη βιβλιοθήκη. Το βίντεο περιμένει όσο είναι επιλεγμένα."
+msgid "Five stars for what you have just watched, saved to your library."
+msgstr "Πέντε αστέρια για ό,τι μόλις είδατε, αποθηκευμένα στη βιβλιοθήκη."
 
 msgctxt "#49283"
 msgid "Extra: Spoiler-safe"

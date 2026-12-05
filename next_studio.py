@@ -33,7 +33,7 @@ Row = namedtuple("Row", "key kind name choices about low high")
 
 T_BEDTIME = "Says when the next episode would end and adds a Stop after this button: play it, then ask nothing more."
 T_SEASON = "Shows the season as blocks, how many episodes are left, how long they take and when you would be done."
-T_RATE = "Five stars for what you have just watched, saved to your library. The video waits while the stars have the focus."
+T_RATE = "Five stars for what you have just watched, saved to your library."
 T_SPOILER = "Hides the picture, title and plot of an episode you have not watched. Up shows them."
 T_MARK = "Says when the next episode opens a season or closes one."
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## [8.35.2] - 2026-12-05
+
+### Fixed
+
+- **Settings, Next episode (Expert level):** the options of the drawn popup, which are set in the Up Next Studio, showed as a long list of rows with asterisks for values. They are no longer rows on the settings page; what is set stays.
+
+## [8.35.1] - 2026-12-05
+
+### Fixed
+
+- **Rate what you watched** no longer pauses the video: a skin that opens the player's controls on pause laid them over Up Next, and they took the remote. The countdown runs on while you rate.
+- **Compact:** the stars could not be reached while Spoiler-safe was still hiding the episode, and the Left that brought the focus to them took a star away.
+- **Time saved** on Cinema band left the next segment's arrow and chip behind.
+- **The skip Studio's preview** now shows Time saved this season, and Scene after the credits when the previewed type is Credits.
+- **Edge line:** the time at the end of the line is easier to read over a bright picture.
+
 ## [8.35.0] - 2026-12-04
 
 ### Added
