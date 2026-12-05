@@ -1,6 +1,6 @@
 <addon id="service.skippy"
        name="Skippy - Video Segment Skipper"
-       version="8.36.0"
+       version="8.36.1"
        provider-name="Skippy-McSkipface">
        
     <requires>
@@ -44,7 +44,8 @@
         <platform>all</platform>
         <license>MIT</license>
         <source>https://github.com/jonnypuma/service.skippy</source>
-        <news>v8.36.0: Segment Marker marks on a seek bar, time saved per period and per season in Statistics, auto-skip offered after hand skips in 1-10 episodes, keymap load error fixed.
+        <news>v8.36.1: README corrections (EDL numbers, skip modes, settings table).
+v8.36.0: Segment Marker marks on a seek bar, time saved per period and per season in Statistics, auto-skip offered after hand skips in 1-10 episodes, keymap load error fixed.
 v8.35.2: The popup's stored options no longer show as rows of asterisks in the settings.
 v8.35.1: Rating no longer pauses the video (the player's controls could cover Up Next), Compact stars, time saved on Cinema band, Studio preview of the two skip switches, Edge line text.
 v8.35.0: Up Next extras you can switch on (bedtime, season progress, rating, spoiler-safe, premiere and finale mark), Edge line skip layout, time saved this season, scene after the credits.

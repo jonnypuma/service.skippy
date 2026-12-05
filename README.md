@@ -158,8 +158,7 @@ Use when you already have `.edl` / `_chapters.xml` next to files (or plan to mar
 | Prefer when both local and online are enabled | **Local first** |
 | Use online segment lookup (TV / Movies) | **Off** |
 | Save online segments | Off |
-| Segment always skip | `commercial, commercials, sponsor, sponsors, ad, ads` |
-| Segment ask skip | `intro, recap, segment, preview, …` (defaults are fine) |
+| Segment types and skip behavior (Segment Settings) | Defaults are fine: Commercial **Always**; Intro, Recap, Preview **Ask**; Credits, Prologue, Epilogue **Never** |
 | Skip dialog mode | **Full**, **Compact Full**, or **Minimal** (preference) |
 
 ### 2. Local first + online fill-in (recommended for TV)
@@ -174,7 +173,7 @@ Use when most shows have local sidecars, but you want TheIntroDB / IntroDB.app w
 | Movies: online lookup | Off unless you rely on TheIntroDB for films |
 | Online APIs (TMDB) | Paste a TMDB v3 key **or** enable Use TheMovieDB Helper key |
 | Save online segments | On if you want fetched windows written to disk |
-| If matching sidecar already exists | **Skip if exists** (safe) or **Update All (ask)** once you trust the data |
+| If matching sidecar already exists | **Skip if exists** (safe) or **Update All (ask first)** once you trust the data |
 | Pause during online lookup | Optional; only affects blocking Online-first / no-sidecar fetches |
 
 ### 3. Online first (API-driven TV)
@@ -749,6 +748,7 @@ Skippy assigns each option a **visibility level** (Basic through Expert) for Kod
 | Category: | Title autoskip |
 | ----------------------------- | ------------------------------------------------------------------------------- |
 | per_show_autoskip_override | After a confirmed skip, ask whether to auto-skip that segment type for this show/movie from now on (default: false) |
+| per_show_autoskip_after | Ask after it was skipped in (episodes): ask only once the same segment type was skipped by hand in this many different episodes of the show, or plays of the film (1 to 10, default 3) |
 | settings_action_manage_show_overrides | Button: list titles with saved auto-skip rules and delete one entry at a time |
 | settings_action_clear_show_overrides | Button: forget every saved per-title auto-skip choice, including declines |
 
@@ -781,6 +781,8 @@ Skippy assigns each option a **visibility level** (Basic through Expert) for Kod
 | ask_dialog_debounce_ms | Optional settle delay before opening an Ask skip dialog (**0–500**, default **0**) |
 | skip_jump_offset_seconds | Seconds added/subtracted when seeking past a segment (Auto or confirmed Ask) |
 | show_skip_dialog_movies | Show skip dialog for movies when behavior is set to ask. Requires 'Enable Skip for Movies' to be enabled (default: true) |
+| skip_canvas_saved | Drawn layouts (Studio, Behaviour tab): **Time saved this season** in the dialog (default off) |
+| skip_canvas_scene | Drawn layouts (Studio, Behaviour tab): **Scene after the credits** — says when something follows the credits and skips to it (default off) |
 | show_skip_dialog_episodes | Show skip dialog for TV episodes when behavior is set to ask. Requires 'Enable Skip for Episodes' to be enabled (default: true) |
 
 | Category: | Toast Notifications |
@@ -828,11 +830,18 @@ Skippy assigns each option a **visibility level** (Basic through Expert) for Kod
 | next_episode_popup_picture | Standard, Custom style: which picture: Episode picture (default), Poster, Poster and episode (side by side at one height, round corners), Fanart behind the popup, Fanart and poster, or Fanart and episode |
 | next_episode_popup_countdown | Standard, Custom style: show **Episode ends in …** (default on) |
 | next_episode_popup_progress | Standard, Custom style: show the progress bar (default on) |
+| next_canvas_extra_* | Up Next Studio, Autoplay tab (stored values, no row on the settings page): `bedtime` (end time + **Stop after this**), `season` (season progress), `rate` (stars for what you watched), `spoiler` (hide picture, title and plot of an unwatched episode), `mark` (premiere / finale), each default off |
 | next_episode_popup_focus | Advanced, Custom style: button focused first, **Play now** or **Close** (default Play now) |
+
+| Category: | Segment Marker |
+| ----------------------------- | ---------------------------------------------------------------- |
+| segment_marker_enabled | Enable the Segment Marker (default off) |
+| segment_marker_overlay | Show the marks on the seek bar: start and span to now after the first press, the saved segment after a save; never while a marker or editor window is open (default on) |
+| segment_marker_overlay_seconds | Seconds the marks stay after a press, a save or a seek (3 to 30, default 8) |
 
 | Category: | Statistics |
 | ----------------------------- | ---------------------------------------------------------------- |
-| settings_action_show_statistics | Button: time saved, skips total, per segment type and per show or film, online segments downloaded / uploaded |
+| settings_action_show_statistics | Button: time saved (also today, last 7 / 30 / 365 days, and per season), skips total, per segment type and per show or film, online segments downloaded / uploaded |
 | settings_action_reset_statistics | Button: set every statistics counter back to zero (asks for confirmation) |
 
 | Category: | Debug Logging |
@@ -844,17 +853,25 @@ Skippy assigns each option a **visibility level** (Basic through Expert) for Kod
 ---
 
 ## Skip Modes examples
-Segment behavior is matched via normalized labels and defined in:
+Each segment type has its own skip mode (**Always**, **Ask** or **Never**), set in **Segment Settings → Segment types and skip behavior** together with its aliases and EDL number (stored in `segment_types.json` in the add-on profile). A label in a sidecar is matched against the aliases, case-insensitive, so `Opening`, `OP` and `Intro` are all the Intro type.
 
-- segment_always_skip
-- segment_ask_skip
-- segment_never_skip
+The built-in types and their defaults:
 
-Examples:
+| Type | Default mode | EDL number written | Also read as | Some aliases |
+| --- | --- | --- | --- | --- |
+| Segment | Never | 4 | 14 | segment |
+| Intro | Ask | 5 | | opening, op, title sequence |
+| Commercial | Always | 7 | 6, 16 | ad, ads, sponsor |
+| Credits | Never | 8 | 13 | outro, end credits, ed |
+| Recap | Ask | 9 | | previously on, last time on |
+| Prologue | Never | 10 | 17 | cold open |
+| Epilogue | Never | 11 | | |
+| Main | Never | 12 | | |
+| Preview | Ask | 15 | | next time on, sneak peek, teaser |
+| Behind the scenes | Ask | 18 | | bts |
+| Featurette | Ask | 19 | | |
 
-segment_always_skip = commercial, ad
-segment_ask_skip = intro, recap, credits, pre-roll
-segment_never_skip = logo, preview, prologue, epilogue, main
+Per show or film, **Title autoskip** can turn an Ask type into Always (see **Per-title auto-skip**). Settings files from before 7.0 (`segment_always_skip`, `segment_ask_skip`, `segment_never_skip`, the EDL map) still restore: their lists are applied to the catalog.
 
 ---
 
@@ -1127,24 +1144,13 @@ Skippy supports two segment metadata formats, placed alongside the .mkv or video
 EDL files define skip segments using three values per line
 
 #### .edl file content example
-210 235 4 
+```
+46.0	134.0	5
+2585.0	2890.0	8
+```
+-> Intro from 0:46 to 2:14, Credits from 43:05 to 48:10 (with the built-in numbers; see the table under **Skip Modes examples**).
 
--> Will skip or prompt from 3:30 to 3:55 if action type `4` is mapped to `'Intro'` 
-Format: <start_time> <end_time> <action_type>. start_time and end_time are in seconds. <action type> is an integer between 4 to 99
-Action mapping: action_code maps to a label via edl_action_mapping (e.g. 4:intro, 5:credits)
-
-
-Kodi may log a warning for unknown EDL action types — this is expected and harmless.
-
-Custom action types (4–99) are supported and configurable via settings:
-4 -> Segment (default)
-5 -> Intro
-6 -> Ad, etc. — 
-
-Optional label support using comments:
-42.0 58.3 4 ;label=Intro
-
-If no label is present in edl file or defined in settings, 'Segment' is used as fallback
+Format: `<start> <end> <action>`, start and end in seconds (decimals allowed), separated by spaces or tabs. The action number picks the segment type. Columns after the action are ignored, so a comment such as `;label=Intro` does **not** set the label; rows starting with `#` are skipped. Numbers 0-3 are Kodi's own EDL actions and numbers not in the catalog are ignored while **Ignore unmapped EDL actions** is on (the default); with it off they become **Segment**. Kodi may log a warning for EDL numbers it does not know itself; that is harmless.
 
 #### XML chapter format
 XML files define segments using chapter metadata:
@@ -1294,7 +1300,7 @@ Skippy supports optional filtering of Kodi-native EDL action types (`0`, `1`, `2
 #### Example EDL
 ```xml
 237.5    326.326    5    <-- intro
-1323.45  1429.184   8    <-- recap
+1323.45  1429.184   9    <-- recap
 ```
 ---
 

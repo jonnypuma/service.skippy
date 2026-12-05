@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.36.1] - 2026-12-05
+
+### Changed
+
+- **README corrections:** the EDL example and number list now match the built-in segment types (5 Intro, 7 Commercial, 8 Credits, 9 Recap, …, with the numbers that are also read), and say that a `;label=` comment in an EDL is not read. The starting presets and **Skip Modes examples** describe the segment types catalog instead of the removed skip-list settings, with a table of the built-in types and their defaults. The settings table gains the rows added in 8.35 and 8.36 (Segment Marker marks, Title autoskip episodes, the skip dialog switches, the Up Next extras).
+
 ## [8.36.0] - 2026-12-05
 
 ### Added
