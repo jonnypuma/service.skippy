@@ -23,6 +23,15 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 MEDIA = os.path.join(ROOT, "resources", "skins", "default", "media")
 
 
+def _studio_only(sid) -> bool:
+    """8.36.2: an option of how a dialog looks is set in its Studio and has no row on the settings page."""
+    import xml.etree.ElementTree as _ET
+
+    root = _ET.parse(os.path.join(ROOT, "resources", "settings.xml")).getroot()
+    found = next(s for s in root.iter("setting") if s.get("id") == sid)
+    return found.findtext("visible") == "false" and found.find("dependencies") is None
+
+
 class _Addon:
     """Just enough of xbmcaddon.Addon for the settings readers."""
 
@@ -702,25 +711,15 @@ class OverrideSettingsTests(unittest.TestCase):
             self.assertTrue(all(label for label in labels), key)
 
     def test_all_overrides_are_hidden_with_the_toast_style(self):
-        found = self.settings()
+        # 8.36.2: set in the Studio (Card (legacy) options), no row on the settings page
         for key in look_mod.OVERRIDE_KEYS:
-            deps = {
-                (d.get("setting"), d.text) for d in found[key].iter("dependency") if d.get("type") == "visible"
-            }
-            self.assertIn(("next_episode_popup_style", "Custom"), deps, key)
+            self.assertTrue(_studio_only(key), key)
 
     def test_the_bar_style_also_needs_the_progress_bar(self):
-        found = self.settings()
-        deps = {
-            (d.get("setting"), d.text)
-            for d in found[look_mod.KEY_BAR_STYLE].iter("dependency")
-            if d.get("type") == "visible"
-        }
-        self.assertIn(("next_episode_popup_progress", "true"), deps)
-        for key in look_mod.OVERRIDE_KEYS:
-            if key != look_mod.KEY_BAR_STYLE:
-                other = {d.get("setting") for d in found[key].iter("dependency")}
-                self.assertNotIn("next_episode_popup_progress", other, key)
+        # 8.36.2: the classic popup's screen shows the bar style only with the bar (its own rows); on the
+        # settings page neither has a row any more
+        self.assertTrue(_studio_only(look_mod.KEY_BAR_STYLE))
+        self.assertTrue(_studio_only("next_episode_popup_progress"))
 
     def test_the_overrides_sit_right_under_the_look_setting(self):
         order = [s.get("id") for s in ET.parse(os.path.join(ROOT, "resources", "settings.xml")).getroot().iter("setting")]

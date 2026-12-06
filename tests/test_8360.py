@@ -85,3 +85,35 @@ class HandSkipTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UpNextLookTests(unittest.TestCase):
+    """8.36.2: a saved Up Next look keeps what was changed in the Studio."""
+
+    def test_the_studio_options_are_part_of_a_saved_look(self):
+        import next_episode_saved_looks as sl
+        import next_studio as ns
+
+        draft = ns.default_draft()
+        draft["next_canvas_corners"] = "Square"
+        draft["next_canvas_overlay"] = "Band"
+        draft["next_canvas_place"] = "TopLeft"  # where it sits is not part of a look
+        values = sl.snapshot(draft)
+        self.assertEqual(values["next_canvas_corners"], "Square")
+        self.assertEqual(values["next_canvas_overlay"], "Band")
+        self.assertNotIn("next_canvas_place", values)
+        self.assertNotIn("next_canvas_extra_bedtime", values)
+        self.assertIsNone(sl.builtin_look_name(values))  # changed: not the plain built-in look
+        other = ns.default_draft()
+        self.assertTrue(sl.apply_look(other, values))
+        self.assertEqual(other["next_canvas_corners"], "Square")
+
+    def test_an_old_look_does_not_claim_a_changed_draft(self):
+        import next_episode_saved_looks as sl
+        import next_studio as ns
+
+        draft = ns.default_draft()
+        old = {k: v for k, v in sl.snapshot(draft).items() if not k.startswith("next_canvas_") or k in sl.DESIGN_KEYS}
+        self.assertEqual(sl.find_saved_look(sl.snapshot(draft), {"custom": old}), "custom")
+        draft["next_canvas_corners"] = "Square"
+        self.assertIsNone(sl.find_saved_look(sl.snapshot(draft), {"custom": old}))

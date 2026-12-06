@@ -1,5 +1,26 @@
 # Changelog
 
+## [8.36.2] - 2026-12-06
+
+### Fixed
+
+- **Up Next Studio: Save could be lost.** Opened from Kodi's add-on settings, the Studio handed its values to that settings window, which dropped them when it was left with Back (the skip dialog's Studio already wrote them straight through). It now does the same as the skip dialog's Studio.
+- **Up Next Studio: Save as preset kept only the basic look** (layout, look, picture, size and the old colour rows), so a look saved after changing corners, overlay, text, buttons or motion came back without those changes. A saved look now keeps every option of the Studio except where the popup sits and the Autoplay extras. Looks saved before keep working and leave those options alone.
+- **Up Next Studio: OK on the Preset row** opened only a list of your saved looks. It now opens the **preset wall**, as in the skip dialog's Studio: the built-in presets and your saved looks as tiles; its last tile (**Looks…**) saves, deletes or resets.
+- **Up Next Studio: the Preset row** showed the built-in layout name even when a saved look was in use or options had been changed. It now shows the saved look's name, or **Custom** when the design was changed in the Studio.
+
+### Changed
+
+- **Every option of how the two dialogs look is set in its Studio**, no longer also as a row of the settings page. **Playback & Skip Dialog** keeps **Customize skip dialog** and the behaviour settings (jump offset, ask debounce, rewind threshold, skipping and dialogs for movies and episodes, hiding the OSD during a skip); **Next episode** keeps **Enable play next episode**, **Customize next episode popup** and its behaviour settings. Nothing was dropped: every option that left the page is a row of its Studio (a test checks each one), and its saved value stays.
+- **The skip dialog Studio gained the rows it lacked:** **Skip dialog style** (Custom or Native) at the top of the Look tab, the eight options of Kodi's own (Native) dialog and **Smooth progress bar updates** on the Behaviour tab. With Native the Custom rows are dimmed and the other way round. **Customize skip dialog** now shows whatever the style.
+- **Background in the Studios' previews:** **Fanart** now shows a real show's fanart from your library (the show watched last, else a film; Skippy's own picture when the library has none), so it can be told from **None**. The third choice is now called **Dark** (it was "Colour", but it is the look's own dark); a saved choice keeps working.
+- **Your own presets come first** on both preset walls (and when stepping through the Preset row), before the built-in ones.
+- **Settings, Next episode:** **Customize next episode popup** is now right under **Enable play next episode**.
+
+### Removed
+
+- **Skip dialog look** row (Playback & Skip Dialog, right under **Customize skip dialog**): it opened the old preset list and then the same Studio, whose **Preset** row and preset wall do the same. `RunScript(service.skippy,skip_dialog_presets)` still works for a keymap.
+
 ## [8.36.1] - 2026-12-05
 
 ### Changed

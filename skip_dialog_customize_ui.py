@@ -104,10 +104,36 @@ ID_CV_BACKGROUND = 4168  # Background: None, Fanart, Colour (the Studio's row; t
 ID_CV_BAR_EDGES = 4169  # Progress bar edges: Straight, Rounded
 ID_CV_SAVED = 4170  # Time saved this season (the Studio's rows; the classic screen has neither)
 ID_CV_SCENE = 4171  # Scene after the credits
+# 8.36.2: the rest of the skip dialog's options, so that all of them are in the Studio (the settings page keeps
+# behaviour only): the style (Custom / Native), smooth progress, and the options of Kodi's own (Native) dialog
+ID_STYLE = 4172
+ID_SMOOTH = 4173
+ID_NATIVE_TOAST = 4174
+ID_NATIVE_OK = 4175
+ID_NATIVE_FORMAT = 4176
+ID_NATIVE_DURATION = 4177
+ID_NATIVE_DUR_FORMAT = 4178
+ID_NATIVE_FOCUS = 4179
+ID_NATIVE_CLOSE = 4180
+ID_NATIVE_JUMP = 4181
+NATIVE_ROW_IDS = (ID_NATIVE_TOAST, ID_NATIVE_OK, ID_NATIVE_FORMAT, ID_NATIVE_DURATION, ID_NATIVE_DUR_FORMAT,
+                  ID_NATIVE_FOCUS, ID_NATIVE_CLOSE, ID_NATIVE_JUMP)
+STYLE_NAMES = (("Custom", 30147, "Custom"), ("Native", 30110, "Native"))
+NATIVE_FORMAT_NAMES = (("Skip", 0, "Skip"), ("Skip + Type", 0, "Skip + Type"))
+NATIVE_DUR_FORMAT_NAMES = (("1m30s", 30113, "Short (1m30s)"), ("mm:ss", 30114, "Clock (01:30)"))
+NATIVE_FOCUS_NAMES = (("Skip", 0, "Skip"), ("Dismiss", 30115, "Dismiss"))
+# toggle rows of these: (id, setting, label id, English, default)
+NATIVE_TOGGLES = (
+    (ID_NATIVE_TOAST, "native_use_toast", 46009, "Show as toast (OK to skip)", True),
+    (ID_NATIVE_OK, "native_toast_show_ok", 46035, 'Show "Press OK to skip" in the toast', True),
+    (ID_NATIVE_DURATION, "native_show_duration", 46007, "Show segment duration", True),
+    (ID_NATIVE_CLOSE, "native_auto_close", 46004, "Close dialog when segment ends", True),
+    (ID_NATIVE_JUMP, "native_show_jump_hint", 46006, "Show next-jump line", True),
+)
 CANVAS_ROW_IDS = (ID_CORNERS, ID_CV_CLOSE, ID_CV_ICONS, ID_CV_KICKER, ID_CV_NESTED, ID_CV_SHADOW, ID_CV_TEXT_SIZE,
                   ID_CV_ZOOM, ID_CV_ACCENT, ID_CV_PROGRESS, ID_CV_GRADIENT, ID_CV_GRADIENT_TYPE, ID_CV_OUTLINE,
                   ID_CV_DISTANCE, ID_CV_FOCUS, ID_CV_TIME, ID_CV_BACKGROUND, ID_CV_BAR_EDGES, ID_CV_SAVED, ID_CV_SCENE)
-BACKGROUND_NAMES = (("None", 49052, "None"), ("Fanart", 49039, "Fanart"), ("Colour", 49228, "Colour"))
+BACKGROUND_NAMES = (("None", 49052, "None"), ("Fanart", 49039, "Fanart"), ("Colour", 49228, "Dark"))
 BAR_EDGE_NAMES = (("Straight", 49231, "Straight"), ("Rounded", 49076, "Rounded"))
 FOCUS_NAMES = (("Skip", 40000, "Skip"), ("Close", 40001, "Close"))
 OUTLINE_NAMES = (("Off", 49088, "Off"), ("Light", 49161, "Light"), ("Medium", 49090, "Medium"), ("Strong", 49091, "Strong"))
@@ -398,6 +424,11 @@ DRAFT_BOOL_KEYS = (
     "skip_canvas_time",
     "skip_canvas_saved",
     "skip_canvas_scene",
+    "native_use_toast",
+    "native_toast_show_ok",
+    "native_show_duration",
+    "native_auto_close",
+    "native_show_jump_hint",
 )
 DRAFT_TEXT_KEYS = (
     "skip_dialog_mode",
@@ -430,6 +461,10 @@ DRAFT_TEXT_KEYS = (
     "skip_canvas_place",
     "skip_canvas_background",
     "skip_canvas_bar_edges",
+    "skip_dialog_type",
+    "native_skip_format",
+    "native_duration_format",
+    "native_default_focus",
 )
 DRAFT_INT_KEYS = (
     ("skip_canvas_distance", 64, 0, 160),
@@ -468,6 +503,10 @@ _TEXT_DEFAULTS = {
     "skip_canvas_place": "",
     "skip_canvas_background": "None",
     "skip_canvas_bar_edges": "Straight",
+    "skip_dialog_type": "Custom",
+    "native_skip_format": "Skip + Type",
+    "native_duration_format": "1m30s",
+    "native_default_focus": "Skip",
 }
 _BOOL_DEFAULTS = {
     "hide_ending_text": False,
@@ -490,6 +529,11 @@ _BOOL_DEFAULTS = {
     "skip_canvas_time": True,
     "skip_canvas_saved": False,
     "skip_canvas_scene": False,
+    "native_use_toast": True,
+    "native_toast_show_ok": True,
+    "native_show_duration": True,
+    "native_auto_close": True,
+    "native_show_jump_hint": True,
 }
 
 
@@ -1025,8 +1069,10 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
         still = os.path.join(addon.getAddonInfo("path") or "", "fanart.png")
         texts.land_thumb, texts.strip = still, (still,) * 8
         texts.title = "Skippy"
-        # Background Fanart in the preview: the Studio's own picture stands in for the show's
-        texts.fanart = os.path.join(addon.getAddonInfo("path") or "", "fanart.png")
+        # a show's fanart from the library (the Studio's own picture when it has none)
+        from preview_art import library_fanart
+
+        texts.fanart = library_fanart(os.path.join(addon.getAddonInfo("path") or "", "fanart.png"))
         if getattr(self, "_mock_canvas", None) is None:
             resolution = getattr(self, "_skin_resolution", None) or "1080i"
             folder = "720" if str(resolution).startswith("720") else "1080"
@@ -1238,6 +1284,23 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
             self._set_row(row_id, get_localized(addon, label_id, label), shown)
         self._set_row(ID_CV_TIME, get_localized(addon, 49165, "Time on the Skip button"),
                       _yes_no(addon, d.get("skip_canvas_time", True)))
+        def chosen(names, stored, default):
+            stored = skip_layouts.normalize_choice(stored, [row[0] for row in names], default)
+            return next(english if not sid else get_localized(addon, sid, english) for value, sid, english in names
+                        if value == stored)
+
+        self._set_row(ID_STYLE, get_localized(addon, 46000, "Skip dialog style"),
+                      chosen(STYLE_NAMES, d.get("skip_dialog_type"), "Custom"))
+        self._set_row(ID_SMOOTH, get_localized(addon, 32083, "Smooth progress bar updates"),
+                      _yes_no(addon, d.get("smooth_progress_bar", True)))
+        for row_id, key, label_id, label, default in NATIVE_TOGGLES:
+            self._set_row(row_id, get_localized(addon, label_id, label), _yes_no(addon, d.get(key, default)))
+        self._set_row(ID_NATIVE_FORMAT, get_localized(addon, 32013, "Skip Button Format"),
+                      chosen(NATIVE_FORMAT_NAMES, d.get("native_skip_format"), "Skip + Type"))
+        self._set_row(ID_NATIVE_DUR_FORMAT, get_localized(addon, 32102, "Skip duration format"),
+                      chosen(NATIVE_DUR_FORMAT_NAMES, d.get("native_duration_format"), "1m30s"))
+        self._set_row(ID_NATIVE_FOCUS, get_localized(addon, 46003, "Default focus"),
+                      chosen(NATIVE_FOCUS_NAMES, d.get("native_default_focus"), "Skip"))
         self._set_row(ID_CV_SAVED, get_localized(addon, 49287, "Time saved this season"),
                       _yes_no(addon, d.get("skip_canvas_saved", False)))
         self._set_row(ID_CV_SCENE, get_localized(addon, 49289, "Scene after the credits"),
@@ -1414,6 +1477,20 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
             d[key] = _cycle(values, skip_layouts.normalize_choice(d.get(key), values, default), delta)
         elif control_id == ID_CV_TIME:
             d["skip_canvas_time"] = not d.get("skip_canvas_time", True)
+        elif control_id == ID_STYLE:
+            values = tuple(row[0] for row in STYLE_NAMES)
+            d["skip_dialog_type"] = _cycle(values, skip_layouts.normalize_choice(d.get("skip_dialog_type"), values, "Custom"), delta)
+        elif control_id == ID_SMOOTH:
+            d["smooth_progress_bar"] = not d.get("smooth_progress_bar", True)
+        elif control_id in dict((row[0], row) for row in NATIVE_TOGGLES):
+            _row_id, key, _label_id, _label, default = dict((row[0], row) for row in NATIVE_TOGGLES)[control_id]
+            d[key] = not d.get(key, default)
+        elif control_id in (ID_NATIVE_FORMAT, ID_NATIVE_DUR_FORMAT, ID_NATIVE_FOCUS):
+            key, names, default = {ID_NATIVE_FORMAT: ("native_skip_format", NATIVE_FORMAT_NAMES, "Skip + Type"),
+                                   ID_NATIVE_DUR_FORMAT: ("native_duration_format", NATIVE_DUR_FORMAT_NAMES, "1m30s"),
+                                   ID_NATIVE_FOCUS: ("native_default_focus", NATIVE_FOCUS_NAMES, "Skip")}[control_id]
+            values = tuple(row[0] for row in names)
+            d[key] = _cycle(values, skip_layouts.normalize_choice(d.get(key), values, default), delta)
         elif control_id in (ID_CV_SAVED, ID_CV_SCENE):
             key = "skip_canvas_saved" if control_id == ID_CV_SAVED else "skip_canvas_scene"
             d[key] = not d.get(key, False)

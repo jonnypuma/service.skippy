@@ -160,7 +160,7 @@
         <category id="playback" label="30001">
             <group id="g_pb" label="32019">
                 <setting id="skip_dialog_type" type="string" label="46000" help="46001">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>Custom</default>
                     <constraints>
                         <options>
@@ -172,24 +172,17 @@
                     <control type="spinner" format="string"></control>
                 </setting>
                 <setting id="native_use_toast" type="boolean" label="46009" help="46010">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="skip_dialog_type">Native</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="native_toast_show_ok" type="boolean" label="46035" help="46036">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="skip_dialog_type">Native</dependency>
-                        <dependency type="visible" setting="native_use_toast">true</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="native_skip_format" type="string" label="32013" help="32013">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>Skip + Type</default>
                     <constraints>
                         <options>
@@ -199,20 +192,14 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="skip_dialog_type">Native</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="native_show_duration" type="boolean" label="46007" help="46007">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="skip_dialog_type">Native</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="native_duration_format" type="string" label="32102" help="32102">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>1m30s</default>
                     <constraints>
                         <options>
@@ -222,13 +209,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="skip_dialog_type">Native</dependency>
-                        <dependency type="visible" setting="native_show_duration">true</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="native_default_focus" type="string" label="46003" help="46003">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>Skip</default>
                     <constraints>
                         <options>
@@ -238,40 +221,23 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="skip_dialog_type">Native</dependency>
-                        <dependency type="visible" setting="native_use_toast">false</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="native_auto_close" type="boolean" label="46004" help="46005">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="skip_dialog_type">Native</dependency>
-                        <dependency type="visible" setting="native_use_toast">false</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="native_show_jump_hint" type="boolean" label="46006" help="46033">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="skip_dialog_type">Native</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="settings_action_customize_skip_dialog" type="action" label="44100" help="44101">
                     <level>0</level>
                     <control type="button" format="action">
                         <data>RunScript(service.skippy,customize_skip_dialog)</data>
                     </control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
-                <setting id="settings_action_skip_presets" type="action" label="46013" help="46014">
-                    <level>0</level>
-                    <control type="button" format="action">
-                        <data>RunScript(service.skippy,skip_dialog_presets)</data>
-                    </control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="rewind_threshold_seconds" type="integer" label="32008" help="31017">
                     <level>3</level>
                     <default>8</default>
@@ -335,12 +301,12 @@
                     </dependencies>
                 </setting>
                 <setting id="hide_ending_text" type="boolean" label="32016" help="32016">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>false</default>
                     <control type="toggle"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible" setting="skip_dialog_mode">Full</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_dialog_mode" type="string" label="32020" help="32020">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>CompactFull</default>
                     <constraints>
                         <options>
@@ -351,9 +317,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_dialog_layout" type="string" label="49010" help="49011">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>Stack</default>
                     <constraints>
                         <options>
@@ -379,9 +345,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_layout_look" type="string" label="49012" help="49013">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>fgd</default>
                     <constraints>
                         <options>
@@ -409,9 +375,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_layout_bar_color" type="string" label="49031" help="49034">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Type</default>
                     <constraints>
                         <options>
@@ -421,9 +387,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_layout_overlay" type="string" label="49050" help="49051">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Auto</default>
                     <constraints>
                         <options>
@@ -439,9 +405,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_layout_appear" type="string" label="49059" help="49060">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Fade</default>
                     <constraints>
                         <options>
@@ -453,9 +419,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_layout_leave" type="string" label="49065" help="49066">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Fade</default>
                     <constraints>
                         <options>
@@ -466,14 +432,14 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_layout_pulse" type="boolean" label="49069" help="49070">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>false</default>
                     <control type="toggle"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_corners" type="string" label="49072" help="49073">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Skin</default>
                     <constraints>
                         <options>
@@ -484,44 +450,44 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_close" type="boolean" label="49077" help="49078">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_icons" type="boolean" label="49079" help="49080">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_kicker" type="boolean" label="49081" help="49082">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_nested" type="boolean" label="49083" help="49084">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_time" type="boolean" label="49165" help="49166">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_saved" type="boolean" label="49287" help="49288">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>false</default>
                     <control type="toggle"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_scene" type="boolean" label="49289" help="49290">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>false</default>
                     <control type="toggle"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_outline" type="string" label="49124" help="49162">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Medium</default>
                     <constraints>
                         <options>
@@ -533,9 +499,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_text_shadow" type="string" label="49086" help="49087">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Mild</default>
                     <constraints>
                         <options>
@@ -548,9 +514,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_text_size" type="string" label="49093" help="49094">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>100</default>
                     <constraints>
                         <options>
@@ -562,9 +528,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_zoom" type="string" label="49099" help="49100">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>100</default>
                     <constraints>
                         <options>
@@ -575,9 +541,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_accent" type="string" label="49101" help="49102">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Auto</default>
                     <constraints>
                         <options>
@@ -593,9 +559,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_progress" type="string" label="49111" help="49112">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Auto</default>
                     <constraints>
                         <options>
@@ -607,14 +573,14 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_overlay_gradient" type="boolean" label="49116" help="49117">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>false</default>
                     <control type="toggle"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_focus" type="string" label="49130" help="49132">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Skip</default>
                     <constraints>
                         <options>
@@ -624,9 +590,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_distance" type="integer" label="49129" help="49131">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>64</default>
                     <constraints>
                         <minimum>0</minimum>
@@ -634,9 +600,9 @@
                         <step>8</step>
                     </constraints>
                     <control type="spinner" format="integer"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_place" type="string" label="49137" help="49137">
-                    <level>3</level>
+                    <visible>false</visible><level>3</level>
                     <default></default>
                     <constraints>
                         <options>
@@ -653,9 +619,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_background" type="string" label="49227" help="49232">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>None</default>
                     <constraints>
                         <options>
@@ -666,9 +632,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_bar_edges" type="string" label="49230" help="49233">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Straight</default>
                     <constraints>
                         <options>
@@ -678,9 +644,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_canvas_gradient" type="string" label="49118" help="49119">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Auto</default>
                     <constraints>
                         <options>
@@ -692,22 +658,14 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="compact_full_combined" type="boolean" label="32101" help="32101">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="visible">
-                            <or>
-                                <condition setting="skip_dialog_mode">Full</condition>
-                                <condition setting="skip_dialog_mode">CompactFull</condition>
-                            </or>
-                        </dependency>
-                    <dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies>
-                </setting>
+                    </setting>
                 <setting id="skip_dialog_font_color" type="string" label="32026" help="32026">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>FFFFFFFF</default>
                     <constraints>
                         <options>
@@ -729,19 +687,19 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_dialog_all_caps" type="boolean" label="32099" help="32099">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_card_enabled" type="boolean" label="46011" help="46011">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible" setting="skip_dialog_mode">Full</dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_card_style" type="string" label="49008" help="49009">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Flat</default>
                     <constraints>
                         <options>
@@ -756,12 +714,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="enable" setting="skip_card_enabled">true</dependency>
-                    <dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible" setting="skip_dialog_mode">Full</dependency></dependencies>
-                </setting>
+                    </setting>
                 <setting id="skip_card_opacity" type="integer" label="46012" help="46012">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>95</default>
                     <constraints>
                         <minimum>0</minimum>
@@ -769,25 +724,19 @@
                         <step>5</step>
                     </constraints>
                     <control type="spinner" format="integer"></control>
-                    <dependencies>
-                        <dependency type="enable" setting="skip_card_enabled">true</dependency>
-                    <dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible" setting="skip_dialog_mode">Full</dependency></dependencies>
-                </setting>
+                    </setting>
                 <setting id="show_progress_bar" type="boolean" label="32007" help="32007">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies></setting>
+                </setting>
                 <setting id="progress_bar_countdown" type="boolean" label="32027" help="32027">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>false</default>
                     <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="enable" setting="show_progress_bar">true</dependency>
-                    <dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies>
-                </setting>
+                    </setting>
                 <setting id="progress_bar_style" type="string" label="32079" help="32079">
-                    <level>2</level>
+                    <visible>false</visible><level>2</level>
                     <default>progress_mid.png</default>
                     <constraints>
                         <options>
@@ -833,12 +782,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="enable" setting="show_progress_bar">true</dependency>
-                    <dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies>
-                </setting>
+                    </setting>
                 <setting id="progress_bar_height" type="integer" label="32080" help="32080">
-                    <level>2</level>
+                    <visible>false</visible><level>2</level>
                     <default>16</default>
                     <constraints>
                         <minimum>5</minimum>
@@ -846,20 +792,14 @@
                         <step>1</step>
                     </constraints>
                     <control type="spinner" format="integer"></control>
-                    <dependencies>
-                        <dependency type="enable" setting="show_progress_bar">true</dependency>
-                    <dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible" setting="skip_dialog_mode">Full</dependency></dependencies>
-                </setting>
+                    </setting>
                 <setting id="smooth_progress_bar" type="boolean" label="32083" help="32084">
-                    <level>2</level>
+                    <visible>false</visible><level>2</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="enable" setting="show_progress_bar">true</dependency>
-                    <dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies>
-                </setting>
+                    </setting>
                 <setting id="skip_dialog_position" type="string" label="32009" help="32009">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>BottomRight</default>
                     <constraints>
                         <options>
@@ -871,9 +811,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies></setting>
+                </setting>
                 <setting id="button_focus_style" type="string" label="32000" help="32000">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>button_focus_flat_teal.png</default>
                     <constraints>
                         <options>
@@ -929,9 +869,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_button_format" type="string" label="32013" help="32013">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Skip + Type</default>
                     <constraints>
                         <options>
@@ -942,9 +882,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_duration_format" type="string" label="32102" help="32102">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>1m30s</default>
                     <constraints>
                         <options>
@@ -954,9 +894,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><and><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or><condition setting="skip_button_format">Skip + Type + Duration</condition></and><and><condition setting="skip_dialog_mode">Minimal</condition><condition setting="minimal_skip_button_format">Skip + Type + Duration</condition></and></or></dependency></dependencies></setting>
+                </setting>
                 <setting id="skip_duration_content" type="string" label="32103" help="32103">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>total</default>
                     <constraints>
                         <options>
@@ -968,27 +908,24 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><and><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or><condition setting="skip_button_format">Skip + Type + Duration</condition></and><and><condition setting="skip_dialog_mode">Minimal</condition><condition setting="minimal_skip_button_format">Skip + Type + Duration</condition></and></or></dependency></dependencies></setting>
-                <setting id="hide_close_button" type="boolean" label="32014" help="32014">
-                    <level>1</level>
-                    <default>true</default>
-                    <control type="toggle"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies></setting>
-                <setting id="show_skip_button_focus_texture" type="boolean" label="32081" help="32082">
-                    <level>1</level>
-                    <default>true</default>
-                    <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="enable" setting="hide_close_button">true</dependency>
-                    <dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible"><or><condition setting="skip_dialog_mode">Full</condition><condition setting="skip_dialog_mode">CompactFull</condition></or></dependency></dependencies>
                 </setting>
+                <setting id="hide_close_button" type="boolean" label="32014" help="32014">
+                    <visible>false</visible><level>1</level>
+                    <default>true</default>
+                    <control type="toggle"></control>
+                </setting>
+                <setting id="show_skip_button_focus_texture" type="boolean" label="32081" help="32082">
+                    <visible>false</visible><level>1</level>
+                    <default>true</default>
+                    <control type="toggle"></control>
+                    </setting>
                 <setting id="hide_skip_icon" type="boolean" label="32015" help="32015">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>false</default>
                     <control type="toggle"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible" setting="skip_dialog_mode">Full</dependency></dependencies></setting>
+                </setting>
                 <setting id="minimal_button_style" type="string" label="32023" help="32023">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>minimal_rounded_gray_640.png</default>
                     <constraints>
                         <options>
@@ -1053,9 +990,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible" setting="skip_dialog_mode">Minimal</dependency></dependencies></setting>
+                </setting>
                 <setting id="minimal_skip_button_format" type="string" label="32025" help="32025">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Skip + Type</default>
                     <constraints>
                         <options>
@@ -1066,9 +1003,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible" setting="skip_dialog_mode">Minimal</dependency></dependencies></setting>
+                </setting>
                 <setting id="minimal_skip_dialog_position" type="string" label="32024" help="32024">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>BottomRight</default>
                     <constraints>
                         <options>
@@ -1080,7 +1017,7 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                <dependencies><dependency type="visible" setting="skip_dialog_type">Custom</dependency><dependency type="visible" setting="skip_dialog_mode">Minimal</dependency></dependencies></setting>
+                </setting>
             </group>
         </category>
         <category id="next_episode" label="47000">
@@ -1089,6 +1026,27 @@
                     <level>0</level>
                     <default>false</default>
                     <control type="toggle"></control>
+                </setting>
+                <setting id="next_episode_popup_style" type="string" label="47030" help="47031">
+                    <visible>false</visible><level>0</level>
+                    <default>Custom</default>
+                    <constraints>
+                        <options>
+                            <option label="30147">Custom</option>
+                            <option label="30126">Native</option>
+                        </options>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="spinner" format="string"></control>
+                    </setting>
+                <setting id="settings_action_customize_next_episode_popup" type="action" label="47032" help="47033">
+                    <level>0</level>
+                    <control type="button" format="action">
+                        <data>RunScript(service.skippy,customize_next_episode_popup)</data>
+                    </control>
+                    <dependencies>
+                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
+                    </dependencies>
                 </setting>
                 <setting id="next_episode_autoplay" type="boolean" label="47003" help="47004">
                     <level>0</level>
@@ -1099,15 +1057,12 @@
                     </dependencies>
                 </setting>
                 <setting id="next_episode_still_watching" type="boolean" label="47060" help="47061">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_still_watching_after" type="integer" label="47062" help="47063">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>3</default>
                     <constraints>
                         <minimum>1</minimum>
@@ -1115,19 +1070,12 @@
                         <step>1</step>
                     </constraints>
                     <control type="spinner" format="integer"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_still_watching">true</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_per_show" type="boolean" label="47082" help="47083">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>false</default>
                     <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="settings_action_manage_next_episode_shows" type="action" label="47084" help="47085">
                     <level>0</level>
                     <control type="button" format="action">
@@ -1147,7 +1095,7 @@
                     </dependencies>
                 </setting>
                 <setting id="next_episode_lead_seconds" type="integer" label="47005" help="47006">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>45</default>
                     <constraints>
                         <minimum>10</minimum>
@@ -1155,18 +1103,12 @@
                         <step>5</step>
                     </constraints>
                     <control type="spinner" format="integer"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_start_at_credits" type="boolean" label="47064" help="47065">
-                    <level>0</level>
+                    <visible>false</visible><level>0</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_popup_duration" type="integer" label="47118" help="47119">
                     <level>1</level>
                     <default>0</default>
@@ -1181,7 +1123,7 @@
                     </dependencies>
                 </setting>
                 <setting id="next_episode_popup_end_action" type="string" label="47120" help="47121">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Close</default>
                     <constraints>
                         <options>
@@ -1191,34 +1133,7 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                    </dependencies>
-                </setting>
-                <setting id="next_episode_popup_style" type="string" label="47030" help="47031">
-                    <level>0</level>
-                    <default>Custom</default>
-                    <constraints>
-                        <options>
-                            <option label="30147">Custom</option>
-                            <option label="30126">Native</option>
-                        </options>
-                        <allowempty>true</allowempty>
-                    </constraints>
-                    <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                    </dependencies>
-                </setting>
-                <setting id="settings_action_customize_next_episode_popup" type="action" label="47032" help="47033">
-                    <level>0</level>
-                    <control type="button" format="action">
-                        <data>RunScript(service.skippy,customize_next_episode_popup)</data>
-                    </control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_hide_skip_dialogs" type="boolean" label="47007" help="47008">
                     <level>1</level>
                     <default>true</default>
@@ -1252,13 +1167,10 @@
                     </dependencies>
                 </setting>
                 <setting id="next_episode_resume" type="boolean" label="47013" help="47014">
-                    <level>2</level>
+                    <visible>false</visible><level>2</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_use_provider_data" type="boolean" label="47126" help="47127">
                     <level>2</level>
                     <default>true</default>
@@ -1268,7 +1180,7 @@
                     </dependencies>
                 </setting>
                 <setting id="next_episode_popup_layout" type="string" label="49041" help="49042">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>CardA</default>
                     <constraints>
                         <options>
@@ -1294,13 +1206,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_canvas_form" type="string" label="49152" help="49042">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Full</default>
                     <constraints>
                         <options>
@@ -1311,11 +1219,7 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_canvas_corners" type="string" label="49041" help="49042">
                     <visible>false</visible>
                     <level>3</level>
@@ -1394,7 +1298,7 @@
                     </control>
                 </setting>
                 <setting id="next_canvas_zoom" type="string" label="49099" help="49100">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>100</default>
                     <constraints>
                         <options>
@@ -1405,11 +1309,7 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_canvas_place" type="string" label="49041" help="49042">
                     <visible>false</visible>
                     <level>3</level>
@@ -1763,7 +1663,7 @@
                     </control>
                 </setting>
                 <setting id="next_episode_popup_layout_look" type="string" label="49012" help="49043">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>fgd</default>
                     <constraints>
                         <options>
@@ -1791,13 +1691,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_popup_look" type="string" label="47080" help="47081">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Default</default>
                     <constraints>
                         <options>
@@ -1854,13 +1750,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_popup_text_color" type="string" label="47105" help="47112">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Look</default>
                     <constraints>
                         <options>
@@ -1883,13 +1775,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_popup_heading_color" type="string" label="47106" help="47113">
-                    <level>2</level>
+                    <visible>false</visible><level>2</level>
                     <default>Look</default>
                     <constraints>
                         <options>
@@ -1912,13 +1800,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_popup_all_caps" type="string" label="47107" help="47114">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Look</default>
                     <constraints>
                         <options>
@@ -1929,13 +1813,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_popup_focus_style" type="string" label="47108" help="47115">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Look</default>
                     <constraints>
                         <options>
@@ -1992,13 +1872,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_popup_bar_style" type="string" label="47109" help="47116">
-                    <level>2</level>
+                    <visible>false</visible><level>2</level>
                     <default>Look</default>
                     <constraints>
                         <options>
@@ -2045,14 +1921,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                        <dependency type="visible" setting="next_episode_popup_progress">true</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_popup_card_opacity" type="string" label="47110" help="47117">
-                    <level>2</level>
+                    <visible>false</visible><level>2</level>
                     <default>Look</default>
                     <constraints>
                         <options>
@@ -2082,13 +1953,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_popup_position" type="string" label="47034" help="47035">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>BottomRight</default>
                     <constraints>
                         <options>
@@ -2100,13 +1967,9 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_popup_size" type="string" label="47151" help="47152">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Normal</default>
                     <constraints>
                         <options>
@@ -2116,22 +1979,14 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_popup_thumbnail" type="boolean" label="47036" help="47037">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_popup_picture" type="string" label="49035" help="49040">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>Episode</default>
                     <constraints>
                         <options>
@@ -2145,31 +2000,19 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_popup_countdown" type="boolean" label="47038" help="47039">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_popup_progress" type="boolean" label="47040" help="47041">
-                    <level>1</level>
+                    <visible>false</visible><level>1</level>
                     <default>true</default>
                     <control type="toggle"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
                 <setting id="next_episode_popup_focus" type="string" label="47042" help="47043">
-                    <level>2</level>
+                    <visible>false</visible><level>2</level>
                     <default>Play</default>
                     <constraints>
                         <options>
@@ -2179,11 +2022,7 @@
                         <allowempty>true</allowempty>
                     </constraints>
                     <control type="spinner" format="string"></control>
-                    <dependencies>
-                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
-                        <dependency type="visible" setting="next_episode_popup_style">Custom</dependency>
-                    </dependencies>
-                </setting>
+                    </setting>
             </group>
         </category>
         <category id="sources" label="30004">

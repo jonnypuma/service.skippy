@@ -24,6 +24,15 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 POSITIONS = ("BottomRight", "TopRight", "TopLeft", "BottomLeft")
 
 
+def _studio_only(sid) -> bool:
+    """8.36.2: an option of how a dialog looks is set in its Studio and has no row on the settings page."""
+    import xml.etree.ElementTree as _ET
+
+    root = _ET.parse(os.path.join(ROOT, "resources", "settings.xml")).getroot()
+    found = next(s for s in root.iter("setting") if s.get("id") == sid)
+    return found.findtext("visible") == "false" and found.find("dependencies") is None
+
+
 class DraftTests(unittest.TestCase):
     def test_the_size_is_normal_unless_chosen(self):
         self.assertEqual(app.DEFAULT_DRAFT[app.KEY_SIZE], "Normal")
@@ -388,9 +397,7 @@ class StringsAndSettingTests(unittest.TestCase):
         self.assertEqual(
             [(o.get("label"), o.text) for o in setting.iter("option")], [("47153", "Normal"), ("47154", "Large")]
         )
-        deps = {(d.get("setting"), d.text) for d in setting.iter("dependency")}
-        self.assertIn(("next_episode_enabled", "true"), deps)
-        self.assertIn((app.KEY_STYLE, "Custom"), deps)
+        self.assertTrue(_studio_only(app.KEY_SIZE))  # 8.36.2: set in the Studio
 
     def test_the_setting_sits_right_after_the_position_on_the_settings_page(self):
         ids = [s.get("id") for s in ET.parse(os.path.join(ROOT, "resources", "settings.xml")).getroot().iter("setting")]

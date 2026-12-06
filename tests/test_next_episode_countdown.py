@@ -35,6 +35,15 @@ from tests.test_next_episode import LIBRARY_NEXT, SETTINGS, _Player as _FilePlay
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
+def _studio_only(sid) -> bool:
+    """8.36.2: an option of how a dialog looks is set in its Studio and has no row on the settings page."""
+    import xml.etree.ElementTree as _ET
+
+    root = _ET.parse(os.path.join(ROOT, "resources", "settings.xml")).getroot()
+    found = next(s for s in root.iter("setting") if s.get("id") == sid)
+    return found.findtext("visible") == "false" and found.find("dependencies") is None
+
+
 class PopupSpanTests(unittest.TestCase):
     def test_no_duration_counts_down_over_the_whole_window(self):
         self.assertEqual(popup_span(1455.0, 1456.0, 1500.0, 0), (1455.0, 1500.0, False))
@@ -616,13 +625,15 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(options, [("47122", "Close"), ("47123", "Play")])
 
     def test_both_belong_to_the_prompt_and_show_with_the_feature(self):
-        for sid in ("next_episode_popup_duration", "next_episode_popup_end_action"):
-            deps = [
-                (d.get("setting"), d.text)
-                for d in self.found[sid].iter("dependency")
-                if d.get("type") == "visible"
-            ]
-            self.assertEqual(deps, [("next_episode_enabled", "true")], sid)
+        # how long the prompt stays is behaviour (a row of the page); what the end of the countdown does is
+        # a row of the Up Next Studio (8.36.2)
+        deps = [
+            (d.get("setting"), d.text)
+            for d in self.found["next_episode_popup_duration"].iter("dependency")
+            if d.get("type") == "visible"
+        ]
+        self.assertEqual(deps, [("next_episode_enabled", "true")])
+        self.assertTrue(_studio_only("next_episode_popup_end_action"))
 
     def test_they_sit_right_after_the_start_at_credits_setting(self):
         order = [

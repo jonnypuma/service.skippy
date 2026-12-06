@@ -4604,8 +4604,8 @@ msgid "Background"
 msgstr "Achtergrond"
 
 msgctxt "#49228"
-msgid "Colour"
-msgstr "Kleur"
+msgid "Dark"
+msgstr "Donker"
 
 msgctxt "#49229"
 msgid "Artwork edges"
@@ -4620,8 +4620,8 @@ msgid "Straight"
 msgstr "Recht"
 
 msgctxt "#49232"
-msgid "What fills the whole screen behind the dialog: nothing (the video stays seen), the fanart of the show under a dark shade, or a plain colour of the look."
-msgstr "Wat het hele scherm achter het venster vult: niets (de video blijft zichtbaar), de fanart van de serie onder een donkere schaduw, of een effen kleur van de look."
+msgid "What fills the whole screen behind the dialog: nothing (the video stays seen), the fanart of the show under a dark shade, or a plain dark screen in the look's own dark."
+msgstr "Wat het hele scherm achter het venster vult: niets (de video blijft zichtbaar), de fanart van de serie onder een donkere schaduw, of een effen donker scherm in het eigen donker van de look."
 
 msgctxt "#49233"
 msgid "The ends of the progress line: straight, or rounded."

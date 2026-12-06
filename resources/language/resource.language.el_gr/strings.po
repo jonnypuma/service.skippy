@@ -4604,8 +4604,8 @@ msgid "Background"
 msgstr "Φόντο"
 
 msgctxt "#49228"
-msgid "Colour"
-msgstr "Χρώμα"
+msgid "Dark"
+msgstr "Σκούρο"
 
 msgctxt "#49229"
 msgid "Artwork edges"
@@ -4620,8 +4620,8 @@ msgid "Straight"
 msgstr "Ευθείες"
 
 msgctxt "#49232"
-msgid "What fills the whole screen behind the dialog: nothing (the video stays seen), the fanart of the show under a dark shade, or a plain colour of the look."
-msgstr "Τι γεμίζει όλη την οθόνη πίσω από το παράθυρο: τίποτα (το βίντεο παραμένει ορατό), το fanart της σειράς κάτω από σκούρα σκιά, ή ένα απλό χρώμα της εμφάνισης."
+msgid "What fills the whole screen behind the dialog: nothing (the video stays seen), the fanart of the show under a dark shade, or a plain dark screen in the look's own dark."
+msgstr "Τι γεμίζει όλη την οθόνη πίσω από το παράθυρο: τίποτα (το βίντεο φαίνεται), το fanart της σειράς κάτω από σκούρα σκιά ή μια σκούρα οθόνη στο σκούρο χρώμα της εμφάνισης."
 
 msgctxt "#49233"
 msgid "The ends of the progress line: straight, or rounded."

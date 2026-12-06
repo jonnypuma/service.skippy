@@ -35,6 +35,15 @@ def _settings_options(setting_id):
     raise AssertionError(setting_id)
 
 
+def _studio_only(sid) -> bool:
+    """8.36.2: an option of how a dialog looks is set in its Studio and has no row on the settings page."""
+    import xml.etree.ElementTree as _ET
+
+    root = _ET.parse(os.path.join(ROOT, "resources", "settings.xml")).getroot()
+    found = next(s for s in root.iter("setting") if s.get("id") == sid)
+    return found.findtext("visible") == "false" and found.find("dependencies") is None
+
+
 class CardOpacityTests(unittest.TestCase):
     def test_colour_from_percent(self):
         self.assertEqual(card_color_diffuse(DictSettingsReader({"skip_card_opacity": 100})), "FF000000")
@@ -89,48 +98,25 @@ class StyleOptionTests(unittest.TestCase):
                 self.assertFalse(label[:1].isdigit(), label)
 
     def test_custom_only_settings_hidden_in_native(self):
-        root = ET.parse(os.path.join(ROOT, "resources", "settings.xml")).getroot()
-        hidden = set()
-        for st in root.iter("setting"):
-            for dep in st.iter("dependency"):
-                if dep.get("type") != "visible":
-                    continue
-                if dep.get("setting") == "skip_dialog_type" and dep.text == "Custom":
-                    hidden.add(st.get("id"))
-                for cond in dep.iter("condition"):
-                    if (
-                        cond.get("setting") == "skip_dialog_type"
-                        and cond.get("operator") == "!is"
-                        and cond.text == "Native"
-                    ):
-                        hidden.add(st.get("id"))
-        for sid in ("skip_card_enabled", "skip_card_opacity", "settings_action_skip_presets"):
-            self.assertIn(sid, hidden)
-
+        # 8.36.2: the style and every Custom option are rows of the Studio (which dims the Custom rows
+        # when the style is Native); the settings page has none of them
+        for sid in ("skip_dialog_type", "skip_card_enabled", "skip_card_opacity", "native_use_toast"):
+            self.assertTrue(_studio_only(sid), sid)
 
 class ModeVisibilityTests(unittest.TestCase):
     """Settings page shows only the options that apply to the chosen skip dialog mode."""
 
     @staticmethod
     def _modes_for(setting_id):
-        root = ET.parse(os.path.join(ROOT, "resources", "settings.xml")).getroot()
-        for st in root.iter("setting"):
-            if st.get("id") != setting_id:
-                continue
-            modes = None
-            for dep in st.iter("dependency"):
-                if dep.get("type") != "visible":
-                    continue
-                found = set()
-                if dep.get("setting") == "skip_dialog_mode":
-                    found.add(dep.text.strip())
-                for cond in dep.iter("condition"):
-                    if cond.get("setting") == "skip_dialog_mode":
-                        found.add(cond.text.strip())
-                if found:
-                    modes = found if modes is None else modes & found
-            return modes
-        raise AssertionError(setting_id)
+        """The modes an option applies to, from the generator's table (None: every mode). Since 8.36.2 these
+        options are rows of the Studio, which follows the same rules, not of the settings page."""
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("gen_settings_v1", os.path.join(ROOT, "tools", "gen_settings_v1.py"))
+        gen = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gen)
+        modes = gen._MODE_VISIBILITY[setting_id]
+        return None if set(modes) == set(gen._ANY) else set(modes)
 
     def test_minimal_options_only_in_minimal(self):
         for sid in ("minimal_button_style", "minimal_skip_button_format", "minimal_skip_dialog_position"):
@@ -150,15 +136,12 @@ class ModeVisibilityTests(unittest.TestCase):
 
     def test_duration_rows_need_a_duration_button_format(self):
         for sid in ("skip_duration_format", "skip_duration_content"):
-            self.assertEqual(self._modes_for(sid), {"Full", "CompactFull", "Minimal"}, sid)
-            setting = next(
-                s for s in ET.parse(os.path.join(ROOT, "resources", "settings.xml")).getroot().iter("setting")
-                if s.get("id") == sid
-            )
-            refs = {c.get("setting") for c in setting.iter("condition")}
-            self.assertIn("skip_button_format", refs, sid)
-            self.assertIn("minimal_skip_button_format", refs, sid)
+            self.assertIsNone(self._modes_for(sid), sid)
+        # the Studio shows them only with a button format that has the duration (customize_nav_ids)
+        from skip_dialog_customize_ui import ID_DURATION_FORMAT, customize_nav_ids
 
+        self.assertIn(ID_DURATION_FORMAT, customize_nav_ids({"skip_button_format": "Skip + Type + Duration"}))
+        self.assertNotIn(ID_DURATION_FORMAT, customize_nav_ids({"skip_button_format": "Skip"}))
 
 class ModalWiringTests(unittest.TestCase):
     def test_modal_xml_has_new_rows_in_both_resolutions(self):

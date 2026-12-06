@@ -37,7 +37,7 @@ KICKER = "SKIPPY · CUSTOMIZE"
 # (the mode, the layout, what is switched on); a tab holds at most ``st.ROWS`` of them.
 TAB_ROWS = (
     # Look
-    (base.ID_PRESET, base.ID_LAYOUT, base.ID_MODE, base.ID_PREVIEW_TYPE, base.ID_LOOK, base.ID_CORNERS, base.ID_CV_BACKGROUND, base.ID_OVERLAY, base.ID_CV_GRADIENT,
+    (base.ID_STYLE, base.ID_PRESET, base.ID_LAYOUT, base.ID_MODE, base.ID_PREVIEW_TYPE, base.ID_LOOK, base.ID_CORNERS, base.ID_CV_BACKGROUND, base.ID_OVERLAY, base.ID_CV_GRADIENT,
      base.ID_CV_GRADIENT_TYPE, base.ID_CV_PROGRESS, base.ID_CV_BAR_EDGES, base.ID_CV_ACCENT, base.ID_BAR_COLOR, base.ID_CARD, base.ID_OPACITY,
      base.ID_PLATE),
     # Layout
@@ -52,14 +52,16 @@ TAB_ROWS = (
     # Motion
     (base.ID_APPEAR, base.ID_LEAVE, base.ID_PULSE),
     # Behaviour
-    (base.ID_PROGRESS, base.ID_COUNTDOWN, base.ID_PROGRESS_STYLE, base.ID_HEIGHT, base.ID_CV_SAVED, base.ID_CV_SCENE),
+    (base.ID_PROGRESS, base.ID_COUNTDOWN, base.ID_PROGRESS_STYLE, base.ID_HEIGHT, base.ID_SMOOTH, base.ID_CV_SAVED,
+     base.ID_CV_SCENE) + base.NATIVE_ROW_IDS,
 )
 # Rows that are a yes / no: drawn as a toggle.
 TOGGLE_ROWS = frozenset((
     base.ID_ALL_CAPS, base.ID_HIDE_ENDING, base.ID_OVERLAP, base.ID_HIDE_CLOSE, base.ID_HIDE_ICONS,
     base.ID_FOCUS_FRAME, base.ID_COMBINED, base.ID_PROGRESS, base.ID_COUNTDOWN, base.ID_PULSE,
     base.ID_CV_CLOSE, base.ID_CV_ICONS, base.ID_CV_KICKER, base.ID_CV_NESTED, base.ID_CV_GRADIENT, base.ID_CV_TIME,
-    base.ID_CV_SAVED, base.ID_CV_SCENE,
+    base.ID_CV_SAVED, base.ID_CV_SCENE, base.ID_SMOOTH, base.ID_NATIVE_TOAST, base.ID_NATIVE_OK, base.ID_NATIVE_DURATION,
+    base.ID_NATIVE_CLOSE, base.ID_NATIVE_JUMP,
 ))
 # Rows whose few choices stand side by side: row id -> (draft key, ((stored, string id, English), ...), default)
 SEG_ROWS = {
@@ -70,6 +72,10 @@ SEG_ROWS = {
     base.ID_CV_OUTLINE: ("skip_canvas_outline", base.OUTLINE_NAMES, "Medium"),
     base.ID_CV_BACKGROUND: ("skip_canvas_background", base.BACKGROUND_NAMES, "None"),
     base.ID_CV_BAR_EDGES: ("skip_canvas_bar_edges", base.BAR_EDGE_NAMES, "Straight"),
+    base.ID_STYLE: ("skip_dialog_type", base.STYLE_NAMES, "Custom"),
+    base.ID_NATIVE_FORMAT: ("native_skip_format", base.NATIVE_FORMAT_NAMES, "Skip + Type"),
+    base.ID_NATIVE_DUR_FORMAT: ("native_duration_format", base.NATIVE_DUR_FORMAT_NAMES, "1m30s"),
+    base.ID_NATIVE_FOCUS: ("native_default_focus", base.NATIVE_FOCUS_NAMES, "Skip"),
 }
 # Why a row is dimmed: it belongs to the drawn designs, to the classic card, is not built yet, or
 # does not go with the choices made (the size, a switch).
@@ -120,6 +126,11 @@ ROW_KEYS = {
     base.ID_CV_OUTLINE: "skip_canvas_outline", base.ID_CV_DISTANCE: "skip_canvas_distance",
     base.ID_CV_FOCUS: "skip_canvas_focus", base.ID_CV_TIME: "skip_canvas_time",
     base.ID_CV_SAVED: "skip_canvas_saved", base.ID_CV_SCENE: "skip_canvas_scene",
+    base.ID_STYLE: "skip_dialog_type", base.ID_SMOOTH: "smooth_progress_bar",
+    base.ID_NATIVE_TOAST: "native_use_toast", base.ID_NATIVE_OK: "native_toast_show_ok",
+    base.ID_NATIVE_FORMAT: "native_skip_format", base.ID_NATIVE_DURATION: "native_show_duration",
+    base.ID_NATIVE_DUR_FORMAT: "native_duration_format", base.ID_NATIVE_FOCUS: "native_default_focus",
+    base.ID_NATIVE_CLOSE: "native_auto_close", base.ID_NATIVE_JUMP: "native_show_jump_hint",
     base.ID_CV_BACKGROUND: "skip_canvas_background", base.ID_CV_BAR_EDGES: "skip_canvas_bar_edges", base.ID_CARD: "skip_card_style", base.ID_OPACITY: "skip_card_opacity",
     base.ID_HIDE_ENDING: "hide_ending_text", base.ID_FONT: "skip_dialog_font_color",
     base.ID_OVERLAP: "skip_overlapping_segments", base.ID_ALL_CAPS: "skip_dialog_all_caps",
@@ -158,6 +169,8 @@ def help_ids(path=None) -> dict:
 def tab_rows(draft) -> list:
     """For every tab, the classic row ids it shows for this draft."""
     shown = set(base.customize_nav_ids(draft)) | set(base.customize_picker_ids(draft))
+    if base.ID_PROGRESS_STYLE in shown:
+        shown.add(base.ID_SMOOTH)  # the card's bar, where it is shown
     layout = base.draft_layout(draft)
     if layout is not None:
         # rows of the Studio only
@@ -176,6 +189,22 @@ def tab_rows(draft) -> list:
     return [[cid for cid in ids if cid in shown] for ids in TAB_ROWS]
 
 
+def is_native(draft) -> bool:
+    return str((draft or {}).get("skip_dialog_type") or "Custom") == "Native"
+
+
+def native_rows(draft) -> set:
+    """The Native style's rows that apply: as the settings page had them, by their switches."""
+    if not is_native(draft):
+        return set()
+    toast = bool(draft.get("native_use_toast", True))
+    rows = {base.ID_NATIVE_TOAST, base.ID_NATIVE_FORMAT, base.ID_NATIVE_DURATION, base.ID_NATIVE_JUMP}
+    rows |= {base.ID_NATIVE_OK} if toast else {base.ID_NATIVE_FOCUS, base.ID_NATIVE_CLOSE}
+    if draft.get("native_show_duration", True):
+        rows.add(base.ID_NATIVE_DUR_FORMAT)
+    return rows
+
+
 def tab_rows_all(draft) -> list:
     """For every tab, all its rows as ``(row id, why)``: ``why`` is empty for a row that applies, else
     the reason it is dimmed (a key of ``WHY``). Nothing is left out, so a tab looks the same whatever
@@ -183,11 +212,19 @@ def tab_rows_all(draft) -> list:
     used = tab_rows(draft)
     layout = base.draft_layout(draft)
     drawn = layout is not None and bool(getattr(layout, "canvas", False))
+    native = is_native(draft)
+    natives = native_rows(draft)
     out = []
     for ids, live in zip(TAB_ROWS, used):
         rows = []
         for cid in ids:
-            if cid in live:
+            if cid == base.ID_STYLE:
+                why = ""
+            elif cid in base.NATIVE_ROW_IDS:
+                why = "" if cid in natives else "other"
+            elif native:
+                why = "other"  # Kodi's own dialog: only the style and its own rows apply
+            elif cid in live:
                 why = ""
             elif cid in DRAWN_ROWS:
                 why = "drawn" if layout is None else "other"

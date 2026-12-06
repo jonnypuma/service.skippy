@@ -56,19 +56,23 @@ def page_of(index) -> int:
     return int(index) // st.WALL_TILES
 
 
-def show_preset_wall(addon, draft):
-    """Open the wall. Returns the stored name of the chosen preset, ``MANAGE`` or None."""
+def show_preset_wall(addon, draft, entries=None, current=None):
+    """Open the wall. Returns the stored name of the chosen preset, ``MANAGE`` or None.
+
+    ``entries`` (``[(name, shown name, tile)]``) and ``current`` (the name in use) give another
+    set of presets (the Up Next Studio's); by default the skip dialog's."""
     import xbmc
     import xbmcgui
 
     from addon_skin_resolution import init_window_xml_dialog
     from settings_utils import get_localized
 
-    items = tiles()
-    current = sp.detect_preset(draft)
-    names = [item[0] for item in items]
-    entries = [(name, shown, tile) for name, shown, _values, tile in items]
-    entries.append((MANAGE, get_localized(addon, 49046, "Save, delete, export…"), {}))
+    if entries is None:
+        items = tiles()
+        current = sp.detect_preset(draft)
+        entries = [(name, shown, tile) for name, shown, _values, tile in items]
+        entries.append((MANAGE, get_localized(addon, 49046, "Save, delete, export…"), {}))
+    names = [item[0] for item in entries]
 
     class Wall(xbmcgui.WindowXMLDialog):
         def __init__(self, *args):

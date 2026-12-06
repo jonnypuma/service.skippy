@@ -26,6 +26,7 @@ import next_studio as ns
 import skip_canvas as cv
 import skip_layouts as sl
 import skip_studio as st
+from settings_pending import with_pending
 import skippy_modal_style
 from addon_skin_resolution import init_window_xml_dialog, reconcile_window_xml_skin_resolution, scale_skin_coord
 from settings_utils import addon_get_bool, addon_get_setting_text, get_addon, get_localized, log
@@ -57,7 +58,9 @@ class NextStudio(xbmcgui.WindowXMLDialog):
     def __init__(self, *args, **kwargs):
         skippy_modal_style.apply(self, style="fg_dark")  # the Studio is always Fused Glass Dark
         self._skin_resolution = init_window_xml_dialog(super(NextStudio, self), args)
-        self.addon = kwargs.get("addon") or get_addon()
+        # with_pending: a Save made while Kodi's add-on settings window is open survives that window
+        # (the skip dialog's Studio does the same; see settings_pending)
+        self.addon = kwargs.get("addon") or with_pending(get_addon())
         self._original = kwargs.get("original") or self.load()
         self._draft = dict(kwargs.get("draft") or self._original)
         self._saved = False
@@ -239,6 +242,10 @@ class NextStudio(xbmcgui.WindowXMLDialog):
             if not ns.yes(draft.get(nc.PREFIX + "logo")):
                 texts.logo = ""
             next_canvas_extras.sample(addon, texts, design, os.path.join(addon.getAddonInfo("path") or "", "fanart.png"))
+            # Background Fanart: a show's fanart from the library (the Studio's own picture when it has none)
+            from preview_art import library_fanart
+
+            texts.fanart = library_fanart(texts.fanart or os.path.join(addon.getAddonInfo("path") or "", "fanart.png"))
             facts = extras_of.sample(extras_of.wanted_from(lambda name: draft.get(nc.PREFIX + name)))
             facts["size"] = options.size
             extras_of.apply(addon, texts, design, facts, episode)
@@ -323,6 +330,13 @@ class NextStudio(xbmcgui.WindowXMLDialog):
         addon, draft = self.addon, self._draft
         key = item.key
         if item.kind == "preset":
+            import next_episode_saved_looks as saved
+
+            mine = saved.detect_saved_look(draft)
+            if mine:
+                return mine  # a look saved under a name
+            if any(str(draft.get(key, default)) != default for key, default in saved.canvas_look_defaults().items()):
+                return get_localized(addon, 46016, "Custom")  # a preset changed in the Studio
             found = app.preset_of(draft)
             return app.preset_name(*found) if found else dict(nl.LAYOUT_NAMES)[nl.normalize_layout(draft.get(app.KEY_LAYOUT))]
         if key == app.KEY_LAYOUT:
@@ -433,14 +447,14 @@ class NextStudio(xbmcgui.WindowXMLDialog):
 
     # ---------------------------------------------------------------- presets
     def _presets(self) -> list:
-        """``(name, kind, value)`` of every preset: the drawn designs in every look, the looks saved under a
-        name, and the popup of earlier versions last."""
+        """``(name, kind, value)`` of every preset: the looks saved under a name first, then the drawn designs in
+        every look, and the popup of earlier versions last."""
         import next_episode_saved_looks as saved
 
         built = app.presets()
-        out = [(app.preset_name(*item), "built", item) for item in built[:-1]]
-        out += [(name, "saved", values) for name, values in saved.list_user_looks()]
-        out.append((app.preset_name(*built[-1]), "built", built[-1]))
+        # your own looks first: the wall opens on them and they are not lost among the built-in ones
+        out = [(name, "saved", values) for name, values in saved.list_user_looks()]
+        out += [(app.preset_name(*item), "built", item) for item in built]
         return out
 
     def _current_preset(self, presets) -> int:
@@ -450,6 +464,8 @@ class NextStudio(xbmcgui.WindowXMLDialog):
         for index, (label, kind, _value) in enumerate(presets):
             if kind == "saved" and label == name:
                 return index
+        if any(str(self._draft.get(key, default)) != default for key, default in saved.canvas_look_defaults().items()):
+            return -1  # changed in the Studio: none of the presets
         found = app.preset_of(self._draft)
         for index, (_label, kind, value) in enumerate(presets):
             if kind == "built" and value == found:
@@ -457,19 +473,11 @@ class NextStudio(xbmcgui.WindowXMLDialog):
         return -1
 
     def _step_preset(self, delta):
-        import next_episode_saved_looks as saved
-
         presets = self._presets()
         current = self._current_preset(presets)
         index = (current + delta) % len(presets) if current >= 0 else (0 if delta > 0 else len(presets) - 1)
         _name, kind, value = presets[index]
-        if kind == "saved":
-            saved.apply_look(self._draft, value)
-        else:
-            layout, look = value
-            self._draft[app.KEY_LAYOUT] = layout
-            if look is not None:
-                self._draft[app.KEY_LAYOUT_LOOK] = look
+        self._apply_preset(kind, value)
 
     def _draw_strip(self):
         """The presets around the one in use, as tiles in their look."""
@@ -488,14 +496,43 @@ class NextStudio(xbmcgui.WindowXMLDialog):
             for part in TILE_PARTS:
                 self._prop("st_t%d_%s" % (index, part), tile.get(part, ""))
 
+    def _tile(self, kind, value) -> dict:
+        look = value[1] if kind == "built" else (value or {}).get(app.KEY_LAYOUT_LOOK)
+        code = sl.normalize_look(look) if look else sl.DEFAULT_SKIP_LOOK
+        return {"plate": sl.texture(code, "plate"), "tint": "FFFFFFFF", "pill": sl.texture(code, "focus", self._skin_resolution),
+                "bar": "sl_white.png", "bartint": sl.look(code).accent}
+
+    def _apply_preset(self, kind, value):
+        import next_episode_saved_looks as saved
+
+        if kind == "saved":
+            saved.apply_look(self._draft, value)
+        else:
+            layout, look = value
+            self._draft[app.KEY_LAYOUT] = layout
+            if look is not None:
+                self._draft[app.KEY_LAYOUT_LOOK] = look
+
     def _open_looks_menu(self):
-        """OK on the Preset row: the list that loads, saves and deletes the looks saved under a name."""
+        """OK on the Preset row: the preset wall, as in the skip dialog's Studio: the built-in presets and the
+        looks saved under a name; its last tile opens the list that saves and deletes saved looks."""
         from next_episode_looks_ui import present_looks_menu
+        from settings_utils import get_localized
+        from skip_preset_wall import MANAGE, show_preset_wall
 
         try:
-            present_looks_menu(self.addon, self._draft)
+            presets = self._presets()
+            current = self._current_preset(presets)
+            entries = [("%d" % index, name, self._tile(kind, value)) for index, (name, kind, value) in enumerate(presets)]
+            entries.append((MANAGE, get_localized(self.addon, 47128, "Looks…"), {}))  # save, delete, reset
+            chosen = show_preset_wall(self.addon, self._draft, entries, "%d" % current if current >= 0 else None)
+            if chosen == MANAGE:
+                present_looks_menu(self.addon, self._draft)
+            elif chosen is not None:
+                _name, kind, value = presets[int(chosen)]
+                self._apply_preset(kind, value)
         except Exception as exc:
-            log("Up Next Studio: the looks menu failed: %s" % exc)
+            log("Up Next Studio: the preset wall failed: %s" % exc)
 
     def _save_preset(self):
         from next_episode_looks_ui import _save_current
@@ -705,7 +742,7 @@ class NextStudio(xbmcgui.WindowXMLDialog):
 
 def show_next_studio(draft=None, original=None) -> bool:
     """Open the Studio of the Up Next popup. True when it was saved."""
-    addon = get_addon()
+    addon = with_pending(get_addon())
     if not addon:
         return False
     kwargs = {"addon": addon}

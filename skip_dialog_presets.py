@@ -1004,15 +1004,15 @@ def _write_user_presets(presets: dict) -> bool:
 
 
 def list_presets() -> list:
-    """``[(name, values, is_builtin)]``: the drawn designs in every look, the saved ones (A-Z), then
-    the presets of the classic card (the Fuse looks, then the older ones), all of which a picker
-    marks as legacy. This is the order of every picker and of stepping through the Preset row."""
+    """``[(name, values, is_builtin)]``: the saved ones (A-Z) first, so they are found at once, then the drawn
+    designs in every look, then the presets of the classic card (the Fuse looks, then the older ones), all of which
+    a picker marks as legacy. This is the order of every picker and of stepping through the Preset row."""
     builtin = [(n, v, True) for n, v in builtin_presets()]
     user = load_user_presets()
     saved = [(n, user[n], False) for n in sorted(user, key=str.lower)]
     return (
-        [(n, v, True) for n, v in layout_presets()]
-        + saved
+        saved
+        + [(n, v, True) for n, v in layout_presets()]
         + [p for p in builtin if not is_legacy(p[0])]
         + [p for p in builtin if is_legacy(p[0])]
     )

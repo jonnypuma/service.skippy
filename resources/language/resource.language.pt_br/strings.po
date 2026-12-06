@@ -4598,8 +4598,8 @@ msgid "Background"
 msgstr "Plano de fundo"
 
 msgctxt "#49228"
-msgid "Colour"
-msgstr "Cor"
+msgid "Dark"
+msgstr "Escuro"
 
 msgctxt "#49229"
 msgid "Artwork edges"
@@ -4614,8 +4614,8 @@ msgid "Straight"
 msgstr "Retas"
 
 msgctxt "#49232"
-msgid "What fills the whole screen behind the dialog: nothing (the video stays seen), the fanart of the show under a dark shade, or a plain colour of the look."
-msgstr "O que preenche a tela inteira atrás da janela: nada (o vídeo continua visível), o fanart da série sob uma sombra escura, ou uma cor lisa do visual."
+msgid "What fills the whole screen behind the dialog: nothing (the video stays seen), the fanart of the show under a dark shade, or a plain dark screen in the look's own dark."
+msgstr "O que preenche a tela inteira atrás do diálogo: nada (o vídeo continua visível), o fanart da série sob uma sombra escura ou uma tela escura lisa no escuro próprio do visual."
 
 msgctxt "#49233"
 msgid "The ends of the progress line: straight, or rounded."

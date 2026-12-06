@@ -179,18 +179,20 @@ class PresetOrderTests(unittest.TestCase):
         for name in ("modern", "Modern (legacy)", "MODERN (LEGACY)", "aeon glass"):
             self.assertEqual(sp.save_user_preset(name, {}), (False, "builtin"), name)
 
-    def test_saved_presets_sit_between_the_drawn_designs_and_the_card_presets(self):
+    def test_saved_presets_come_first(self):
         draft = {}
         sp.apply_preset(draft, preset("Modern"))
         draft["progress_bar_height"] = 9
         self.assertEqual(sp.save_user_preset("My look", draft), (True, ""))
         listed = [(name, builtin) for name, _values, builtin in sp.list_presets()]
-        at = listed.index(("My look", False))
-        # before it: the drawn designs; after it: the presets of the classic card, every one shown as legacy
-        self.assertTrue(all(b and sp.display_name(n) == n for n, b in listed[:at]))
-        self.assertTrue(all(b and sp.display_name(n).endswith(sp.LEGACY_SUFFIX) for n, b in listed[at + 1:]))
-        self.assertEqual(listed[0][0], "Stack card" + sp.LAYOUT_PRESET_SEP + "Fused Glass Dark")  # the default leads
-        self.assertEqual(listed[at + 1][0], "Fused Glass Dark")  # the Fuse cards, then the older ones
+        # 8.36.2: the saved presets come first, so they are found at once; then the drawn designs (the default
+        # leads them), then the presets of the classic card, every one shown as legacy
+        self.assertEqual(listed[0], ("My look", False))
+        self.assertEqual(listed[1][0], "Stack card" + sp.LAYOUT_PRESET_SEP + "Fused Glass Dark")
+        first_card = next(i for i, (n, b) in enumerate(listed) if b and sp.display_name(n).endswith(sp.LEGACY_SUFFIX))
+        self.assertTrue(all(b and sp.display_name(n) == n for n, b in listed[1:first_card]))
+        self.assertTrue(all(b and sp.display_name(n).endswith(sp.LEGACY_SUFFIX) for n, b in listed[first_card:]))
+        self.assertEqual(listed[first_card][0], "Fused Glass Dark")  # the Fuse cards, then the older ones
 
     def test_the_picker_and_the_preset_row_show_the_suffix(self):
         self.assertEqual(presets_ui._item_label(None, "Modern", True, None), "Modern (legacy)")

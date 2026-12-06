@@ -344,7 +344,6 @@ _ANY = ("Full", "CompactFull", "Minimal")
 _MODE_VISIBILITY = {
     # Playback & Dialog (g_pb)
     "settings_action_customize_skip_dialog": _ANY,
-    "settings_action_skip_presets": _ANY,
     "hide_ending_text": _FULL,
     "skip_dialog_mode": _ANY,
     "skip_dialog_layout": _FULL_COMPACT,
@@ -463,6 +462,58 @@ def _hide_custom_only_in_native(cat):
                 _add_duration_visibility(deps)
             else:
                 _add_mode_visibility(deps, _MODE_VISIBILITY[sid])
+
+
+# 8.36.2: every option of how the two dialogs look is set in its Studio (Customize skip dialog, Customize next
+# episode popup), so it has no row of its own on the settings page any more; its stored value stays. Behaviour
+# settings keep their rows. A test checks that each of these is a row of a Studio (tests/test_studio_coverage.py).
+STUDIO_ONLY_SKIP = (
+    "skip_dialog_type", "native_use_toast", "native_toast_show_ok", "native_skip_format", "native_show_duration",
+    "native_duration_format", "native_default_focus", "native_auto_close", "native_show_jump_hint",
+    "hide_ending_text", "skip_dialog_mode", "skip_dialog_layout", "skip_layout_look", "skip_layout_bar_color",
+    "skip_layout_overlay", "skip_layout_appear", "skip_layout_leave", "skip_layout_pulse", "skip_canvas_corners",
+    "skip_canvas_close", "skip_canvas_icons", "skip_canvas_kicker", "skip_canvas_nested", "skip_canvas_time",
+    "skip_canvas_saved", "skip_canvas_scene", "skip_canvas_outline", "skip_canvas_text_shadow", "skip_canvas_text_size",
+    "skip_canvas_zoom", "skip_canvas_accent", "skip_canvas_progress", "skip_canvas_overlay_gradient", "skip_canvas_focus",
+    "skip_canvas_distance", "skip_canvas_place", "skip_canvas_background", "skip_canvas_bar_edges", "skip_canvas_gradient",
+    "compact_full_combined", "skip_dialog_font_color", "skip_dialog_all_caps", "skip_card_enabled", "skip_card_style",
+    "skip_card_opacity", "show_progress_bar", "progress_bar_countdown", "progress_bar_style", "progress_bar_height",
+    "smooth_progress_bar", "skip_dialog_position", "button_focus_style", "skip_button_format", "skip_duration_format",
+    "skip_duration_content", "hide_close_button", "show_skip_button_focus_texture", "hide_skip_icon",
+    "minimal_button_style", "minimal_skip_button_format", "minimal_skip_dialog_position",
+)
+STUDIO_ONLY_NEXT = (
+    "next_episode_popup_style", "next_episode_still_watching", "next_episode_still_watching_after",
+    "next_episode_per_show", "next_episode_lead_seconds", "next_episode_start_at_credits",
+    "next_episode_popup_end_action", "next_episode_resume", "next_episode_popup_layout", "next_canvas_form",
+    "next_canvas_zoom", "next_episode_popup_layout_look", "next_episode_popup_look", "next_episode_popup_text_color",
+    "next_episode_popup_heading_color", "next_episode_popup_all_caps", "next_episode_popup_focus_style",
+    "next_episode_popup_bar_style", "next_episode_popup_card_opacity", "next_episode_popup_position",
+    "next_episode_popup_size", "next_episode_popup_thumbnail", "next_episode_popup_picture",
+    "next_episode_popup_countdown", "next_episode_popup_progress", "next_episode_popup_focus",
+)
+# the Customize buttons show whatever the style: the style itself is chosen in the Studio now
+ALWAYS_SHOWN = ("settings_action_customize_skip_dialog",)
+
+
+def _studio_only(root) -> None:
+    hide = set(STUDIO_ONLY_SKIP) | set(STUDIO_ONLY_NEXT)
+    found = set()
+    for setting in root.iter("setting"):
+        sid = setting.get("id")
+        if sid in ALWAYS_SHOWN:
+            for deps in setting.findall("dependencies"):
+                setting.remove(deps)
+        if sid not in hide:
+            continue
+        found.add(sid)
+        for deps in setting.findall("dependencies"):
+            setting.remove(deps)  # a visibility dependency would bring the row back
+        if setting.find("visible") is None:
+            setting.insert(0, ET.Element("visible"))
+            setting[0].text = "false"
+    missing = hide - found
+    assert not missing, "studio-only settings not found: %s" % sorted(missing)
 
 
 def main():
@@ -684,14 +735,8 @@ def main():
         "44101",
         "RunScript(service.skippy,customize_skip_dialog)",
     )
-    action_setting(
-        g,
-        "settings_action_skip_presets",
-        0,
-        "46013",
-        "46014",
-        "RunScript(service.skippy,skip_dialog_presets)",
-    )
+    # (no "Skip dialog look" row since 8.36.2: the Studio's Preset row and preset wall do it;
+    # RunScript(service.skippy,skip_dialog_presets) still opens the old list for a keymap)
     int_setting(
         g,
         "rewind_threshold_seconds",
@@ -1069,6 +1114,26 @@ def main():
     g = ET.SubElement(cat, "group", id="g_next_episode", label="")
     _ne_on = [("next_episode_enabled", "true")]
     bool_setting(g, "next_episode_enabled", 0, "47001", "47002", False)
+    # the popup's style and its Studio first, as Skip dialog type and Customize skip dialog are
+    labelenum_setting(
+        g,
+        "next_episode_popup_style",
+        0,
+        "47030",
+        "47031",
+        "Custom",
+        enum_a("Custom|Native toast", "Custom|Native"),
+        vis=_ne_on,
+    )
+    action_setting(
+        g,
+        "settings_action_customize_next_episode_popup",
+        0,
+        "47032",
+        "47033",
+        "RunScript(service.skippy,customize_next_episode_popup)",
+        vis=_ne_on,
+    )
     bool_setting(g, "next_episode_autoplay", 0, "47003", "47004", False, vis=_ne_on)
     # The still watching question does not depend on automatic play: it also counts the episodes
     # Kodi or a playlist starts by itself.
@@ -1141,25 +1206,6 @@ def main():
         "47121",
         "Close",
         [("47122", "Close"), ("47123", "Play")],
-        vis=_ne_on,
-    )
-    labelenum_setting(
-        g,
-        "next_episode_popup_style",
-        0,
-        "47030",
-        "47031",
-        "Custom",
-        enum_a("Custom|Native toast", "Custom|Native"),
-        vis=_ne_on,
-    )
-    action_setting(
-        g,
-        "settings_action_customize_next_episode_popup",
-        0,
-        "47032",
-        "47033",
-        "RunScript(service.skippy,customize_next_episode_popup)",
         vis=_ne_on,
     )
     bool_setting(g, "next_episode_hide_skip_dialogs", 1, "47007", "47008", True, vis=_ne_on)
@@ -1864,6 +1910,7 @@ def main():
         "settings.xml",
     )
     _hide_custom_only_in_native(playback_cat)
+    _studio_only(root)
     tree = ET.ElementTree(root)
     # Avoid `<tag />` for empty elements — some Kodi builds mishandle `<default />` for strings.
     tree.write(

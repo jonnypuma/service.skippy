@@ -27,6 +27,26 @@ LOOK_KEYS = (KEY_LOOK,) + tuple(OVERRIDE_KEYS)
 # layout and the picture. A look saved before that has none of these and leaves them alone.
 DESIGN_KEYS = (KEY_LAYOUT, KEY_LAYOUT_LOOK, KEY_PICTURE, KEY_FORM, KEY_ZOOM)
 
+
+def canvas_look_defaults() -> dict:
+    """``{setting id: default}`` of the Up Next Studio's options that belong to a look (8.36.2 on): every
+    ``next_canvas_*`` option but where the popup sits and the Autoplay extras."""
+    try:
+        import next_canvas as nc
+    except Exception:
+        return {}
+    skip = {"place", "distance"}
+    out = {}
+    for name, default in nc.OPTION_KEYS.items():
+        key = "next_canvas_" + name
+        if name in skip or name.startswith("extra_") or key in DESIGN_KEYS:
+            continue
+        out[key] = str(default)
+    return out
+
+
+CANVAS_LOOK_KEYS = tuple(canvas_look_defaults())
+
 # Codes ``save_user_look`` answers with.
 SAVED = ""
 ERR_NAME = "name"
@@ -71,6 +91,10 @@ def sanitize_values(raw) -> dict:
             values[key] = choice
     if KEY_THUMBNAIL in raw and isinstance(raw[KEY_THUMBNAIL], bool):
         values[KEY_THUMBNAIL] = raw[KEY_THUMBNAIL]
+    # the Studio's own options (a look saved before 8.36.2 has none and leaves them as they are)
+    for key in CANVAS_LOOK_KEYS:
+        if isinstance(raw.get(key), (str, bool, int)) and str(raw[key]) != "":
+            values[key] = str(raw[key]).lower() if isinstance(raw[key], bool) else str(raw[key])
     return values
 
 
@@ -78,7 +102,7 @@ def snapshot(draft) -> dict:
     """The look values of a Customize draft."""
     draft = draft or {}
     raw = {key: draft.get(key) for key in LOOK_KEYS}
-    raw.update({key: draft[key] for key in DESIGN_KEYS + (KEY_THUMBNAIL,) if key in draft})
+    raw.update({key: draft[key] for key in DESIGN_KEYS + (KEY_THUMBNAIL,) + CANVAS_LOOK_KEYS if key in draft})
     return sanitize_values(raw)
 
 
@@ -102,6 +126,9 @@ def builtin_look_name(values):
         return None
     if clean.get(KEY_THUMBNAIL, True) is not True:
         return None
+    defaults = canvas_look_defaults()
+    if any(clean.get(key, default) != default for key, default in defaults.items()):
+        return None  # changed in the Studio: not the plain built-in look
     return LOOK_LABELS.get(clean[KEY_LOOK])
 
 
@@ -145,8 +172,14 @@ def find_saved_look(values, looks=None):
     # A look matches when everything it stores is what these values have; one saved before the
     # layouts stores less. Of several matches the one that stores most wins.
     best, best_size = None, -1
+    defaults = canvas_look_defaults()
     for name, saved in (load_user_looks() if looks is None else looks).items():
-        if saved and all(clean.get(key) == value for key, value in saved.items()) and len(saved) > best_size:
+        if not saved or not all(clean.get(key) == value for key, value in saved.items()):
+            continue
+        # a Studio option the look does not store has to be at its default (a look saved before 8.36.2)
+        if any(key in clean and key not in saved and clean[key] != default for key, default in defaults.items()):
+            continue
+        if len(saved) > best_size:
             best, best_size = name, len(saved)
     return best
 

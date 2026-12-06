@@ -40,6 +40,15 @@ def _controls(path):
     return out
 
 
+def _studio_only(sid) -> bool:
+    """8.36.2: an option of how a dialog looks is set in its Studio and has no row on the settings page."""
+    import xml.etree.ElementTree as _ET
+
+    root = _ET.parse(os.path.join(ROOT, "resources", "settings.xml")).getroot()
+    found = next(s for s in root.iter("setting") if s.get("id") == sid)
+    return found.findtext("visible") == "false" and found.find("dependencies") is None
+
+
 class PopupLayoutTests(unittest.TestCase):
     def layout(self, thumbnail=True, countdown=True, progress=True):
         return app.popup_layout(thumbnail=thumbnail, countdown=countdown, progress=progress)
@@ -397,14 +406,12 @@ class PopupSettingsTests(unittest.TestCase):
         found = self.settings()
         look = (
             app.KEY_LOOK, app.KEY_POSITION, app.KEY_SIZE, app.KEY_THUMBNAIL, app.KEY_COUNTDOWN,
-            app.KEY_PROGRESS, app.KEY_FOCUS,
+            app.KEY_PROGRESS, app.KEY_FOCUS, app.KEY_STYLE,
         )
         for key in look:
-            deps = {(d.get("setting"), d.text) for d in found[key].iter("dependency")}
-            self.assertIn((app.KEY_STYLE, "Custom"), deps, key)
-        for key in (app.KEY_STYLE, "settings_action_customize_next_episode_popup"):
-            deps = {(d.get("setting"), d.text) for d in found[key].iter("dependency")}
-            self.assertNotIn((app.KEY_STYLE, "Custom"), deps, key)
+            self.assertTrue(_studio_only(key), key)  # 8.36.2: rows of the Up Next Studio
+        deps = {(d.get("setting"), d.text) for d in found["settings_action_customize_next_episode_popup"].iter("dependency")}
+        self.assertNotIn((app.KEY_STYLE, "Custom"), deps)
 
     def test_the_customize_button_runs_the_script_command(self):
         action = self.settings()["settings_action_customize_next_episode_popup"]

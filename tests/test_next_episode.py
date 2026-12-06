@@ -33,6 +33,15 @@ from next_episode_state import (
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
+def _studio_only(sid) -> bool:
+    """8.36.2: an option of how a dialog looks is set in its Studio and has no row on the settings page."""
+    import xml.etree.ElementTree as _ET
+
+    root = _ET.parse(os.path.join(ROOT, "resources", "settings.xml")).getroot()
+    found = next(s for s in root.iter("setting") if s.get("id") == sid)
+    return found.findtext("visible") == "false" and found.find("dependencies") is None
+
+
 class FakeRpc:
     """Stand-in for ``remote_http.jsonrpc``: answers by method name."""
 
@@ -1558,40 +1567,12 @@ class SettingsDefinitionTests(unittest.TestCase):
 
     def test_the_guard_settings_follow_autoplay_and_each_other(self):
         found = self.settings()
-
-        def deps(sid):
-            return {
-                (d.get("setting"), d.text)
-                for d in found[sid].iter("dependency")
-                if d.get("type") == "visible"
-            }
-
-        def any_of(sid):
-            return {
-                (c.get("setting"), c.text)
-                for d in found[sid].iter("dependency")
-                if d.get("type") == "visible"
-                for c in d.iter("condition")
-            }
-
-        # The question is independent of automatic play: Kodi's own play next video and playlists
-        # reach it too, so both rows show whenever the feature is on.
-        enabled = ("next_episode_enabled", "true")
-        self.assertEqual(deps("next_episode_still_watching"), {enabled})
-        self.assertEqual(
-            deps("next_episode_still_watching_after"),
-            {enabled, ("next_episode_still_watching", "true")},
-        )
-        self.assertEqual(any_of("next_episode_still_watching"), set())
-        self.assertEqual(any_of("next_episode_still_watching_after"), set())
-        self.assertNotIn(("next_episode_autoplay", "true"), deps("next_episode_start_at_credits"))
+        # 8.36.2: both are rows of the Up Next Studio's Autoplay tab, not of the settings page
+        for sid in ("next_episode_still_watching", "next_episode_still_watching_after", "next_episode_start_at_credits"):
+            self.assertTrue(_studio_only(sid), sid)
         constraints = found["next_episode_still_watching_after"].find("constraints")
         self.assertEqual(
             (constraints.findtext("minimum"), constraints.findtext("maximum")), ("1", "10")
-        )
-        self.assertEqual(
-            found["next_episode_still_watching"].findtext("level"),
-            found["next_episode_still_watching_after"].findtext("level"),
         )
 
     def test_everything_but_the_toggle_depends_on_it(self):

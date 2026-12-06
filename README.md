@@ -513,7 +513,7 @@ Every layout but Card has three forms: **Full** mode shows the large one, **Comp
 
 **Background overlay** puts a shade behind a new layout so it reads on a bright picture: None (the default), Square, Square fading, Rounded, Rounded fading, Band or Corner glow; the shade follows the corner the dialog sits in, and Cinema band (which has its own band) takes none. **Appears** (Fade, Rise, Pop, Slide in) and **Leaves** (Fade, Drop, Shrink) choose how a new layout comes and goes, and **Pulse in the last five seconds** makes it beat once a second at the end of a segment. In the Studio these four rows are on the Layout tab; its preview shows the overlay but does not play the motion. **Bar colour** colours their progress by the kind of segment (gold for an intro, blue for a recap, as in the segment editor) or by the look. They follow **Skip Dialog Position**, **Skip Button Format**, the duration settings and **Progress bar shows remaining**; the options of the card (font colour, card, bar style, focus style and so on) are for the Card layout only.
 
-**Background** (None, Fanart, Colour) fills the whole screen behind a drawn design: the show's fanart under a dark shade, or the look's own dark. **Progress bar edges** (Straight, Rounded) gives the progress line round ends. The Up Next Studio has both, and **Artwork edges** (Look, Straight, Rounded) for the corners of the popup's pictures.
+**Background** (None, Fanart, Dark) fills the whole screen behind a drawn design: the show's fanart under a dark shade, or the look's own dark. In the Studios' previews Fanart shows the fanart of the show you watched last (Skippy's picture when the library has none). **Progress bar edges** (Straight, Rounded) gives the progress line round ends. The Up Next Studio has both, and **Artwork edges** (Look, Straight, Rounded) for the corners of the popup's pictures.
 
 **Text outline** (Off, Light, Medium, Strong) draws a dark line around the letters of texts that lie straight on the video, as in Cinema band and Float, and **Text shadow** (Off, Mild, Medium, Strong, Heavy) sets the shadow under them; the outline with a mild shadow is the default. A layout with an overlay behind it gets the mild shadow alone. **Text size** (Small, Standard, Large, Larger) scales the texts of a drawn layout, and its buttons grow with them. When a layout already names the segment type, its button says **Skip** alone; a Minimal form keeps the full label.
 
@@ -535,7 +535,7 @@ The skin files (`SkipLayout_*.xml`) and their pictures (`sl_*.png`) are written 
 
 ### Presets, card background and new textures (Custom mode)
 
-**Skip dialog look** (Playback & Dialog, and the **Preset** row at the top of **Customize Skip Dialog**) applies a ready-made look. From the settings action, the chosen preset opens in **Customize Skip Dialog** as a live preview; nothing is stored until you press **Save** (Cancel keeps your old look):
+**Presets** apply a ready-made look: OK on the **Preset** row at the top of **Customize skip dialog** opens the preset wall (see **Skip dialog layouts** above); nothing is stored until you press **Save** (Cancel keeps your old look). The settings page had a separate **Skip dialog look** row for this until 8.36.2; `RunScript(service.skippy,skip_dialog_presets)` still opens that list of presets for a keymap. The built-in presets:
 
 | Style | Presets |
 | ----- | ------- |
@@ -553,7 +553,7 @@ The drawn layouts come first in the list and your saved presets follow. The pres
 
 A preset only changes the *look* (mode, textures, font colour, all caps, card, label format, progress style/height, Close and icon toggles). Your corner placement, **Ignore overlapping segments**, countdown and duration settings are left alone. In the Customize screen the Preset row shows **Custom** as soon as you change anything; pressing **Save** on a Custom look asks for a name and stores it as your own preset (cancel the name box to save the settings only); use **left/right** to step through presets with a live preview, or **OK** to open the list.
 
-**Save your own:** in the preset list choose **Save current look as preset…**, type a name, and it appears in the list as *Name (saved)*. Saving over a saved name asks first; built-in names cannot be reused. **Delete a saved preset…** removes one. Saved presets live in `addon_data/service.skippy/skip_dialog_presets.json` and are included in **Backup profile data** (restore adds presets you do not already have).
+**Save your own:** on the preset wall's last tile (or in the preset list) choose **Save current look as preset…**, type a name, and it appears in the list as *Name (saved)*. Saving over a saved name asks first; built-in names cannot be reused. **Delete a saved preset…** removes one. Saved presets live in `addon_data/service.skippy/skip_dialog_presets.json` and are included in **Backup profile data** (restore adds presets you do not already have).
 
 **Card background:** **Show card background** and **Card opacity (%)** (default 95, steps of 5) control the dark panel behind Full mode. Turn the card off for a floating button and bar, or lower the opacity for a see-through panel. Compact Full and Minimal never draw the card. **Card style** chooses its shape: **Flat** (the plain black card, the default), **Rounded**, or one of the Aeon Fuse looks (**Fused Glass Dark**, **Fused Glass Frost**, **Fused Glass Clear**, **Fused Glass style**, **Aeon Glass**); a look keeps its own colours and the opacity only fades it. In **Customize Skip Dialog** the Card row is called **Card style** and starts with **Off**. The next episode popup draws the same card when its look uses one.
 
@@ -751,6 +751,8 @@ Skippy assigns each option a **visibility level** (Basic through Expert) for Kod
 | per_show_autoskip_after | Ask after it was skipped in (episodes): ask only once the same segment type was skipped by hand in this many different episodes of the show, or plays of the film (1 to 10, default 3) |
 | settings_action_manage_show_overrides | Button: list titles with saved auto-skip rules and delete one entry at a time |
 | settings_action_clear_show_overrides | Button: forget every saved per-title auto-skip choice, including declines |
+
+**Since 8.36.2 the options of how the skip dialog and the next episode popup look are set only in their Studios** (**Customize skip dialog**, **Customize next episode popup**); the settings pages keep the Customize buttons and the behaviour settings. The rows below that belong to a Studio keep their ids and values; they are listed for reference.
 
 | Category: | Customize Skip Dialog Look and Behavior |
 | ----------------------------- | ------------------------------------------------------------------------------- |
