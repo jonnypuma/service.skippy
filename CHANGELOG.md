@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.36.4] - 2026-12-09
+
+### Fixed
+
+- **A dismissed skip dialog came back a few seconds later** when an episode had no segment file: Skippy first used the chapters inside the file (Recap 0:01-1:07, say), then the online lookup finished in the background and replaced them with its own (Recap 0:01-1:11). The dismissal was remembered by start and end, so the same recap counted as new and was asked again. A segment you have dismissed, or already been asked about, now keeps that answer when another source replaces it with the same type over (mostly) the same time.
+- **Local first now treats the file's own chapters as local.** With no segment file next to the video, chapters inside it that name known types (Recap, Intro, End Credits, ...) are used, and the online lookup is not made: before, it ran in the background and replaced them a few seconds in. Chapters that only say "Chapter 1" and so on still let the online lookup fill in. Online first is unchanged.
+
 ## [8.36.3] - 2026-12-07
 
 ### Changed

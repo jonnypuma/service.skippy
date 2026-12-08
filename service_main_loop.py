@@ -164,9 +164,11 @@ def _parse_segments_with_deferred_probe(ctx: ServiceLoopBindings, video, current
         return current_time
 
     parse_started = time.time()
+    before = list(ctx.monitor.current_segments or [])
     ctx.monitor.current_segments = (
         ctx.parse_and_process_segments(video, current_time, playback_type) or []
     )
+    _carry_answers(ctx, before, ctx.monitor.current_segments)
     parse_elapsed_ms = int((time.time() - parse_started) * 1000)
     if ctx.monitor.current_segments:
         # Have the drawn skip dialog ready before its first segment comes: its code loaded, the skin's fonts read.
@@ -231,6 +233,7 @@ def _parse_segments_with_deferred_probe(ctx: ServiceLoopBindings, video, current
                 video, current_time, playback_type
             ) or []
             if reparsed:
+                _carry_answers(ctx, ctx.monitor.current_segments, reparsed)
                 ctx.monitor.current_segments = reparsed
                 log(
                     "📦 Reparsed after deferred remote probe: %d segment(s)"
@@ -328,6 +331,20 @@ def _clear_skin_properties(monitor) -> None:
         skin_properties.clear(get_home_window(monitor), monitor)
     except Exception:
         pass
+
+
+def _carry_answers(ctx, old_segments, new_segments) -> None:
+    """A dismissed (or already asked) segment stays answered when new segments replace it (8.36.4)."""
+    if not old_segments or not new_segments:
+        return
+    try:
+        from segment_relations import carry_decisions
+
+        carried = carry_decisions(ctx.monitor, old_segments, new_segments)
+        if carried:
+            log("🔁 Kept %d earlier answer(s) for segments that came back from another source" % carried)
+    except Exception as exc:
+        log("⚠ Could not carry answers to the new segments: %s" % exc)
 
 
 def run_service_main_loop(ctx: ServiceLoopBindings) -> None:

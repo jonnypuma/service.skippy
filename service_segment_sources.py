@@ -80,6 +80,33 @@ def _fetch_movie_remote_segments(segment_player, segment_monitor):
     return run_blocking_online_lookup(segment_player, _do_fetch)
 
 
+def has_known_type(segments) -> bool:
+    """True when a segment is one of the catalog's types (Recap, Intro, Credits, ...), not only "Chapter 3"."""
+    try:
+        from segment_types import resolve_segment_type
+    except Exception:
+        return False
+    for segment in segments or ():
+        try:
+            if resolve_segment_type(segment.segment_type_label):
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def _local_embedded(addon, priority, local_list, segment_player, segment_monitor, path) -> list:
+    """Local first with no segment file: the file's own chapters, when they name known types. They are local
+    data, so the online lookup stays the fallback it is meant to be (it used to replace them a few seconds in)."""
+    if priority != "LocalFirst" or local_list or not addon_get_bool(addon, "use_embedded_chapters_fallback", True):
+        return []
+    found = parse_embedded_chapters(segment_player, player_id=_embedded_player_id(segment_monitor), video_path=path)
+    if found and has_known_type(found):
+        log("📗 LocalFirst — the file's own chapters name known segments: using them, no online lookup")
+        return found
+    return []
+
+
 def _apply_source_choices(path, parsed, local_list, remote_list):
     try:
         from service_source_conflict import apply_source_choices
@@ -483,6 +510,9 @@ def _parse_source_segments_uncached(
             if tv_local
             else False
         )
+        chapters_local = _local_embedded(addon, priority, local_list, segment_player, segment_monitor, path)
+        if chapters_local:
+            tv_online = False  # the file's chapters are the local data: nothing to look up online for this parse
 
         remote_list = []
         defer_remote = priority == "LocalFirst" and tv_online
@@ -534,8 +564,10 @@ def _parse_source_segments_uncached(
         else:
             parsed = local_list if local_list else remote_list
 
-        embedded_list = []
-        if not parsed and addon_get_bool(addon, "use_embedded_chapters_fallback", True):
+        embedded_list = list(chapters_local)
+        if chapters_local:
+            parsed = embedded_list
+        elif not parsed and addon_get_bool(addon, "use_embedded_chapters_fallback", True):
             embedded_list = parse_embedded_chapters(
                 segment_player,
                 player_id=_embedded_player_id(segment_monitor),
@@ -621,6 +653,9 @@ def _parse_source_segments_uncached(
             if movie_local
             else False
         )
+        chapters_local_m = _local_embedded(addon, priority, local_list, segment_player, segment_monitor, path)
+        if chapters_local_m:
+            movie_online = False  # the file's chapters are the local data: nothing to look up online for this parse
 
         remote_list = []
         movie_defer_remote = priority == "LocalFirst" and movie_online
@@ -674,8 +709,10 @@ def _parse_source_segments_uncached(
         else:
             parsed = local_list if local_list else remote_list
 
-        embedded_list_m = []
-        if not parsed and addon_get_bool(addon, "use_embedded_chapters_fallback", True):
+        embedded_list_m = list(chapters_local_m)
+        if chapters_local_m:
+            parsed = embedded_list_m
+        elif not parsed and addon_get_bool(addon, "use_embedded_chapters_fallback", True):
             embedded_list_m = parse_embedded_chapters(
                 segment_player,
                 player_id=_embedded_player_id(segment_monitor),

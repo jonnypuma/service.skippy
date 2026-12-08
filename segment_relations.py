@@ -129,3 +129,46 @@ def parse_jump_info(info):
         if label:
             return JUMP_KIND_NAMED, label
     return None, None
+
+
+def _type_key(segment) -> str:
+    try:
+        from segment_types import canonical_type_id
+
+        return canonical_type_id(segment.segment_type_label) or str(segment.segment_type_label or "").strip().lower()
+    except Exception:
+        return str(getattr(segment, "segment_type_label", "") or "").strip().lower()
+
+
+def same_segment(old, new, share=0.5) -> bool:
+    """True when ``new`` is ``old`` from another source: the same type, and the two ranges overlap by at least
+    ``share`` of the shorter one (embedded chapters say 1-67 s, the online lookup a moment later 1-71 s)."""
+    try:
+        start = max(float(old.start_seconds), float(new.start_seconds))
+        end = min(float(old.end_seconds), float(new.end_seconds))
+        shorter = min(float(old.end_seconds) - float(old.start_seconds), float(new.end_seconds) - float(new.start_seconds))
+    except (AttributeError, TypeError, ValueError):
+        return False
+    if shorter <= 0 or end <= start:
+        return False
+    return (end - start) >= share * shorter and _type_key(old) == _type_key(new)
+
+
+def carry_decisions(monitor, old_segments, new_segments) -> int:
+    """When the segments are replaced while a video plays (the online lookup arrives after the file's own
+    chapters, say), a segment the user already dismissed, or was already asked about, keeps that answer in its
+    new form. Returns how many answers were carried over."""
+    carried = 0
+    for name in ("recently_dismissed", "prompted"):
+        answered = getattr(monitor, name, None)
+        if not isinstance(answered, set) or not answered:
+            continue
+        old_answered = [seg for seg in old_segments or () if segment_id(seg) in answered]
+        for new in new_segments or ():
+            new_id = segment_id(new)
+            if new_id in answered:
+                continue
+            if any(same_segment(old, new) for old in old_answered):
+                answered.add(new_id)
+                carried += 1
+    return carried
