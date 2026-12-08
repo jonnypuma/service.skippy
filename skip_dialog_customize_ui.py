@@ -1070,9 +1070,10 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
         texts.land_thumb, texts.strip = still, (still,) * 8
         texts.title = "Skippy"
         # a show's fanart from the library (the Studio's own picture when it has none)
-        from preview_art import library_fanart
+        from preview_art import library_fanart, library_poster
 
         texts.fanart = library_fanart(os.path.join(addon.getAddonInfo("path") or "", "fanart.png"))
+        texts.poster = library_poster(os.path.join(addon.getAddonInfo("path") or "", "icon.png"))  # Poster card
         if getattr(self, "_mock_canvas", None) is None:
             resolution = getattr(self, "_skin_resolution", None) or "1080i"
             folder = "720" if str(resolution).startswith("720") else "1080"
@@ -1326,9 +1327,10 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
         self._set_row(
             ID_BAR_COLOR,
             get_localized(addon, 49031, "Bar colour"),
-            get_localized(addon, 49032, "Segment type")
-            if skip_layouts.normalize_bar_color(d.get(skip_layouts.KEY_BAR_COLOR)) == skip_layouts.BAR_TYPE
-            else get_localized(addon, 49020, "Look"),
+            {skip_layouts.BAR_TYPE: get_localized(addon, 49032, "Segment type"),
+             skip_layouts.BAR_LOOK: get_localized(addon, 49020, "Look"),
+             skip_layouts.BAR_GOLD: get_localized(addon, 49104, "Gold")}[
+                skip_layouts.normalize_bar_color(d.get(skip_layouts.KEY_BAR_COLOR))],
         )
         self._set_row(
             ID_LOOK,
@@ -1521,7 +1523,7 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
             d[skip_layouts.KEY_PULSE] = not d.get(skip_layouts.KEY_PULSE)
         elif control_id == ID_BAR_COLOR:
             d[skip_layouts.KEY_BAR_COLOR] = _cycle(
-                (skip_layouts.BAR_TYPE, skip_layouts.BAR_LOOK),
+                (skip_layouts.BAR_TYPE, skip_layouts.BAR_LOOK, skip_layouts.BAR_GOLD),
                 skip_layouts.normalize_bar_color(d.get(skip_layouts.KEY_BAR_COLOR)),
                 delta,
             )

@@ -118,6 +118,10 @@ def fill(addon, texts, design, player, segment, land) -> None:
             texts.segments = segment_shares(segments, player.getTotalTime(), segment) or ()
         elif design == "Logo":
             texts.logo, texts.title = logo_and_title()
+        elif design == "Poster":
+            from skip_layout_dialog import playing_poster
+
+            texts.poster = playing_poster()
         elif design == "Letterbox":
             texts.aspect = aspect()
     except Exception as exc:

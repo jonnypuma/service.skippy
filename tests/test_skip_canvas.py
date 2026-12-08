@@ -130,7 +130,8 @@ class LayoutTests(unittest.TestCase):
     def test_stack_is_a_layout_without_a_file_of_its_own(self):
         self.assertEqual(sl.LAYOUT_NAMES[1], ("Stack", "Stack card"))
         self.assertTrue(sl.is_canvas("Stack"))
-        self.assertFalse(sl.is_canvas("Poster"))
+        self.assertTrue(sl.is_canvas("Poster"))  # drawn since 8.36.3
+        self.assertFalse(sl.is_canvas("Card"))
         for size in sl.SIZES:
             layout = sl.get("Stack", size)
             self.assertTrue(layout.canvas)

@@ -155,8 +155,9 @@ class RowTests(unittest.TestCase):
         full = ui.tab_rows({"skip_dialog_mode": "Full"})
         self.assertEqual(full[0][:3], [base.ID_PRESET, base.ID_LAYOUT, base.ID_MODE])  # Design is the second row of Look
         dial = ui.tab_rows({"skip_dialog_mode": "Full", sl.KEY_LAYOUT: "Poster"})
-        self.assertEqual(dial[0], [base.ID_PRESET, base.ID_LAYOUT, base.ID_MODE, base.ID_PREVIEW_TYPE, base.ID_LOOK,
-                                   base.ID_OVERLAY, base.ID_BAR_COLOR])
+        # Poster is drawn since 8.36.3: the drawn designs' rows apply to it (corners, progress, accent, edges, ...)
+        for cid in (base.ID_CORNERS, base.ID_CV_PROGRESS, base.ID_CV_ACCENT, base.ID_CV_BAR_EDGES, base.ID_OPACITY):
+            self.assertIn(cid, dial[0], cid)
         self.assertEqual(dial[4], [base.ID_APPEAR, base.ID_LEAVE, base.ID_PULSE])  # Motion
         drawn = ui.tab_rows({"skip_dialog_mode": "Full", sl.KEY_LAYOUT: "Stack"})
         self.assertEqual(drawn[4], [base.ID_APPEAR, base.ID_LEAVE, base.ID_PULSE])  # a drawn design moves too
@@ -165,7 +166,6 @@ class RowTests(unittest.TestCase):
         self.assertIn(base.ID_CV_GRADIENT_TYPE,
                       ui.tab_rows({"skip_dialog_mode": "Full", sl.KEY_LAYOUT: "Stack", "skip_canvas_overlay_gradient": True})[0])
         self.assertNotIn(base.ID_BAR_COLOR, full[0])
-        self.assertEqual(dial[3], [])
         minimal = ui.tab_rows({"skip_dialog_mode": "Minimal"})
         self.assertIn(base.ID_LAYOUT, minimal[0])  # every layout has a Minimal form
         self.assertIn(base.ID_PLATE, minimal[0])

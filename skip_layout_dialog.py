@@ -263,10 +263,15 @@ class SkipLayoutDialog(base.SkipDialog):
     def _start_progress_driver(self, addon):
         if getattr(self, "_closing", False):
             return
+        smooth = addon_get_bool(addon, "smooth_progress_bar", True)
+
+        def apply(percent, _apply=self._apply_progress, _smooth=smooth):
+            # Smooth progress bar updates off (8.36.3, every design): the bar moves in whole-percent steps
+            return _apply(percent if _smooth else float(int(percent)))
         self._progress_driver = ProgressDriver(
             "skippy-skip-layout-progress",
             self._percent_at,
-            self._apply_progress,
+            apply,
             position=self.player.getTime,
             still_wanted=lambda: not getattr(self, "_closing", False),
         ).start()

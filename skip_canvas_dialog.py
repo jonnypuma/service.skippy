@@ -94,6 +94,13 @@ def canvas_overlay(value) -> str:
     return kind if kind in sl.OVERLAYS else "Auto"
 
 
+def _opacity(value) -> int:
+    try:
+        return max(0, min(100, int(float(value))))
+    except (TypeError, ValueError):
+        return 95
+
+
 def options_from(get_text, get_bool, layout, look_code, position, accent_argb=None) -> cv.Options:
     """The options of a drawn design from the settings (or from a Customize draft)."""
     return cv.Options(
@@ -123,6 +130,7 @@ def options_from(get_text, get_bool, layout, look_code, position, accent_argb=No
         text_size=cv.text_size(get_text(KEY_TEXT_SIZE, "100")),
         background=sl.normalize_choice(get_text(KEY_BACKGROUND, "None"), cv.BACKGROUNDS, "None"),
         bar_edges=sl.normalize_choice(get_text(KEY_BAR_EDGES, "Straight"), cv.BAR_EDGES, "Straight"),
+        plate_opacity=_opacity(get_text("skip_card_opacity", "95")),
     )
 
 

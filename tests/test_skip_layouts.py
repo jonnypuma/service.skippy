@@ -74,7 +74,7 @@ class ChoiceTests(unittest.TestCase):
         self.assertEqual(len(sl.all_layouts()), 3 * len(files))
         # the Minimal forms come last: the preview copies of the others keep their ids
         self.assertTrue(all(item.size == sl.SIZE_MINIMAL for item in sl.all_layouts()[2 * len(files):]))
-        self.assertEqual(sl.get("Poster", sl.SIZE_MINIMAL).xml, "SkipLayout_PosterMinimal.xml")
+        self.assertEqual(sl.get("Poster", sl.SIZE_MINIMAL).xml, "SkipCanvas.xml")  # drawn since 8.36.3
         names = set()
         for name in sl.NEW_LAYOUTS:
             for size in sl.SIZES:
@@ -84,8 +84,8 @@ class ChoiceTests(unittest.TestCase):
                     names.add(layout.xml)
         self.assertEqual(len({item.xml for item in sl.all_layouts()}), len(sl.all_layouts()))
         self.assertLessEqual(names, {item.xml for item in sl.all_layouts()})
-        self.assertEqual(sl.get("Poster", sl.SIZE_FULL).xml, "SkipLayout_Poster.xml")
-        self.assertEqual(sl.get("Poster", sl.SIZE_COMPACT).xml, "SkipLayout_PosterCompact.xml")
+        self.assertEqual(sl.get("Poster", sl.SIZE_FULL).xml, "SkipCanvas.xml")  # drawn since 8.36.3
+        self.assertEqual(sl.get("Poster", sl.SIZE_COMPACT).xml, "SkipCanvas.xml")
 
     def test_the_mode_picks_the_size(self):
         self.assertEqual(sl.size_for_mode("Full"), sl.SIZE_FULL)
@@ -98,11 +98,11 @@ class ChoiceTests(unittest.TestCase):
         self.assertIsNone(dialog.layout_for(_Addon(skip_dialog_mode="Full", skip_dialog_layout="Card")))
         self.assertIsNone(dialog.layout_for(_Addon(skip_dialog_mode="Minimal", skip_dialog_layout="Card")))
         self.assertEqual(dialog.layout_for(_Addon(skip_dialog_mode="Minimal", skip_dialog_layout="Poster")).xml,
-                         "SkipLayout_PosterMinimal.xml")
+                         "SkipCanvas.xml")
         self.assertEqual(dialog.layout_for(_Addon(skip_dialog_mode="Full", skip_dialog_layout="Poster")).xml,
-                         "SkipLayout_Poster.xml")
+                         "SkipCanvas.xml")
         self.assertEqual(dialog.layout_for(_Addon(skip_dialog_mode="CompactFull", skip_dialog_layout="Poster")).xml,
-                         "SkipLayout_PosterCompact.xml")
+                         "SkipCanvas.xml")
 
     def test_the_settings_lists_are_the_choices(self):
         root = ET.parse(os.path.join(ROOT, "resources", "settings.xml")).getroot()
@@ -149,7 +149,8 @@ class PlacementTests(unittest.TestCase):
 
 class ProgressTests(unittest.TestCase):
     def test_a_line_grows_to_the_right(self):
-        poster = sl.get("Poster", sl.SIZE_FULL)  # a layout that is still a skin file with a line
+        # the skin file of Poster (kept for the preview copies; the design itself is drawn since 8.36.3)
+        poster = next(item for item in sl.all_layouts() if item.name == "Poster" and item.size == sl.SIZE_FULL)
         self.assertEqual(sl.fill_size(poster, 0), (116, 100, 0, 4))
         self.assertEqual(sl.fill_size(poster, 50), (116, 100, 194, 4))
         self.assertEqual(sl.fill_size(poster, 250), (116, 100, 388, 4))
@@ -320,11 +321,8 @@ class CustomizeTests(unittest.TestCase):
         ui = self.ui
         self.assertIsNone(ui.draft_layout({"skip_dialog_mode": "Full"}))
         self.assertIsNone(ui.draft_layout({"skip_dialog_mode": "Minimal"}))
-        self.assertEqual(ui.draft_layout({"skip_dialog_mode": "Minimal", sl.KEY_LAYOUT: "Poster"}).xml,
-                         "SkipLayout_PosterMinimal.xml")
-        self.assertEqual(ui.draft_layout({"skip_dialog_mode": "Full", sl.KEY_LAYOUT: "Poster"}).xml, "SkipLayout_Poster.xml")
-        self.assertEqual(ui.draft_layout({"skip_dialog_mode": "CompactFull", sl.KEY_LAYOUT: "Poster"}).xml,
-                         "SkipLayout_PosterCompact.xml")
+        for mode in ("Minimal", "Full", "CompactFull"):  # Poster is drawn since 8.36.3
+            self.assertEqual(ui.draft_layout({"skip_dialog_mode": mode, sl.KEY_LAYOUT: "Poster"}).xml, "SkipCanvas.xml")
 
     def test_the_pickers_in_focus_order(self):
         ui = self.ui

@@ -182,10 +182,14 @@ class TypeColourTests(unittest.TestCase):
         self.assertEqual(dialog.layout_accent(None, "fgf", _Segment("something else"), settings=_Settings()),
                          "FF" + CHIP_COLORS[chip_key("something else")])  # a type of the user's own: a spare colour
 
+    def test_gold_is_skippys_gold_whatever_the_type(self):
+        gold = _Settings(**{sl.KEY_BAR_COLOR: sl.BAR_GOLD})
+        self.assertEqual(dialog.layout_accent(None, "fgd", _Segment("Intro"), settings=gold), sl.GOLD_ARGB)
+
     def test_the_setting_lists_both_choices(self):
         root = ET.parse(os.path.join(ROOT, "resources", "settings.xml")).getroot()
         setting = next(s for s in root.iter("setting") if s.get("id") == sl.KEY_BAR_COLOR)
-        self.assertEqual([o.text for o in setting.iter("option")], [sl.BAR_TYPE, sl.BAR_LOOK])
+        self.assertEqual([o.text for o in setting.iter("option")], [sl.BAR_TYPE, sl.BAR_LOOK, sl.BAR_GOLD])
         self.assertEqual(setting.find("default").text, sl.BAR_TYPE)
         picture = next(s for s in root.iter("setting") if s.get("id") == app.KEY_PICTURE)
         self.assertEqual([o.text for o in picture.iter("option")], list(app.PICTURES))
@@ -196,12 +200,18 @@ class PosterLayoutTests(unittest.TestCase):
         self.assertEqual(sl.normalize_layout("Poster card"), "Poster")
         sized = [item for item in sl.all_layouts() if item.size != sl.SIZE_MINIMAL]
         self.assertEqual([item.name for item in sized[-2:]], ["Poster", "Poster"])
-        for size in (sl.SIZE_FULL, sl.SIZE_COMPACT):
-            layout = sl.get("Poster", size)
-            with open(os.path.join(SKINS, "720p", layout.xml), encoding="utf-8") as handle:
-                text = handle.read()
-            self.assertEqual(text.count("Window.Property(skl_poster)"), 1, layout.xml)
-            self.assertIn("<aspectratio>scale</aspectratio>", text)
+        # 8.36.3: drawn (its skin files stay for the preview copies); the poster is a picture of the drawing
+        for size in sl.SIZES:
+            self.assertTrue(sl.get("Poster", size).canvas, size)
+        import skip_canvas as cv
+
+        drawing = cv.draw(cv.Options(design="Poster", size="Full", look="fgd"), cv.Texts(poster="p.jpg"))
+        posters = [op for op in drawing.ops if op["t"] == "pic" and op.get("shape") == "p"]
+        self.assertEqual([op["src"] for op in posters], ["p.jpg"])
+        x, _y, w, h = posters[0]["rect"]
+        self.assertAlmostEqual(w / h, 2.0 / 3.0, places=1)
+        plate = next(op for op in drawing.ops if str(op.get("slot", "")).startswith("plate"))
+        self.assertLessEqual(plate["rect"][0], x)  # on the card, not beside it
 
 
 if __name__ == "__main__":

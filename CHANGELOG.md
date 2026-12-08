@@ -1,5 +1,14 @@
 # Changelog
 
+## [8.36.3] - 2026-12-07
+
+### Changed
+
+- **A skip dialog preset you save keeps every option of the Studio**, not only the look: the progress bar (on or off, countdown, smooth updates), the time on Skip and its format, Time saved this season, Scene after the credits, the card's opacity, the accent and the bar's edges, and the rest. Loading it brings all of them back, and the Preset row shows its name only while nothing of it has been changed. Left out, as before: where the dialog sits, the style (Custom or Native) and Kodi's own dialog. Presets saved before keep working.
+- **Poster card is now a drawn design**, like the others: the Stack card with the poster of the show or film down its left side, in Full, Compact and Minimal. Every option of the Studio works with it (corners, background, progress, accent, edges and so on); before, as a fixed skin file, most of them were dimmed. The Studio's preview shows a poster from your library.
+- **Smooth progress bar updates** works with every design (off: the bar moves in whole-percent steps), and **Card opacity** with the panels of the drawn designs (95 % and up as the look draws them, lower is see-through).
+- **Bar colour** has a third choice, **Gold**, besides the segment type's colour and the look's.
+
 ## [8.36.2] - 2026-12-06
 
 ### Fixed

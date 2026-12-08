@@ -52,7 +52,9 @@ OVERLAY_BORDER = 24  # nine-slice border of the rounded shades
 # What colours the progress (bar, ring, tile fill, timeline) of a new layout.
 BAR_TYPE = "Type"  # the colour of the segment type, as in the segment editor (the default)
 BAR_LOOK = "Look"  # the accent of the look
-BAR_COLOR_NAMES = ((BAR_TYPE, "Segment type"), (BAR_LOOK, "Look"))
+BAR_GOLD = "Gold"  # Skippy's gold, whatever the type or the look (8.36.3)
+GOLD_ARGB = "FFE8B04B"
+BAR_COLOR_NAMES = ((BAR_TYPE, "Segment type"), (BAR_LOOK, "Look"), (BAR_GOLD, "Gold"))
 
 LAYOUT_CARD = "Card"
 # (stored value, name shown)
@@ -231,8 +233,13 @@ _ALL = _ALL + (
 # measures with everything shown. They are not in ``all_layouts()``, which lists the skin files.
 CANVAS_XML = "SkipCanvas.xml"
 CANVAS_LAYOUTS = ("Stack", "Slab", "Dial", "Band", "Float", "Split", "Timeline", "Rail", "Landing", "Filmstrip",
-                  "Letterbox", "Caption", "Map", "Logo", "Count", "Edge")
+                  "Letterbox", "Caption", "Map", "Logo", "Count", "Edge", "Poster")
 _CANVAS = (
+    # Poster card, drawn (8.36.3): it takes the place of its skin files, which stay for the preview copies
+    Layout("Poster", SIZE_FULL, 520, 150, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), canvas=True),
+    Layout("Poster", SIZE_COMPACT, 380, 72, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_next_line=False, canvas=True),
+    Layout("Poster", SIZE_MINIMAL, 250, 54, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False,
+           has_next_line=False, canvas=True),
     Layout("Edge", SIZE_FULL, 1280, 42, ANCHOR_BAND, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
     Layout("Edge", SIZE_COMPACT, 1280, 33, ANCHOR_BAND, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
     Layout("Edge", SIZE_MINIMAL, 1280, 25, ANCHOR_BAND, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
@@ -320,7 +327,7 @@ def normalize_look(value) -> str:
 
 def normalize_bar_color(value) -> str:
     text = "".join(str(value or "").split()).lower()
-    return BAR_LOOK if text == BAR_LOOK.lower() else BAR_TYPE
+    return {BAR_LOOK.lower(): BAR_LOOK, BAR_GOLD.lower(): BAR_GOLD}.get(text, BAR_TYPE)
 
 
 def bar_color_options() -> list:
@@ -330,6 +337,8 @@ def bar_color_options() -> list:
 def accent(code, bar_color, type_rgb, bare=False) -> str:
     """AARRGGBB of the progress: the segment type's colour (``type_rgb``, RRGGBB) or the look's accent."""
     rgb = str(type_rgb or "").strip()
+    if normalize_bar_color(bar_color) == BAR_GOLD:
+        return GOLD_ARGB
     if normalize_bar_color(bar_color) == BAR_TYPE and len(rgb) == 6:
         return "FF" + rgb.upper()
     return look(code, bare).accent

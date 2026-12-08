@@ -532,6 +532,14 @@ class Canvas:
                 elif op["slot"] == "overlay" and name:
                     name = "cv_ov_%s.png" % name
                 self._slot(op["slot"], name, op["rect"])
+                if op["slot"].startswith("plate"):
+                    # Card opacity: the look's panel at 95 % and up, more see-through below (8.36.3)
+                    share = min(1.0, max(0, getattr(options, "plate_opacity", 95)) / 95.0)
+                    try:
+                        self.window.getControl(cv.SLOT_IDS[op["slot"]] + self.offset).setColorDiffuse(
+                            "%02XFFFFFF" % int(round(255 * share)))
+                    except Exception:
+                        pass
                 if op.get("color"):
                     self.window.setProperty(cv.slot_property(op["slot"], self.offset) + "_c", looks.argb(op["color"])[2:])
             elif kind == "button":

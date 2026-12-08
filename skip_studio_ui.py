@@ -169,8 +169,11 @@ def help_ids(path=None) -> dict:
 def tab_rows(draft) -> list:
     """For every tab, the classic row ids it shows for this draft."""
     shown = set(base.customize_nav_ids(draft)) | set(base.customize_picker_ids(draft))
-    if base.ID_PROGRESS_STYLE in shown:
-        shown.add(base.ID_SMOOTH)  # the card's bar, where it is shown
+    layout_now = base.draft_layout(draft)
+    if base.ID_PROGRESS_STYLE in shown or (layout_now is not None and draft.get("show_progress_bar", True)):
+        shown.add(base.ID_SMOOTH)  # every design that shows a bar (8.36.3: the drawn ones too)
+    if layout_now is not None and getattr(layout_now, "canvas", False):
+        shown.add(base.ID_OPACITY)  # Card opacity: the panel of a drawn design too (8.36.3)
     layout = base.draft_layout(draft)
     if layout is not None:
         # rows of the Studio only

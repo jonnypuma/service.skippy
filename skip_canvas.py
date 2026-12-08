@@ -141,6 +141,7 @@ class Options:
     background: str = "None"  # the whole screen behind the dialog: "None" (the video), "Fanart", "Colour"
     art_edges: str = "Look"  # the corners of the pictures: "Look" (as the look has them), "Straight", "Rounded"
     bar_edges: str = "Straight"  # the ends of the progress line: "Straight" or "Rounded"
+    plate_opacity: int = 95  # Card opacity (%) of the panels: 95 and up as the look draws them, lower is see-through
 
 
 @dataclass
@@ -176,6 +177,7 @@ class Texts:
     strip: tuple = ()  # Filmstrip: frames across the segment, the last one where Skip arrives
     segments: tuple = ()  # Segment map: ``(from, to, colour, name, current)``, from and to as shares of the file
     logo: str = ""  # Logo card: the show's clearlogo
+    poster: str = ""  # Poster card: the poster of the show or film
     title: str = ""  # Logo card: the show's name, where there is no clearlogo
     aspect: float = 2.39  # Letterbox: the picture's width over its height
     land_word: str = "You land at"

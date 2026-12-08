@@ -109,8 +109,32 @@ class UserPresetTests(PresetTestCase):
         draft = {"skip_dialog_mode": "Minimal", "minimal_button_style": "minimal_flat_blue_640.png"}
         sp.save_user_preset("Tiny", draft)
         vals = sp.load_user_presets()["Tiny"]
-        self.assertEqual(set(vals), set(sp.relevant_keys("Minimal")))
+        # the look keys of the card are those of Minimal; the draft has nothing else to keep (8.36.3: a saved preset
+        # keeps every Studio option the draft has, see test_a_saved_preset_keeps_every_studio_option)
+        self.assertEqual(set(vals) - {"_whole"}, set(sp.relevant_keys("Minimal")))
         self.assertEqual(vals["minimal_button_style"], "minimal_flat_blue_640.png")
+
+    def test_a_saved_preset_keeps_every_studio_option(self):
+        import skip_dialog_customize_ui as base
+
+        draft = base.load_skip_dialog_draft(None)
+        draft.update({"skip_dialog_layout": "Stack", "skip_layout_look": "fgd", "smooth_progress_bar": False,
+                      "skip_canvas_scene": True, "skip_duration_format": "mm:ss", "skip_card_opacity": 60,
+                      "skip_canvas_bar_edges": "Rounded", "skip_dialog_position": "TopLeft"})
+        sp.save_user_preset("Mine", draft)
+        vals = sp.load_user_presets()["Mine"]
+        for key, value in (("smooth_progress_bar", False), ("skip_canvas_scene", True), ("skip_duration_format", "mm:ss"),
+                           ("skip_card_opacity", 60), ("skip_canvas_bar_edges", "Rounded")):
+            self.assertEqual(vals[key], value, key)
+        self.assertNotIn("skip_dialog_position", vals)  # where the dialog sits stays yours
+        other = base.load_skip_dialog_draft(None)
+        sp.apply_preset(other, vals)
+        self.assertFalse(other["smooth_progress_bar"])
+        self.assertTrue(other["skip_canvas_scene"])
+        self.assertEqual(other["skip_card_opacity"], 60)
+        self.assertEqual(sp.detect_preset(other), "Mine")
+        other["skip_canvas_scene"] = False
+        self.assertNotEqual(sp.detect_preset(other), "Mine")  # changed: no longer that preset
 
     def test_corrupt_entries_are_dropped(self):
         sp.write_json(sp._store_path(), {"presets": {

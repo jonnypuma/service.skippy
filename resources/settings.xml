@@ -383,6 +383,7 @@
                         <options>
                             <option label="49032">Type</option>
                             <option label="49020">Look</option>
+                            <option label="49104">Gold</option>
                         </options>
                         <allowempty>true</allowempty>
                     </constraints>

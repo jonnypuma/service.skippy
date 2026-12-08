@@ -497,7 +497,7 @@ Same SkipDialog XML and Full-mode styles (button focus, skip label format, corne
 | **Split** | What is playing, a big Skip tile that fills up, and close. |
 | **Timeline** | The segment as a track with the playhead and a mark where Skip lands. |
 | **Side rail** | A tab on the side of the screen with a ring and stacked buttons. |
-| **Poster card** | The poster of the show or film that is playing at the left, texts, bar and buttons beside it. |
+| **Poster card** | The Stack card with the poster of the show or film that is playing down its left side (drawn since 8.36.3, so every Studio option works with it). |
 | **Where you'll land** | The frame of the video where Skip arrives, with the time you land at and how much is skipped. |
 | **Filmstrip** | Frames across the segment with the playhead moving through them; the framed one is where Skip lands. |
 | **Letterbox** | The whole dialog in the black bar under a wide picture, covering none of it; a slim black bar on 16:9. |

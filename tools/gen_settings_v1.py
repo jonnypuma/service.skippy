@@ -834,7 +834,7 @@ def main():
         "49031",
         "49034",
         skip_layouts.BAR_TYPE,
-        [("49032", skip_layouts.BAR_TYPE), ("49020", skip_layouts.BAR_LOOK)],
+        [("49032", skip_layouts.BAR_TYPE), ("49020", skip_layouts.BAR_LOOK), ("49104", skip_layouts.BAR_GOLD)],
     )
     labelenum_setting(g, "skip_layout_overlay", 1, "49050", "49051", skip_layouts.OVERLAY_AUTO,
                       [(str(sid), value) for value, sid, _name in skip_layouts.OVERLAY_NAMES])

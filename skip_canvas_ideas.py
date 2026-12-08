@@ -11,7 +11,8 @@ from __future__ import annotations
 import skip_canvas as cv
 
 NAMES = (("Landing", "Where you'll land"), ("Filmstrip", "Filmstrip"), ("Letterbox", "Letterbox"), ("Caption", "Caption"),
-         ("Map", "Segment map"), ("Logo", "Logo card"), ("Count", "Big count"), ("Edge", "Edge line"))
+         ("Map", "Segment map"), ("Logo", "Logo card"), ("Count", "Big count"), ("Edge", "Edge line"),
+         ("Poster", "Poster card"))
 NUMERAL_W = 0.62  # a digit picture's width for each pixel of its height
 COLON_W = 0.30
 
@@ -553,7 +554,34 @@ def edge_minimal(look, texts, options):
     return _edge(look, texts, options, 3.0, 18, "")
 
 
+# --- Poster card ---------------------------------------------------------------------------------
+def _with_poster(found, texts, pad):
+    """The Stack card with the poster of the show (or film) down its left side, as tall as the card allows.
+    8.36.3: the Poster card of earlier versions was a skin file of its own; drawn, it takes every option."""
+    import canvas_extras
+
+    height = float(found.height)
+    tall = max(24.0, height - 2 * pad)
+    wide = round(tall * 2.0 / 3.0)
+    canvas_extras.room_beside(found, 1.0, wide + pad)  # the panel (at 0) grows, everything on it moves over
+    found.ops.append({"t": "pic", "shape": "p", "rect": (pad, pad, wide, tall), "src": getattr(texts, "poster", "") or ""})
+    return found
+
+
+def poster_full(look, texts, options):
+    return _with_poster(cv.stack_full(look, texts, options), texts, 16.0)
+
+
+def poster_compact(look, texts, options):
+    return _with_poster(cv.stack_compact(look, texts, options), texts, 10.0)
+
+
+def poster_minimal(look, texts, options):
+    return _with_poster(cv.stack_minimal(look, texts, options), texts, 7.0)
+
+
 BUILDERS = {
+    "Poster": (poster_full, poster_compact, poster_minimal),
     "Edge": (edge_full, edge_compact, edge_minimal),
     "Landing": (landing_full, landing_compact, landing_minimal),
     "Filmstrip": (filmstrip_full, filmstrip_compact, filmstrip_minimal),

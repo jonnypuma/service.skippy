@@ -9,12 +9,19 @@ _FOUND = {}
 
 def library_fanart(fallback="") -> str:
     """The fanart of the TV show (else film) played most recently; ``fallback`` when the library has none."""
-    if "path" not in _FOUND:
-        _FOUND["path"] = _look_up()
-    return _FOUND["path"] or fallback
+    if "fanart" not in _FOUND:
+        _FOUND["fanart"] = _look_up("fanart")
+    return _FOUND["fanart"] or fallback
 
 
-def _look_up() -> str:
+def library_poster(fallback="") -> str:
+    """The poster of the TV show (else film) played most recently; ``fallback`` when the library has none."""
+    if "poster" not in _FOUND:
+        _FOUND["poster"] = _look_up("poster")
+    return _FOUND["poster"] or fallback
+
+
+def _look_up(kind="fanart") -> str:
     try:
         from remote_http import jsonrpc
     except Exception:
@@ -26,7 +33,7 @@ def _look_up() -> str:
         except Exception:
             continue
         for item in (found.get("result") or {}).get(key) or []:
-            fanart = (item.get("art") or {}).get("fanart")
-            if fanart:
-                return fanart
+            found = (item.get("art") or {}).get(kind)
+            if found:
+                return found
     return ""

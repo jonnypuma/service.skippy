@@ -847,6 +847,47 @@ DESIGN_DEFAULTS = {
 }
 
 
+# 8.36.3: a preset you save keeps every option of the Studio, not only the look: what the bar does, the time on
+# Skip, the two switches, the card's opacity and so on. Left out: the style (Custom / Native) and Kodi's own dialog,
+# where the dialog sits, and skipping overlapping segments (behaviour of the segments, not of the dialog).
+_WHOLE_SKIP = {"skip_dialog_type", "skip_dialog_position", "minimal_skip_dialog_position", "skip_canvas_place",
+               "skip_overlapping_segments"}
+
+
+def whole_defaults() -> dict:
+    """``{key: default}`` of every Studio option a saved preset keeps (the types are those of the defaults)."""
+    import skip_dialog_customize_ui as base
+
+    out = {}
+    for key in base.DRAFT_TEXT_KEYS:
+        out[key] = base._TEXT_DEFAULTS[key]
+    for key in base.DRAFT_BOOL_KEYS:
+        out[key] = base._BOOL_DEFAULTS[key]
+    for key, default, _least, _most in base.DRAFT_INT_KEYS:
+        out[key] = default
+    return {key: value for key, value in out.items() if key not in _WHOLE_SKIP and not key.startswith("native_")}
+
+
+def whole_values(raw) -> dict:
+    """The whole-dialog options ``raw`` has, in the type of their defaults."""
+    raw = raw if isinstance(raw, dict) else {}
+    out = {}
+    for key, default in whole_defaults().items():
+        if key not in raw or raw[key] is None:
+            continue
+        value = raw[key]
+        if isinstance(default, bool):
+            out[key] = coerce_bool(value)
+        elif isinstance(default, int):
+            try:
+                out[key] = int(float(value))
+            except (TypeError, ValueError):
+                continue
+        else:
+            out[key] = str(value).strip()
+    return out
+
+
 def design_value(key, value):
     """A design option in the type of its default (a draft may hold it as text)."""
     default = DESIGN_DEFAULTS[key]
@@ -969,6 +1010,11 @@ def sanitize_values(raw) -> dict:
         out.update(chosen)
         out.update(layout_extras(raw))
         out.update(design_values(raw))
+    if raw.get("_whole"):
+        whole = whole_values(raw)
+        whole.update({key: value for key, value in out.items() if key in whole})  # the checked values win
+        out.update(whole)
+        out["_whole"] = True
     return out
 
 
@@ -1039,6 +1085,8 @@ def snapshot(draft: dict) -> dict:
         })
         if skip_layouts.is_canvas(chosen[skip_layouts.KEY_LAYOUT]):
             raw.update(design_values(draft, fill=True))  # and every option of the drawn design
+    raw.update(whole_values(draft))  # and every other option of the Studio (8.36.3)
+    raw["_whole"] = True
     return sanitize_values(raw)
 
 
@@ -1076,6 +1124,8 @@ def apply_preset(draft: dict, values: dict) -> None:
     preset is a look of the classic card, so it goes back to it.
     """
     chosen = layout_values(values)
+    if values.get("_whole"):
+        draft.update(whole_values(values))  # a saved preset: every option it kept (8.36.3)
     if chosen:
         draft.update(chosen)
         draft.update(layout_extras(values))
@@ -1110,7 +1160,10 @@ def detect_preset(draft: dict):
             if skip_layouts.is_canvas(chosen[skip_layouts.KEY_LAYOUT]) and \
                     design_values(values, fill=True) != design_values(draft, fill=True):
                 continue
+            if values.get("_whole") and any(whole_values(draft).get(k, v) != v for k, v in whole_values(values).items()):
+                continue
             size = len(stored) + (1 if "skip_dialog_mode" in values else 0) + len(design_values(values))
+            size += len(whole_values(values)) if values.get("_whole") else 0
             if size > best_size:
                 best, best_size = name, size
         return best
