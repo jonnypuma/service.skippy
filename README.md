@@ -507,7 +507,7 @@ Same SkipDialog XML and Full-mode styles (button focus, skip label format, corne
 | **Big count** | The time left in very large figures, with the buttons under or beside them. |
 | **Edge line** | No panel: a line along the whole foot of the screen that drains, with a word at its end. OK skips, Back closes. |
 
-Two more switches work with the drawn layouts (Studio, **Behaviour** tab, both off by default): **Time saved this season** adds how much Skippy has skipped in the season you are watching, and **Scene after the credits** says when something follows the credits and skips to it. Up Next has five **extras** of its own (Up Next Studio, **Autoplay** tab): Bedtime with Stop after this, Season progress, Rate what you watched, Spoiler-safe and the premiere / finale mark.
+Two more switches work with the drawn layouts (Studio, **Behaviour** tab, both off by default): **Time saved this season** adds how much Skippy has skipped in the season you are watching, and **Scene after the credits** says when something follows the credits and skips to it. Up Next has five **extras** of its own (Up Next Studio, **Autoplay** tab): Bedtime with Stop after next, Season progress, Rate what you watched, Spoiler-safe and the premiere / finale mark.
 
 Every layout but Card has three forms: **Full** mode shows the large one, **Compact Full** the small one, and **Minimal** the smallest (the Skip button and how far the segment is, built like its family). Only the Card layout keeps the classic Minimal chip and its plate styles. **Layout look** gives them one of the looks of the skin Aeon Fuse: Fused Glass Dark, Fused Glass Frost (the default), Fused Glass Clear, Fused Glass style, Aeon or Aeon Glass. After those come fourteen looks of their own: Neon, Paper, Sunset, Ocean, Brutal, Terminal, Wireframe, Luxe, Pastel, Gloss, Mono, VHS, High contrast and OLED night. **Where you'll land** and **Filmstrip** take their frames from the video's thumbnails (a `.bif` file or a `.trickplay` folder next to it). Paper, Brutal and Pastel have a light card with dark text; in the layouts that sit straight on the video (Dial, Cinema band, Float) their text turns light. All looks use the font of the active skin.
 
@@ -832,7 +832,7 @@ Skippy assigns each option a **visibility level** (Basic through Expert) for Kod
 | next_episode_popup_picture | Standard, Custom style: which picture: Episode picture (default), Poster, Poster and episode (side by side at one height, round corners), Fanart behind the popup, Fanart and poster, or Fanart and episode |
 | next_episode_popup_countdown | Standard, Custom style: show **Episode ends in …** (default on) |
 | next_episode_popup_progress | Standard, Custom style: show the progress bar (default on) |
-| next_canvas_extra_* | Up Next Studio, Autoplay tab (stored values, no row on the settings page): `bedtime` (end time + **Stop after this**), `season` (season progress), `rate` (stars for what you watched), `spoiler` (hide picture, title and plot of an unwatched episode), `mark` (premiere / finale), each default off |
+| next_canvas_extra_* | Up Next Studio, Autoplay tab (stored values, no row on the settings page): `bedtime` (end time + **Stop after next**), `season` (season progress), `rate` (stars for what you watched), `spoiler` (hide picture, title and plot of an unwatched episode), `mark` (premiere / finale), each default off |
 | next_episode_popup_focus | Advanced, Custom style: button focused first, **Play now** or **Close** (default Play now) |
 
 | Category: | Segment Marker |

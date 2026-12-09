@@ -37,7 +37,7 @@ PROBE_W = 520  # at 720p; the 1080i file has 780
 ID_SKIP = 3210  # the two buttons keep the ids of the other skip dialog files
 ID_CLOSE = 3220
 ID_MORE = 3230  # a third button (Up Next: Play a later one); unseen until a design places it
-ID_LAST = 3240  # a fourth button (Up Next: Stop after this); unseen until a design places it
+ID_LAST = 3240  # a fourth button (Up Next: Stop after next); unseen until a design places it
 BUTTON_IDS = {"skip": ID_SKIP, "close": ID_CLOSE, "more": ID_MORE, "last": ID_LAST}
 # places that take the focus but draw nothing themselves (Up Next: the cards of the Queue)
 HOT_IDS = {"q1": 3251, "q2": 3252, "q3": 3253, "rate": 3254}

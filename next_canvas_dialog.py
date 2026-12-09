@@ -557,7 +557,7 @@ class NextCanvasDialog(base.NextEpisodeDialog):
             self._nc_was = cv.ID_SKIP
             self._follow_focus()
         elif cid == cv.ID_LAST:
-            # Stop after this: play it, and ask nothing when it ends
+            # Stop after next: play it, and ask nothing when it ends
             self.next_episode["last_one"] = True
             self._play_card(self._nc_card)
         elif name.startswith("q"):

@@ -2,7 +2,7 @@
 """The extras a user can switch on, put into any drawn design after it is built (mockups of round 5).
 
 A design knows nothing of them: ``apply`` makes room in its drawing and sets the parts there: lines over the
-buttons (when an episode ends, the season, rating stars, time saved), a Stop after this button, a premiere or
+buttons (when an episode ends, the season, rating stars, time saved), a Stop after next button, a premiere or
 finale mark, and in the small forms a few words after the time. Values are the design's own (1920 x 1080 screen),
 before it is placed. No Kodi needed.
 """
@@ -28,7 +28,7 @@ class Extras:
 
     rows: tuple = ()  # Full: ``("text", words)`` | ``("season", states, words)`` | ``("stars", question, hint)``
     mark: str = ""  # premiere or finale
-    stop: str = ""  # the label of the Stop after this button
+    stop: str = ""  # the label of the Stop after next button
     suffix: str = ""  # Compact and Minimal: the words after the time
     short: str = ""  # a square button with one word on it: that word instead
     stars: int = -1  # the rating shown, 0 to 5; -1 none

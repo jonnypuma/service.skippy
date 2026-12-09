@@ -144,7 +144,7 @@ def _handle(
         return IDLE_TICK
     last_one = getattr(monitor, "next_episode_last_one", "")
     if isinstance(last_one, str) and last_one and last_one == video:
-        return IDLE_TICK  # the user said Stop after this
+        return IDLE_TICK  # the user said Stop after next
     if playback_type == "movie":
         if not addon_get_bool(addon, KEY_MOVIES, True):
             return IDLE_TICK
@@ -645,7 +645,7 @@ def _start_next(monitor, state, addon, *, autoplayed=False) -> bool:
         state.failed = True
         return False
     state.started = True
-    # Stop after this: nothing is offered when the episode just started ends
+    # Stop after next: nothing is offered when the episode just started ends
     monitor.next_episode_last_one = (state.next_item.get("file") or "") if state.next_item.get("last_one") else ""
     _chain_for(monitor).autoplay_pending = bool(autoplayed)
     log("Next episode: started %s" % episode_label(state.next_item))

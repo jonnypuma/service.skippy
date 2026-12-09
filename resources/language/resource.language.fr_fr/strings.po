@@ -4720,8 +4720,8 @@ msgid "How was %s?"
 msgstr "Comment était %s ?"
 
 msgctxt "#49257"
-msgid "Stop after this"
-msgstr "Arrêter après celui-ci"
+msgid "Stop after next"
+msgstr "Arrêter après le suivant"
 
 msgctxt "#49258"
 msgid "Ends at %s"
@@ -4804,8 +4804,8 @@ msgid "Extra: Bedtime"
 msgstr "Extra : Heure du coucher"
 
 msgctxt "#49278"
-msgid "Says when the next episode would end and adds a Stop after this button: play it, then ask nothing more."
-msgstr "Indique quand finirait l'épisode suivant et ajoute « Arrêter après celui-ci » : le lire, puis ne plus rien demander."
+msgid "Says when the next episode would end and adds a Stop after next button: play it, then ask nothing more."
+msgstr "Indique quand finirait l'épisode suivant et ajoute « Arrêter après le suivant » : le lire, puis ne plus rien demander."
 
 msgctxt "#49279"
 msgid "Extra: Season progress"

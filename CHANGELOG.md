@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.36.6] - 2026-12-09
+
+### Changed
+
+- **Up Next's Stop after this button is now called Stop after next**, in all languages: it plays the next episode and stops when that one ends, so the old name suggested the wrong episode.
+
 ## [8.36.5] - 2026-12-09
 
 ### Fixed

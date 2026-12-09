@@ -1,6 +1,6 @@
 <addon id="service.skippy"
        name="Skippy - Video Segment Skipper"
-       version="8.36.5"
+       version="8.36.6"
        provider-name="Skippy-McSkipface">
        
     <requires>
@@ -44,7 +44,8 @@
         <platform>all</platform>
         <license>MIT</license>
         <source>https://github.com/jonnypuma/service.skippy</source>
-        <news>v8.36.5: Up Next comes back after a rewind, as the skip dialogs do.
+        <news>v8.36.6: Up Next's Stop after this button is now called Stop after next.
+v8.36.5: Up Next comes back after a rewind, as the skip dialogs do.
 v8.36.4: A dismissed skip dialog no longer comes back when the online segments arrive after the file's own chapters.
 v8.36.3: Saved skip presets keep every Studio option; Poster card is a drawn design (every option works); smooth progress and card opacity for all designs; Gold bar colour.
 v8.36.2: All dialog look options live in the Studios (settings pages keep behaviour); Up Next Studio saves and presets fixed, preset wall; saved presets first.

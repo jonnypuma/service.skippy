@@ -238,8 +238,8 @@ def apply(addon, texts, design, facts, episode, revealed=False, still_watching=F
             rows.append(("stars", get_localized(addon, 49256, "How was %s?") % what, get_localized(addon, 49255, "Up to rate")))
             extras.small_stars = True
         if "bedtime" in wanted:
-            # Stop after this needs nothing to be known; the end time needs the next episode's running time
-            extras.stop = get_localized(addon, 49257, "Stop after this")
+            # Stop after next needs nothing to be known; the end time needs the next episode's running time
+            extras.stop = get_localized(addon, 49257, "Stop after next")
             if runtime:
                 end = clock(now + datetime.timedelta(seconds=current.get("remaining", 0) + runtime), twelve)
                 rows.append(("text", "%s · %s" % (get_localized(addon, 49258, "Ends at %s") % ("[B]%s[/B]" % end),
