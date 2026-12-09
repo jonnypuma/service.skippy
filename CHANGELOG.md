@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.36.5] - 2026-12-09
+
+### Fixed
+
+- **Up Next now comes back after a rewind, like the skip dialogs.** Jumping back more than the Rewind threshold (8 s by default) while the Up Next prompt is due asks again, even when it was closed or Watch credits was chosen. Before, it came back only when you went back to before its window. A seek made while paused counts when play resumes; a next episode that has already started is left alone.
+
 ## [8.36.4] - 2026-12-09
 
 ### Fixed

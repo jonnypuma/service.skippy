@@ -50,6 +50,7 @@ from next_episode_state import (
     NextEpisodeState,
     in_prompt_window,
     popup_span,
+    rearm_after_rewind,
     rearm_if_before_window,
     reset_guard,
     window_start,
@@ -179,6 +180,8 @@ def _handle(
     credits = _credits_start(monitor, addon, total, state)
     if rearm_if_before_window(state, current_time, total, lead, credits):
         log("Next episode: playhead is before the window again - prompt re-armed")
+    if _rewound(ctx, monitor, state, addon, current_time):
+        log("Next episode: rewound past the rewind threshold - prompt re-armed")
     if not in_prompt_window(current_time, total, lead, credits):
         # Out of the window (seeked back, or the last second of the file): a prompt the skin
         # draws goes away, as the popup does, which plays the next episode at the very end
@@ -396,6 +399,25 @@ def _state_for(monitor, video) -> NextEpisodeState:
         monitor.next_episode_state = state
         begin_episode(_chain_for(monitor), carried=carried)
     return state
+
+
+def _rewound(ctx, monitor, state, addon, current_time) -> bool:
+    """Same rule as the skip dialogs (service_loop_nested): a rewind beyond the threshold while playing,
+    not the playhead lagging behind a seek Skippy itself just made."""
+    try:
+        paused = bool(xbmc.getCondVisibility("Player.Paused"))
+    except Exception:
+        paused = False
+    try:
+        from service_skip_seek_property import skippy_seek_grace_active
+
+        if skippy_seek_grace_active(monitor):
+            state.rewind_mark = None  # start over from where the seek lands
+            return False
+    except Exception:
+        pass
+    threshold = addon_get_int(addon, "rewind_threshold_seconds", 8, minimum=2, maximum=30)
+    return rearm_after_rewind(state, current_time, threshold, playing=not paused)
 
 
 def _note_progress(state, current_time, total) -> None:

@@ -280,8 +280,8 @@ msgid "Configurable overlap detection to help avoid redundant or conflicting ski
 msgstr "Detección de solapamientos para evitar saltos repetidos o contradictorios"
 
 msgctxt "#31017"
-msgid "If playback jumps backward more than this threshold, skip prompts will reset. Helps avoid false triggers from buffering or auto-rewind addons."
-msgstr "Si la reproducción retrocede más que este umbral, los avisos de salto se restablecen. Ayuda a evitar activaciones falsas por el almacenamiento en búfer o por complementos que rebobinan automáticamente."
+msgid "If playback jumps backward more than this threshold, skip prompts and Up Next will reset. Helps avoid false triggers from buffering or auto-rewind addons."
+msgstr "Si la reproducción retrocede más que este umbral, los avisos de salto y Up Next se restablecen. Ayuda a evitar activaciones falsas por el almacenamiento en búfer o por complementos que rebobinan automáticamente."
 
 msgctxt "#31018"
 msgid "Show a notification if no readable sidecar (.edl or chapters.xml) is found for the current episode."

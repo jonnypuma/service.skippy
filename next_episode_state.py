@@ -76,6 +76,8 @@ class NextEpisodeState:
     remote: bool = False
     # The prompt while the skin draws it (``next_episode_skin.SkinPrompt``), else None.
     skin_prompt: Optional[object] = None
+    # The playhead on the last tick that was playing (not paused), for the rewind rule (8.36.5).
+    rewind_mark: Optional[float] = None
 
 
 def reset_guard(state) -> None:
@@ -149,6 +151,29 @@ def rearm_if_before_window(
     state.started = False
     state.failed = False
     reset_guard(state)
+    return changed
+
+
+def rearm_after_rewind(state, current_time, threshold, playing=True) -> bool:
+    """The skip dialogs' rule: a jump back of more than ``threshold`` seconds (the Rewind threshold setting)
+    while playing asks again. A dismissed prompt, or Watch credits, is forgotten; a next episode already
+    started is not. A seek made while paused counts once play resumes."""
+    try:
+        now = float(current_time)
+    except (TypeError, ValueError):
+        return False
+    if not playing:
+        return False
+    before = state.rewind_mark
+    state.rewind_mark = now
+    if before is None or before - now <= float(threshold):
+        return False
+    changed = state.dismissed or state.after_credits
+    state.dismissed = False
+    state.after_credits = False
+    state.last_prompt_mono = 0.0
+    if changed:
+        state.skin_prompt = None  # a prompt the skin drew starts over
     return changed
 
 
