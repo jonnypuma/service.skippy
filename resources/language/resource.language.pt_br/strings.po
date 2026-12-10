@@ -4082,8 +4082,8 @@ msgid "Progress style"
 msgstr "Estilo do progresso"
 
 msgctxt "#49112"
-msgid "How the time left is shown. The design's own: a line, a ring, a tile or a timeline, as drawn. Circle and Fill move the line of Stack card, Corner slab and Cinema band into the Skip button."
-msgstr "Como o tempo restante é mostrado. O do layout: uma linha, um anel, um bloco ou uma linha do tempo, como desenhado. Círculo e Preenchimento levam a linha de Cartão empilhado, Placa de canto e Faixa de cinema para o botão Pular."
+msgid "How the time left is shown. The design's own: a line, a ring, a tile or a timeline, as drawn. Circle and Fill move the line into the Skip button (a ring in its icon place, or the button fills). Designs that cannot draw them show them greyed."
+msgstr "Como o tempo restante é mostrado. O do layout: uma linha, um anel, um bloco ou uma linha do tempo, como desenhado. Círculo e Preenchimento levam a linha para o botão Pular (um anel no lugar do ícone, ou o botão se preenche). Os designs que não podem desenhá-los os mostram em cinza."
 
 msgctxt "#49113"
 msgid "Line"
@@ -4908,3 +4908,35 @@ msgstr "Perguntar após pular em (episódios)"
 msgctxt "#49307"
 msgid "Ask only once you have skipped the same segment type by hand in this many different episodes of a show (or plays of a film), 1 to 10."
 msgstr "Perguntar só depois de pular à mão o mesmo tipo de segmento em tantos episódios diferentes de uma série (ou reproduções de um filme), de 1 a 10."
+
+msgctxt "#49308"
+msgid "Skip button says"
+msgstr "O botão Pular diz"
+
+msgctxt "#49309"
+msgid "What the Skip button says. Auto: Skip and the type, or Skip alone where the design already names the type in its heading or top line. Skip: always Skip alone. Skip + Type: always with the type."
+msgstr "O que o botão Pular diz. Auto: Pular e o tipo, ou só Pular quando o design já nomeia o tipo no título ou na linha de cima. Pular: sempre só Pular. Pular + tipo: sempre com o tipo."
+
+msgctxt "#49310"
+msgid "Not used by this design: whatever you choose here, it looks the same."
+msgstr "Não usado por este design: o que você escolher aqui, fica igual."
+
+msgctxt "#49311"
+msgid "Applies while Accent colour is Auto: it decides where that colour comes from (the segment type, the look or gold)."
+msgstr "Vale enquanto Cor de destaque está em Auto: decide de onde vem essa cor (o tipo de segmento, a aparência ou o dourado)."
+
+msgctxt "#49312"
+msgid "Applies with the Overlay Square or Round."
+msgstr "Vale com a sobreposição Quadrada ou Redonda."
+
+msgctxt "#49313"
+msgid "For Kodi's own dialog: choose Style Native to use it."
+msgstr "Para o diálogo do próprio Kodi: escolha o estilo Nativo para usar."
+
+msgctxt "#49314"
+msgid "Greyed choices are not drawn by this design."
+msgstr "As opções em cinza não são desenhadas por este design."
+
+msgctxt "#49315"
+msgid "Loading…"
+msgstr "Carregando…"

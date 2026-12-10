@@ -4088,8 +4088,8 @@ msgid "Progress style"
 msgstr "Förloppsstil"
 
 msgctxt "#49112"
-msgid "How the time left is shown. The design's own: a line, a ring, a tile or a timeline, as drawn. Circle and Fill move the line of Stack card, Corner slab and Cinema band into the Skip button."
-msgstr "Hur återstående tid visas. Layoutens egen: en linje, en ring, en bricka eller en tidslinje, som ritat. Cirkel och Fyllning flyttar linjen i Staplat kort, Hörnplatta och Bioband in i Hoppa över-knappen."
+msgid "How the time left is shown. The design's own: a line, a ring, a tile or a timeline, as drawn. Circle and Fill move the line into the Skip button (a ring in its icon place, or the button fills). Designs that cannot draw them show them greyed."
+msgstr "Hur återstående tid visas. Layoutens egen: en linje, en ring, en bricka eller en tidslinje, som ritat. Cirkel och Fyllning flyttar linjen in i Hoppa över-knappen (en ring i ikonens plats, eller så fylls knappen). Designer som inte kan rita dem visar dem gråa."
 
 msgctxt "#49113"
 msgid "Line"
@@ -4914,3 +4914,35 @@ msgstr "Fråga efter hopp i (avsnitt)"
 msgctxt "#49307"
 msgid "Ask only once you have skipped the same segment type by hand in this many different episodes of a show (or plays of a film), 1 to 10."
 msgstr "Fråga först när du har hoppat över samma segmenttyp manuellt i så många olika avsnitt av en serie (eller uppspelningar av en film), 1 till 10."
+
+msgctxt "#49308"
+msgid "Skip button says"
+msgstr "Hoppa över-knappen visar"
+
+msgctxt "#49309"
+msgid "What the Skip button says. Auto: Skip and the type, or Skip alone where the design already names the type in its heading or top line. Skip: always Skip alone. Skip + Type: always with the type."
+msgstr "Vad Hoppa över-knappen visar. Auto: Hoppa över och typen, eller bara Hoppa över där designen redan nämner typen i rubriken eller översta raden. Hoppa över: alltid bara Hoppa över. Hoppa över + typ: alltid med typen."
+
+msgctxt "#49310"
+msgid "Not used by this design: whatever you choose here, it looks the same."
+msgstr "Används inte av den här designen: vad du än väljer här ser det likadant ut."
+
+msgctxt "#49311"
+msgid "Applies while Accent colour is Auto: it decides where that colour comes from (the segment type, the look or gold)."
+msgstr "Gäller medan Accentfärg är Auto: den bestämmer var färgen kommer ifrån (segmenttypen, utseendet eller guld)."
+
+msgctxt "#49312"
+msgid "Applies with the Overlay Square or Round."
+msgstr "Gäller med överlägget Fyrkantig eller Rund."
+
+msgctxt "#49313"
+msgid "For Kodi's own dialog: choose Style Native to use it."
+msgstr "För Kodis egen dialog: välj stilen Inbyggd för att använda den."
+
+msgctxt "#49314"
+msgid "Greyed choices are not drawn by this design."
+msgstr "Gråa val ritas inte av den här designen."
+
+msgctxt "#49315"
+msgid "Loading…"
+msgstr "Läser in…"

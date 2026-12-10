@@ -41,9 +41,9 @@ def _item_label(addon, name, builtin, current):
     return ("✓ " + label) if name == current else label
 
 
-def prompt_save_preset(addon, draft, suggested=""):
-    """Ask for a name and store the draft as a user preset."""
-    _save_current(addon, draft, suggested)
+def prompt_save_preset(addon, draft, suggested=None):
+    """Ask for a name and store the draft as a user preset (the name of the saved preset it came from is offered)."""
+    _save_current(addon, draft, sp.suggested_name(draft) if suggested is None else suggested)
 
 
 def _save_current(addon, draft, suggested=""):
@@ -63,6 +63,8 @@ def _save_current(addon, draft, suggested=""):
         ):
             return
     ok, _err = sp.save_user_preset(name, draft)
+    if ok:
+        sp.remember_preset(name)
     notify_skippy(
         addon,
         _loc(addon, 46020, "Preset saved: %s", name)
@@ -164,9 +166,10 @@ def _import_presets(addon):
     )
 
 
-def present_preset_menu(addon, draft):
-    """Pick / save / delete. Returns the applied preset's name, else None."""
-    presets = sp.list_presets()
+def present_preset_menu(addon, draft, card=True):
+    """Pick / save / delete. Returns the applied preset's name, else None (``card=False``: without the classic
+    card's presets, as in the Skip Studio)."""
+    presets = sp.list_presets(card)
     current = sp.detect_preset(draft)
     items = [_item_label(addon, n, b, current) for n, _v, b in presets]
     names = [n for n, _v, _b in presets]
@@ -185,7 +188,7 @@ def present_preset_menu(addon, draft):
     if pick < 0:
         return None
     if pick == save_idx:
-        _save_current(addon, draft, current or "")
+        _save_current(addon, draft, sp.suggested_name(draft))
         return None
     if delete_idx is not None and pick == delete_idx:
         _delete_saved(addon)
@@ -198,6 +201,7 @@ def present_preset_menu(addon, draft):
         return None
     name, values, _builtin = presets[pick]
     sp.apply_preset(draft, values)
+    sp.remember_preset(name)
     return name
 
 

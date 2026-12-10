@@ -358,6 +358,7 @@ _MODE_VISIBILITY = {
     "skip_canvas_outline": _ANY,
     "skip_canvas_background": _ANY,
     "skip_canvas_bar_edges": _ANY,
+    "skip_canvas_skip_label": _ANY,
     "skip_canvas_time": _ANY,
     "skip_canvas_saved": _ANY,
     "skip_canvas_scene": _ANY,
@@ -476,6 +477,7 @@ STUDIO_ONLY_SKIP = (
     "skip_canvas_saved", "skip_canvas_scene", "skip_canvas_outline", "skip_canvas_text_shadow", "skip_canvas_text_size",
     "skip_canvas_zoom", "skip_canvas_accent", "skip_canvas_progress", "skip_canvas_overlay_gradient", "skip_canvas_focus",
     "skip_canvas_distance", "skip_canvas_place", "skip_canvas_background", "skip_canvas_bar_edges", "skip_canvas_gradient",
+    "skip_canvas_skip_label",
     "compact_full_combined", "skip_dialog_font_color", "skip_dialog_all_caps", "skip_card_enabled", "skip_card_style",
     "skip_card_opacity", "show_progress_bar", "progress_bar_countdown", "progress_bar_style", "progress_bar_height",
     "smooth_progress_bar", "skip_dialog_position", "button_focus_style", "skip_button_format", "skip_duration_format",
@@ -875,6 +877,8 @@ def main():
                       [("49052", "None"), ("49039", "Fanart"), ("49228", "Colour")])
     labelenum_setting(g, "skip_canvas_bar_edges", 1, "49230", "49233", "Straight",
                       [("49231", "Straight"), ("49076", "Rounded")])
+    labelenum_setting(g, "skip_canvas_skip_label", 1, "49308", "49309", "Auto",
+                      [("49224", "Auto"), ("40000", "Skip"), ("30111", "SkipType")])
     labelenum_setting(g, "skip_canvas_gradient", 1, "49118", "49119", "Auto",
                       [("49120", "Auto"), ("49121", "Vertical"), ("49122", "Horizontal"), ("49123", "Radial")])
     bool_setting(

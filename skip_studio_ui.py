@@ -18,10 +18,12 @@ import threading
 import xbmcvfs
 
 import skip_canvas as cv
+import skip_design_caps as caps
 import skip_dialog_customize_ui as base
 import skip_dialog_presets as sp
 import skip_layouts
 import skip_studio as st
+import studio_busy
 from skip_preset_wall import MANAGE, PARTS, preset_tile, show_preset_wall
 from settings_utils import get_localized
 from skip_dialog_appearance import (
@@ -35,25 +37,29 @@ KICKER = "SKIPPY · CUSTOMIZE"
 
 # The rows of each tab, as the row ids of the classic screen. A row shows only while it applies
 # (the mode, the layout, what is switched on); a tab holds at most ``st.ROWS`` of them.
+# The rows of the classic card, which the Studio no longer has (8.36.7): their settings keep their values.
+CARD_ROWS = frozenset((base.ID_CARD, base.ID_FONT, base.ID_FOCUS_STYLE, base.ID_HIDE_CLOSE, base.ID_HIDE_ICONS,
+                       base.ID_FOCUS_FRAME, base.ID_COMBINED, base.ID_PLATE, base.ID_MIN_FORMAT, base.ID_MIN_POSITION,
+                       base.ID_HEIGHT, base.ID_PROGRESS_STYLE, base.ID_PROGRESS, base.ID_ALL_CAPS, base.ID_HIDE_ENDING,
+                       base.ID_SKIP_FORMAT))
+# 8.36.7: the rows of the classic card (and its presets) are gone: every design is a drawn one. The card's rows
+# stay in the classic Customize screen underneath for a dialog still set to it, which the Studio turns into Stack.
 TAB_ROWS = (
     # Look
-    (base.ID_STYLE, base.ID_PRESET, base.ID_LAYOUT, base.ID_MODE, base.ID_PREVIEW_TYPE, base.ID_LOOK, base.ID_CORNERS, base.ID_CV_BACKGROUND, base.ID_OVERLAY, base.ID_CV_GRADIENT,
-     base.ID_CV_GRADIENT_TYPE, base.ID_CV_PROGRESS, base.ID_CV_BAR_EDGES, base.ID_CV_ACCENT, base.ID_BAR_COLOR, base.ID_CARD, base.ID_OPACITY,
-     base.ID_PLATE),
+    (base.ID_STYLE, base.ID_PRESET, base.ID_LAYOUT, base.ID_MODE, base.ID_PREVIEW_TYPE, base.ID_LOOK, base.ID_CORNERS,
+     base.ID_CV_BACKGROUND, base.ID_OVERLAY, base.ID_CV_GRADIENT, base.ID_CV_GRADIENT_TYPE, base.ID_CV_PROGRESS,
+     base.ID_CV_BAR_EDGES, base.ID_CV_ACCENT, base.ID_BAR_COLOR, base.ID_OPACITY),
     # Layout
-    (base.ID_POSITION, base.ID_MIN_POSITION, base.ID_CV_DISTANCE, base.ID_CV_ZOOM, base.ID_CV_KICKER,
-     base.ID_CV_NESTED, base.ID_OVERLAP),
+    (base.ID_POSITION, base.ID_CV_DISTANCE, base.ID_CV_ZOOM, base.ID_CV_KICKER, base.ID_CV_NESTED),
     # Text
-    (base.ID_SKIP_FORMAT, base.ID_CV_TIME, base.ID_DURATION_FORMAT, base.ID_DURATION_CONTENT, base.ID_HIDE_ENDING, base.ID_MIN_FORMAT,
-     base.ID_ALL_CAPS, base.ID_FONT, base.ID_CV_TEXT_SIZE, base.ID_CV_OUTLINE, base.ID_CV_SHADOW),
+    (base.ID_CV_SKIP_LABEL, base.ID_CV_TIME, base.ID_DURATION_FORMAT, base.ID_DURATION_CONTENT, base.ID_CV_TEXT_SIZE,
+     base.ID_CV_OUTLINE, base.ID_CV_SHADOW),
     # Buttons
-    (base.ID_FOCUS_STYLE, base.ID_CV_CLOSE, base.ID_HIDE_CLOSE, base.ID_CV_ICONS, base.ID_HIDE_ICONS, base.ID_FOCUS_FRAME,
-     base.ID_COMBINED, base.ID_CV_FOCUS),
+    (base.ID_CV_CLOSE, base.ID_CV_ICONS, base.ID_CV_FOCUS),
     # Motion
     (base.ID_APPEAR, base.ID_LEAVE, base.ID_PULSE),
-    # Behaviour
-    (base.ID_PROGRESS, base.ID_COUNTDOWN, base.ID_PROGRESS_STYLE, base.ID_HEIGHT, base.ID_SMOOTH, base.ID_CV_SAVED,
-     base.ID_CV_SCENE) + base.NATIVE_ROW_IDS,
+    # Behaviour: what the bar does, the extras, the segments; then Kodi's own dialog (Style Native)
+    (base.ID_COUNTDOWN, base.ID_SMOOTH, base.ID_CV_SAVED, base.ID_CV_SCENE, base.ID_OVERLAP) + base.NATIVE_ROW_IDS,
 )
 # Rows that are a yes / no: drawn as a toggle.
 TOGGLE_ROWS = frozenset((
@@ -72,6 +78,7 @@ SEG_ROWS = {
     base.ID_CV_OUTLINE: ("skip_canvas_outline", base.OUTLINE_NAMES, "Medium"),
     base.ID_CV_BACKGROUND: ("skip_canvas_background", base.BACKGROUND_NAMES, "None"),
     base.ID_CV_BAR_EDGES: ("skip_canvas_bar_edges", base.BAR_EDGE_NAMES, "Straight"),
+    base.ID_CV_SKIP_LABEL: ("skip_canvas_skip_label", base.SKIP_LABEL_NAMES, "Auto"),
     base.ID_STYLE: ("skip_dialog_type", base.STYLE_NAMES, "Custom"),
     base.ID_NATIVE_FORMAT: ("native_skip_format", base.NATIVE_FORMAT_NAMES, "Skip + Type"),
     base.ID_NATIVE_DUR_FORMAT: ("native_duration_format", base.NATIVE_DUR_FORMAT_NAMES, "1m30s"),
@@ -84,7 +91,15 @@ WHY = {
     "card": (49159, "For the classic Card only; the design in use does not have it."),
     "soon": (49160, "Not built for the drawn designs yet."),
     "other": (49163, "Not used with the choices made on this screen."),
+    # 8.36.7: what the drawn design in use does not draw (skip_design_caps), and rows that wait on another
+    "design": (49310, "Not used by this design: whatever you choose here, it looks the same."),
+    "accent": (49311, "Applies while Accent colour is Auto: it decides where that colour comes from (the segment type, "
+                      "the look or gold)."),
+    "overlay": (49312, "Applies with the Overlay Square or Round."),
+    "native": (49313, "For Kodi's own dialog: choose Style Native to use it."),
 }
+GREYED_NOTE = (49314, "Greyed choices are not drawn by this design.")
+DEAD_INK = "59FFFFFF"  # a choice the design does not draw: its name, faint
 DRAWN_ROWS = frozenset(base.CANVAS_ROW_IDS + (base.ID_LOOK, base.ID_BAR_COLOR, base.ID_OVERLAY, base.ID_APPEAR, base.ID_LEAVE,
                                               base.ID_PULSE))
 # Progress: the four choices of the mockup. Line is the design's own way; Off hides it.
@@ -97,7 +112,7 @@ SLIDER_ROWS = {
 }
 # The preview plays: the dialog comes, counts down this many seconds (as fast as the clock), leaves, and
 # after a short rest comes again.
-PLAY_SECONDS, PLAY_REST_MS, PLAY_STEP_MS = 9, 900, 250
+PLAY_SECONDS, PLAY_REST_MS, PLAY_STEP_MS, PLAY_SMOOTH_MS = 9, 900, 250, 40
 PLACE_STRING_FIRST = 49138  # the nine places, in the order of skip_canvas.PLACES
 # The names the mockup gives a few rows (the classic screen has longer ones)
 ROW_NAMES = {
@@ -131,7 +146,8 @@ ROW_KEYS = {
     base.ID_NATIVE_FORMAT: "native_skip_format", base.ID_NATIVE_DURATION: "native_show_duration",
     base.ID_NATIVE_DUR_FORMAT: "native_duration_format", base.ID_NATIVE_FOCUS: "native_default_focus",
     base.ID_NATIVE_CLOSE: "native_auto_close", base.ID_NATIVE_JUMP: "native_show_jump_hint",
-    base.ID_CV_BACKGROUND: "skip_canvas_background", base.ID_CV_BAR_EDGES: "skip_canvas_bar_edges", base.ID_CARD: "skip_card_style", base.ID_OPACITY: "skip_card_opacity",
+    base.ID_CV_BACKGROUND: "skip_canvas_background", base.ID_CV_BAR_EDGES: "skip_canvas_bar_edges",
+    base.ID_CV_SKIP_LABEL: "skip_canvas_skip_label", base.ID_CARD: "skip_card_style", base.ID_OPACITY: "skip_card_opacity",
     base.ID_HIDE_ENDING: "hide_ending_text", base.ID_FONT: "skip_dialog_font_color",
     base.ID_OVERLAP: "skip_overlapping_segments", base.ID_ALL_CAPS: "skip_dialog_all_caps",
     base.ID_PROGRESS: "show_progress_bar", base.ID_COUNTDOWN: "progress_bar_countdown",
@@ -192,6 +208,13 @@ def tab_rows(draft) -> list:
     return [[cid for cid in ids if cid in shown] for ids in TAB_ROWS]
 
 
+def drop_card(draft) -> None:
+    """8.36.7: the classic card is gone from the Studio: a draft still on it (a stored dialog, a saved preset of
+    the card) is the Stack card, which is what it looks like most. Kodi's own dialog (Style Native) stays."""
+    if draft is not None and base.draft_layout(draft) is None:
+        draft[skip_layouts.KEY_LAYOUT] = skip_layouts.DEFAULT_LAYOUT
+
+
 def is_native(draft) -> bool:
     return str((draft or {}).get("skip_dialog_type") or "Custom") == "Native"
 
@@ -224,15 +247,13 @@ def tab_rows_all(draft) -> list:
             if cid == base.ID_STYLE:
                 why = ""
             elif cid in base.NATIVE_ROW_IDS:
-                why = "" if cid in natives else "other"
+                why = "" if cid in natives else ("native" if not native else "other")
             elif native:
                 why = "other"  # Kodi's own dialog: only the style and its own rows apply
             elif cid in live:
-                why = ""
+                why = caps.reason(draft, cid) if drawn else ""  # what the drawn design does not draw (8.36.7)
             elif cid in DRAWN_ROWS:
                 why = "drawn" if layout is None else "other"
-            elif cid == base.ID_PROGRESS and drawn:
-                continue  # Off is one of the four choices of Progress there
             else:
                 why = "card" if layout is not None else "other"
             rows.append((cid, why))
@@ -317,6 +338,8 @@ def look_tile(code, resolution) -> dict:
 
 
 class SkipStudio(base.SkipDialogCustomize):
+    CARD_PRESETS = False  # the presets of the classic card are not offered here (8.36.7)
+
     def __init__(self, *args, **kwargs):
         super(SkipStudio, self).__init__(*args, **kwargs)
         self._tab = 0
@@ -328,6 +351,12 @@ class SkipStudio(base.SkipDialogCustomize):
         self._props = {}  # what is written on the window: a property is only set when it changes
         self._title = None  # (control, text) of the large title
         self._about_for = None
+        drop_card(self._draft)
+        drop_card(self._original)  # Reset goes back to what is stored, as the Studio shows it
+        try:
+            sp.remember_preset(sp.detect_preset(self._draft) or "")  # saving again offers its name
+        except Exception:
+            pass
 
     # ----------------------------------------------------------------- set-up
     def onInit(self):
@@ -336,6 +365,7 @@ class SkipStudio(base.SkipDialogCustomize):
         import time
 
         marks = [("start", time.time())]
+        self.setProperty("st_loading", get_localized(self.addon, 49315, "Loading…"))  # the capsule shown until drawn
         asked = getattr(self, "_skin_resolution", None)
         locked = reconcile_window_xml_skin_resolution(self, asked, control_ids=(FULL_SKIP_PROBE_ID,))
         marks.append(("resolution", time.time()))
@@ -364,8 +394,12 @@ class SkipStudio(base.SkipDialogCustomize):
         # a drawn design is not drawn standing still here: the thread started below plays it at once, and two
         # drawings one after the other showed as a blink
         self._opening = True
-        self.refresh_mockup()
-        self._opening = False
+        try:
+            self.refresh_mockup()
+        finally:
+            self._opening = False
+            studio_busy.hide()  # drawn: the spinner shown while it opened goes
+            self.setProperty("st_ready", "true")  # and the Studio's own Loading capsule (8.36.7)
         marks.append(("rows and preview", time.time()))
         self._focus(st.row_id(0))
         self._update_about()
@@ -409,15 +443,21 @@ class SkipStudio(base.SkipDialogCustomize):
                         continue  # a choice changed meanwhile: play the new one
                     canvas.draw(options, texts, animate=True)
                 self.setProperty("cv_mock_ready", "true")
-                steps = int(PLAY_SECONDS * 1000 / PLAY_STEP_MS)
+                # 8.36.7: the bar runs as the dialog's will. Smooth: it glides (a frame every 40 ms); off: it moves
+                # on whole steps, about once a second, as on a segment of a minute or two. Countdown: it empties.
+                smooth = bool(self._draft.get("smooth_progress_bar", True))
+                countdown = bool(self._draft.get("progress_bar_countdown", False))
+                step_ms = PLAY_SMOOTH_MS
+                steps = int(PLAY_SECONDS * 1000 / step_ms)
                 for step in range(steps + 1):
-                    if rest(PLAY_STEP_MS):
+                    if rest(step_ms):
                         return
                     if getattr(self, "_mock_show", None) is not show:
                         break  # the preview was drawn again for a new choice; it stands still until the next round
                     left = PLAY_SECONDS * (1.0 - step / float(steps))
+                    done = step / float(steps) if smooth else int(step * step_ms / 1000.0) / float(PLAY_SECONDS)
                     with self._mock_lock():
-                        canvas.set_percent(100.0 * step / steps)
+                        canvas.set_percent(100.0 * ((1.0 - done) if countdown else done))
                         cvd.tick(canvas, heading, kicker, "%d:%02d" % divmod(int(round(left)), 60), left)
                     self.setProperty("cv_mock_pulse", "true" if options.pulse and left <= cv.PULSE_SECONDS else "")
                 else:
@@ -521,6 +561,7 @@ class SkipStudio(base.SkipDialogCustomize):
         self._draw()
 
     def refresh_mockup(self):
+        drop_card(self._draft)
         # the preview of a drawn design always has a segment inside another, so that the Nested line
         # switch shows what it does; the classic card follows the overlap setting, as before
         self._preview_nested = True if self._is_canvas() else None
@@ -532,13 +573,15 @@ class SkipStudio(base.SkipDialogCustomize):
     def _open_preset_menu(self):
         """OK on the Preset row: the preset wall. Its last tile opens the list that saves, deletes,
         exports and imports presets."""
-        chosen = show_preset_wall(self.addon, self._draft)
+        presets = sp.list_presets(card=False)
+        chosen = show_preset_wall(self.addon, self._draft, presets=presets)
         if chosen == MANAGE:
-            base.present_preset_menu(self.addon, self._draft)
+            base.present_preset_menu(self.addon, self._draft, card=False)
         elif chosen:
-            for name, values, _builtin in sp.list_presets():
+            for name, values, _builtin in presets:
                 if name == chosen:
                     sp.apply_preset(self._draft, values)
+                    sp.remember_preset(name)
                     break
         self.refresh_mockup()
 
@@ -628,7 +671,10 @@ class SkipStudio(base.SkipDialogCustomize):
                         on=values.index(stored))
         elif cid == base.ID_CV_PROGRESS:
             states = [row[0] for row in PROGRESS_STATES]
-            view.update(kind="seg", seg=[get_localized(addon, sid, english) for _v, sid, english in PROGRESS_STATES],
+            dead = caps.dead_choices(draft, cid)
+            view.update(kind="seg", seg=[("[COLOR %s]%s[/COLOR]" % (DEAD_INK, get_localized(addon, sid, english)))
+                                         if value in dead else get_localized(addon, sid, english)
+                                         for value, sid, english in PROGRESS_STATES],
                         on=states.index(progress_state(draft)))
         elif cid in TOGGLE_ROWS:
             view.update(kind="toggle", toggle="on" if value == base._yes_no(addon, True) else "off")
@@ -732,7 +778,7 @@ class SkipStudio(base.SkipDialogCustomize):
     def _draw_strip(self):
         """The presets around the one in use: card presets from their parts, layout presets as miniatures."""
         addon, draft = self.addon, self._draft
-        presets = sp.list_presets()
+        presets = sp.list_presets(card=False)
         found = sp.detect_preset(draft)
         names = [n for n, _v, _b in presets]
         items = [(sp.display_name(n) if b else n, preset_tile(v)) for n, v, b in presets]
@@ -757,6 +803,8 @@ class SkipStudio(base.SkipDialogCustomize):
         why = dict(self._all).get(cid, "")
         if why:
             body = get_localized(addon, *WHY[why])
+        elif caps.dead_choices(self._draft, cid):
+            body = "%s %s" % (self._row_help(cid), get_localized(addon, *GREYED_NOTE))
         elif cid in ROW_ABOUT:
             body = get_localized(addon, *ROW_ABOUT[cid])
         elif cid == base.ID_PRESET:
@@ -768,6 +816,10 @@ class SkipStudio(base.SkipDialogCustomize):
             if body.strip().lower() == self._cells.get(cid, ("", ""))[0].strip().lower():
                 body = ""  # a help text that only repeats the name says nothing
         return ("[B]%s[/B]   %s" % (name, body)).strip() if name else body
+
+    def _row_help(self, cid) -> str:
+        sid = help_ids().get(ROW_KEYS.get(cid, ""))
+        return get_localized(self.addon, sid, "") if sid else ""
 
     def _update_about(self):
         """The panel under the preview follows the focus: the presets on the Preset row, else the help of the row."""
@@ -844,8 +896,22 @@ class SkipStudio(base.SkipDialogCustomize):
         if dict(self._all).get(row):
             return  # dimmed: it does not apply to the design in use
         if row == base.ID_CV_PROGRESS:
+            # the next choice the design draws (a greyed one looks like another: it is passed over)
             states = [state for state, _sid, _name in PROGRESS_STATES]
-            set_progress_state(draft, states[(states.index(progress_state(draft)) + delta) % len(states)])
+            dead = caps.dead_choices(draft, row)
+            index = states.index(progress_state(draft))
+            for _ in states:
+                index = (index + delta) % len(states)
+                if states[index] not in dead:
+                    break
+            set_progress_state(draft, states[index])
+            self.refresh_mockup()
+        elif row == base.ID_LAYOUT:
+            # the classic card is no longer one of the designs (8.36.7): it is passed over
+            designs = [name for name in skip_layouts.LAYOUTS if name != skip_layouts.LAYOUT_CARD]
+            now = skip_layouts.normalize_layout(draft.get(skip_layouts.KEY_LAYOUT))
+            index = designs.index(now) if now in designs else -1 if delta > 0 else 0
+            draft[skip_layouts.KEY_LAYOUT] = designs[(index + delta) % len(designs)]
             self.refresh_mockup()
         elif row == base.ID_POSITION and self._is_canvas():
             place = cv.PLACES[(cv.PLACES.index(place_of(draft)) + delta) % len(cv.PLACES)]
@@ -920,8 +986,12 @@ def show_skip_studio(draft=None, original=None) -> bool:
     if draft is not None:
         kwargs["draft"] = draft
         kwargs["original"] = original or base.load_skip_dialog_draft(addon)
-    dialog = SkipStudio(st.XML, addon.getAddonInfo("path"), "default", **kwargs)
-    dialog.doModal()
+    studio_busy.show()  # from any way in (settings, a preset): the spinner until it is drawn
+    try:
+        dialog = SkipStudio(st.XML, addon.getAddonInfo("path"), "default", **kwargs)
+        dialog.doModal()
+    finally:
+        studio_busy.hide()
     saved = bool(getattr(dialog, "_saved", False))
     del dialog
     return saved

@@ -56,7 +56,7 @@ def page_of(index) -> int:
     return int(index) // st.WALL_TILES
 
 
-def show_preset_wall(addon, draft, entries=None, current=None):
+def show_preset_wall(addon, draft, entries=None, current=None, presets=None):
     """Open the wall. Returns the stored name of the chosen preset, ``MANAGE`` or None.
 
     ``entries`` (``[(name, shown name, tile)]``) and ``current`` (the name in use) give another
@@ -68,7 +68,7 @@ def show_preset_wall(addon, draft, entries=None, current=None):
     from settings_utils import get_localized
 
     if entries is None:
-        items = tiles()
+        items = tiles(presets)  # presets: (name, values, built in) to show instead of every one
         current = sp.detect_preset(draft)
         entries = [(name, shown, tile) for name, shown, _values, tile in items]
         entries.append((MANAGE, get_localized(addon, 49046, "Save, delete, export…"), {}))

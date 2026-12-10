@@ -1,5 +1,23 @@
 # Changelog
 
+## [8.36.7] - 2026-12-10
+
+### Changed
+
+- **The Skip Studio dims what the design in use does not draw**, with the reason in About this setting: every row that can be changed now changes something. Which rows each design (in each size) uses is found by drawing it with every choice (`skip_design_caps`, table written by `tools/gen_design_caps.py`, checked by a test). Progress choices a design cannot draw are greyed and skipped. Bar colour is dimmed while an Accent colour is chosen (it only says where Auto takes its colour from); the overlay gradient is dimmed unless the Overlay is Square or Round; Kodi's own dialog rows say to choose Style Native.
+- **Poster card has Circle and Fill**, as the Stack card: a ring in the Skip button's icon place, or the Skip button fills.
+- **Circle and Fill can be seen now** (every design that has them): they were drawn in the button's own ink at 13 %, a faint grey on the white focused Skip button. They are in the bar's colour (the accent) now, and the ring is larger with a line about 5 px thick (its own frames, tools/gen_button_rings.py) over a clearer track; on a white button an accent too pale for it gives way to the look's focus accent.
+- **New row Skip button says** (Text tab): Auto, Skip, or Skip + Type, for the drawn designs. Auto is as before: Skip alone where the design already names the type.
+- **Progress bar edges now work on Stack card and Poster card (Full and Compact) and on the Minimal size of Cinema band and Float**: their bars did not use the rounded ends.
+- **The live preview runs the bar as the dialog will**: Progress countdown empties it, and with Smooth progress off it moves in steps about once a second.
+- **The classic Card design, its presets and its rows are gone from the Skip Studio.** A dialog or saved preset still on the card opens as the Stack card. The settings keep their values.
+- **Saving over a saved preset offers its name** instead of an empty box.
+- **Loading… while a Studio opens**: the Skip Studio and the Up Next Studio take a few seconds on a small box to draw their rows and live preview. The screen now dims with a capsule, a turning ring and Loading… from the first frame until they are drawn (in `SkipStudio.xml`, which both use; Kodi's own busy spinner showed under the Studio, so it could not be seen). Kodi's spinner still covers the moment before the window opens (`studio_busy`).
+
+### Fixed
+
+- The Studio preview now shows the Nested line (its segment inside another was never made).
+
 ## [8.36.6] - 2026-12-09
 
 ### Changed

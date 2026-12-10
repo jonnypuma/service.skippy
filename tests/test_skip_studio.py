@@ -97,8 +97,8 @@ class GeneratedFileTests(unittest.TestCase):
 
     def test_it_is_always_fused_glass_dark_with_shadows(self):
         text = read("720p")
-        self.assertEqual(text.count("ms_fgd_panel.png"), 3)
-        self.assertEqual(text.count("st_shadow.png"), 3)
+        self.assertEqual(text.count("ms_fgd_panel.png"), 4)  # the left panel, the preview, the strip and Loading
+        self.assertEqual(text.count("st_shadow.png"), 4)
         self.assertNotIn("ms_fgf_", text)
         for name in gen.pictures():
             self.assertTrue(os.path.isfile(os.path.join(MEDIA, name)), name)
@@ -112,7 +112,7 @@ class GeneratedFileTests(unittest.TestCase):
     def test_every_property_read_is_set_by_the_screen(self):
         used = set(re.findall(r"Window\.Property\((st_[A-Za-z0-9_]+)\)", read("720p")))
         known = {"st_tab", "st_well", "st_chip", "st_hint", "st_strip", "st_kicker", "st_tag", "st_mode",
-                 "st_about", "st_more"}
+                 "st_about", "st_more", "st_ready", "st_loading"}
         known |= {"st_tab%d" % i for i in range(len(st.TABS))}
         known |= {"st_tag%d" % i for i in range(st.PREVIEWS)}
         for row in range(st.ROWS):
@@ -122,7 +122,7 @@ class GeneratedFileTests(unittest.TestCase):
         # every one of them is written by the screen
         with open(os.path.join(ROOT, "skip_studio_ui.py"), encoding="utf-8") as handle:
             source = handle.read()
-        for name in ("st_kicker", "st_tag", "st_mode", "st_about", "st_strip", "st_hint", "st_tab"):
+        for name in ("st_kicker", "st_tag", "st_mode", "st_about", "st_strip", "st_hint", "st_tab", "st_ready", "st_loading"):
             self.assertIn('"%s"' % name, source, name)
         for tile in range(st.TILES):
             known |= {"st_t%d_%s" % (tile, part) for part in ("name", "thumb", "plate", "tint", "pill", "bar", "bartint")}
@@ -147,9 +147,10 @@ class RowTests(unittest.TestCase):
                       {"skip_dialog_mode": "Full", sl.KEY_LAYOUT: "Dial"}):
             shown = set(base.customize_nav_ids(draft)) | set(base.customize_picker_ids(draft))
             shown -= {base.ID_SAVE, base.ID_CANCEL}
-            self.assertEqual(shown - set(placed), set(), draft)
+            self.assertEqual(shown - set(placed) - ui.CARD_ROWS, set(), draft)  # the card's rows are gone (8.36.7)
             for rows in ui.tab_rows_all(draft):
                 self.assertEqual(len(rows), len(set(rows)), draft)  # a long tab scrolls; no row twice
+        self.assertEqual(ui.CARD_ROWS & set(placed), set())
 
     def test_a_tab_shows_only_what_the_classic_screen_would(self):
         full = ui.tab_rows({"skip_dialog_mode": "Full"})
@@ -168,26 +169,17 @@ class RowTests(unittest.TestCase):
         self.assertNotIn(base.ID_BAR_COLOR, full[0])
         minimal = ui.tab_rows({"skip_dialog_mode": "Minimal"})
         self.assertIn(base.ID_LAYOUT, minimal[0])  # every layout has a Minimal form
-        self.assertIn(base.ID_PLATE, minimal[0])
         rail = ui.tab_rows({"skip_dialog_mode": "Minimal", sl.KEY_LAYOUT: "Rail"})
         self.assertIn(base.ID_LOOK, rail[0])
-        self.assertNotIn(base.ID_PLATE, rail[0])
 
     def test_no_row_is_left_out_a_row_that_does_not_apply_is_dimmed(self):
-        card = ui.tab_rows_all({"skip_dialog_mode": "CompactFull"})
-        # the Look tab of the classic card shows every row of the tab, the drawn designs' ones dimmed
-        self.assertEqual([cid for cid, _why in card[0]], list(ui.TAB_ROWS[0]))
-        why = dict(card[0])
-        self.assertEqual(why[base.ID_PRESET], "")
-        self.assertEqual(why[base.ID_LAYOUT], "")
-        self.assertEqual(why[base.ID_CORNERS], "drawn")
-        self.assertEqual(why[base.ID_CV_ACCENT], "drawn")
         drawn = ui.tab_rows_all({"skip_dialog_mode": "Full", sl.KEY_LAYOUT: "Stack"})
+        self.assertEqual([cid for cid, _why in drawn[0]], list(ui.TAB_ROWS[0]))  # every row of the tab, always
         self.assertEqual(dict(drawn[0])[base.ID_CORNERS], "")
-        self.assertEqual(dict(drawn[0])[base.ID_CARD], "card")
         self.assertEqual([why for _cid, why in drawn[4]], [""] * 3)  # Motion applies to a drawn design
-        self.assertEqual([why for _cid, why in card[4]], ["drawn"] * 3)  # and not to the classic card
-        for reason in set(w for rows in card + drawn for _c, w in rows) - {""}:
+        edge = ui.tab_rows_all({"skip_dialog_mode": "Full", sl.KEY_LAYOUT: "Edge"})
+        self.assertEqual(dict(edge[1])[base.ID_CV_KICKER], "design")  # Edge has no top line (8.36.7)
+        for reason in set(w for rows in drawn + edge for _c, w in rows) - {""}:
             self.assertIn(reason, ui.WHY)
 
     def test_a_long_tab_scrolls(self):
@@ -208,7 +200,7 @@ class RowTests(unittest.TestCase):
 
     def test_toggle_rows_are_rows_of_the_classic_screen(self):
         placed = {cid for ids in ui.TAB_ROWS for cid in ids}
-        self.assertLessEqual(ui.TOGGLE_ROWS, placed)
+        self.assertLessEqual(ui.TOGGLE_ROWS - ui.CARD_ROWS, placed)
 
     def test_the_three_sizes_fit_a_switch_row(self):
         choices = ui.mode_choices(None)

@@ -843,7 +843,7 @@ DESIGN_DEFAULTS = {
     "skip_canvas_text_size": "100", "skip_canvas_zoom": "100", "skip_canvas_accent": "Auto", "skip_canvas_progress": "Auto",
     "skip_canvas_overlay_gradient": False, "skip_canvas_gradient": "Auto", "skip_canvas_focus": "Skip",
     "skip_canvas_distance": 64, "skip_canvas_place": "",
-    "skip_canvas_background": "None", "skip_canvas_bar_edges": "Straight",
+    "skip_canvas_background": "None", "skip_canvas_bar_edges": "Straight", "skip_canvas_skip_label": "Auto",
 }
 
 
@@ -1049,11 +1049,14 @@ def _write_user_presets(presets: dict) -> bool:
     return write_json(_store_path(), payload, keep_backup=True)
 
 
-def list_presets() -> list:
+def list_presets(card=True) -> list:
     """``[(name, values, is_builtin)]``: the saved ones (A-Z) first, so they are found at once, then the drawn
     designs in every look, then the presets of the classic card (the Fuse looks, then the older ones), all of which
-    a picker marks as legacy. This is the order of every picker and of stepping through the Preset row."""
-    builtin = [(n, v, True) for n, v in builtin_presets()]
+    a picker marks as legacy. This is the order of every picker and of stepping through the Preset row.
+
+    ``card=False`` (the Skip Studio, 8.36.7): without the presets of the classic card, which the Studio no longer
+    has. A saved preset of the card still loads there; the Studio turns its card into the Stack card."""
+    builtin = [(n, v, True) for n, v in builtin_presets()] if card else []
     user = load_user_presets()
     saved = [(n, user[n], False) for n in sorted(user, key=str.lower)]
     return (
@@ -1182,9 +1185,9 @@ def detect_preset(draft: dict):
     return None
 
 
-def cycle_preset(draft: dict, delta: int):
+def cycle_preset(draft: dict, delta: int, card=True):
     """Next/previous preset after the draft's current one. Returns ``(name, values)``."""
-    presets = list_presets()
+    presets = list_presets(card)
     if not presets:
         return None
     names = [p[0] for p in presets]
@@ -1200,7 +1203,26 @@ def cycle_preset(draft: dict, delta: int):
             idx = names.index(home)
         else:
             idx = 0 if delta > 0 else len(names) - 1
+    remember_preset(presets[idx][0])
     return presets[idx][0], presets[idx][1]
+
+
+# 8.36.7: the saved preset last loaded or saved here. Saving again offers its name, so a look of your own that you
+# changed a little is saved over itself without typing the name again.
+_LAST_SAVED = {"name": ""}
+
+
+def remember_preset(name) -> None:
+    _LAST_SAVED["name"] = clean_name(name) if user_preset_exists(name) else ""
+
+
+def suggested_name(draft) -> str:
+    """The name the save prompt starts with: the saved preset the draft is, else the one it came from, else ""."""
+    current = detect_preset(draft)
+    if current and user_preset_exists(current):
+        return current
+    last = _LAST_SAVED["name"]
+    return last if last and user_preset_exists(last) else ""
 
 
 # ------------------------------------------------------------------- backup

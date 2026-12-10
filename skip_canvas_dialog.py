@@ -47,6 +47,7 @@ KEY_TEXT_SIZE = "skip_canvas_text_size"
 KEY_TEXT_OUTLINE = "skip_canvas_outline"
 KEY_BACKGROUND = "skip_canvas_background"
 KEY_BAR_EDGES = "skip_canvas_bar_edges"
+KEY_SKIP_LABEL = "skip_canvas_skip_label"
 KEY_ZOOM = "skip_canvas_zoom"
 KEY_ACCENT = "skip_canvas_accent"
 KEY_PROGRESS = "skip_canvas_progress"
@@ -131,6 +132,7 @@ def options_from(get_text, get_bool, layout, look_code, position, accent_argb=No
         background=sl.normalize_choice(get_text(KEY_BACKGROUND, "None"), cv.BACKGROUNDS, "None"),
         bar_edges=sl.normalize_choice(get_text(KEY_BAR_EDGES, "Straight"), cv.BAR_EDGES, "Straight"),
         plate_opacity=_opacity(get_text("skip_card_opacity", "95")),
+        skip_label=sl.normalize_choice(get_text(KEY_SKIP_LABEL, "Auto"), cv.SKIP_LABELS, "Auto"),
     )
 
 

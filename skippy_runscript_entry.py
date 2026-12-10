@@ -119,6 +119,9 @@ def main():
             )
             return
         if command == "customize_skip_dialog":
+            import studio_busy
+
+            studio_busy.show()  # the spinner until the Studio is drawn (it hides it)
             from skip_dialog_customize_ui import show_skip_dialog_customize
 
             show_skip_dialog_customize()
@@ -131,6 +134,9 @@ def main():
             return
         if command == "customize_next_episode_popup":
             # the Studio; the list screen of earlier versions is reached from it (Options of Card (legacy))
+            import studio_busy
+
+            studio_busy.show()  # the spinner until the Studio is drawn (it hides it)
             from next_studio_ui import show_next_studio
 
             show_next_studio()

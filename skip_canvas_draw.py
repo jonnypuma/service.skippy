@@ -28,6 +28,15 @@ _ALIGN = {"l": 4, "r": 5, "c": 6}  # with the vertical middle
 _HEAVY = re.compile(r"bold|black|heavy|medium", re.I)
 
 
+def _pale(colour) -> bool:
+    """True for a colour close to white (a bar in it cannot be seen on a white button)."""
+    try:
+        r, g, b = colour[:3]
+    except (TypeError, ValueError):
+        return False
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 200
+
+
 def parse_fonts(text, wanted="") -> dict:
     """``{name: (size, heavy)}`` of the plain ``fontNN`` fonts of a skin's font set (``wanted``, else the
     first). Fonts of another family than most of them (a fallback Arial among the skin's own) are left
@@ -385,6 +394,12 @@ class Canvas:
         return control
 
     def _ink(self, op):
+        if op.get("ink_bar"):
+            # the bar inside a button (8.36.7): its accent; on a focused button too pale for it, the focus accent
+            colour = op.get("acc") or self.look["acc"]
+            if self.focused == op["ink_bar"] and _pale(colour) and _pale(self.look["foc"]):
+                colour = self.look["foc_acc"]
+            return looks.with_alpha(colour, op.get("share", 1.0))
         if op.get("ink_acc"):
             # the ring inside a button: the accent the look uses on its focus colour, else the button ink
             return self.look["foc_acc"] if self.focused == op["ink_acc"] else self.look["btn_ink"]
@@ -886,7 +901,8 @@ class Canvas:
         """Move the bar: the fill is as wide as this share of its track."""
         ring = self.by_key.get("ring")
         if ring:
-            name = cv.ring_frame(percent)
+            was = str(ring[1].get("tex") or "")
+            name = cv.ring_frame(percent, cv.BUTTON_RING if was.startswith(cv.BUTTON_RING) else "sl_ring_")
             if ring[1].get("tex") != name:
                 ring[1]["tex"] = name
                 try:
@@ -1009,7 +1025,7 @@ class Canvas:
                 except Exception:
                     pass
         for key, (control, op) in self.by_key.items():
-            if not op or not (op.get("ink") or op.get("ink_acc") or op.get("bg")):
+            if not op or not (op.get("ink") or op.get("ink_acc") or op.get("ink_bar") or op.get("bg")):
                 continue
             colour = looks.argb(self._ink(op))
             try:

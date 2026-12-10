@@ -4088,8 +4088,8 @@ msgid "Progress style"
 msgstr "Στιλ προόδου"
 
 msgctxt "#49112"
-msgid "How the time left is shown. The design's own: a line, a ring, a tile or a timeline, as drawn. Circle and Fill move the line of Stack card, Corner slab and Cinema band into the Skip button."
-msgstr "Πώς εμφανίζεται ο χρόνος που απομένει. Της διάταξης: γραμμή, δακτύλιος, πλακίδιο ή χρονολόγιο, όπως σχεδιάστηκε. Ο Κύκλος και το Γέμισμα μεταφέρουν τη γραμμή μέσα στο κουμπί Παράλειψη."
+msgid "How the time left is shown. The design's own: a line, a ring, a tile or a timeline, as drawn. Circle and Fill move the line into the Skip button (a ring in its icon place, or the button fills). Designs that cannot draw them show them greyed."
+msgstr "Πώς εμφανίζεται ο χρόνος που απομένει. Της διάταξης: γραμμή, δακτύλιος, πλακίδιο ή χρονολόγιο, όπως σχεδιάστηκε. Ο Κύκλος και το Γέμισμα μεταφέρουν τη γραμμή μέσα στο κουμπί Παράλειψη (δακτύλιος στη θέση του εικονιδίου ή το κουμπί γεμίζει). Τα σχέδια που δεν μπορούν να τα σχεδιάσουν τα δείχνουν γκρι."
 
 msgctxt "#49113"
 msgid "Line"
@@ -4914,3 +4914,35 @@ msgstr "Ερώτηση μετά από παράλειψη σε (επεισόδι
 msgctxt "#49307"
 msgid "Ask only once you have skipped the same segment type by hand in this many different episodes of a show (or plays of a film), 1 to 10."
 msgstr "Ερώτηση μόνο αφού παραλείψετε χειροκίνητα τον ίδιο τύπο τμήματος σε τόσα διαφορετικά επεισόδια μιας σειράς (ή προβολές μιας ταινίας), 1 έως 10."
+
+msgctxt "#49308"
+msgid "Skip button says"
+msgstr "Το κουμπί Παράλειψης γράφει"
+
+msgctxt "#49309"
+msgid "What the Skip button says. Auto: Skip and the type, or Skip alone where the design already names the type in its heading or top line. Skip: always Skip alone. Skip + Type: always with the type."
+msgstr "Τι γράφει το κουμπί Παράλειψης. Αυτόματο: Παράλειψη και τον τύπο, ή μόνο Παράλειψη όπου το σχέδιο ήδη γράφει τον τύπο στην επικεφαλίδα ή στην πάνω γραμμή. Παράλειψη: πάντα μόνο Παράλειψη. Παράλειψη + Τύπος: πάντα με τον τύπο."
+
+msgctxt "#49310"
+msgid "Not used by this design: whatever you choose here, it looks the same."
+msgstr "Δεν χρησιμοποιείται από αυτό το σχέδιο: ό,τι κι αν επιλέξετε εδώ, φαίνεται ίδιο."
+
+msgctxt "#49311"
+msgid "Applies while Accent colour is Auto: it decides where that colour comes from (the segment type, the look or gold)."
+msgstr "Ισχύει όσο το Χρώμα έμφασης είναι Αυτόματο: ορίζει από πού έρχεται αυτό το χρώμα (τύπος τμήματος, εμφάνιση ή χρυσό)."
+
+msgctxt "#49312"
+msgid "Applies with the Overlay Square or Round."
+msgstr "Ισχύει με την Επικάλυψη Τετράγωνη ή Στρογγυλή."
+
+msgctxt "#49313"
+msgid "For Kodi's own dialog: choose Style Native to use it."
+msgstr "Για τον διάλογο του ίδιου του Kodi: επιλέξτε Στυλ Εγγενές για να το χρησιμοποιήσετε."
+
+msgctxt "#49314"
+msgid "Greyed choices are not drawn by this design."
+msgstr "Οι γκρι επιλογές δεν σχεδιάζονται από αυτό το σχέδιο."
+
+msgctxt "#49315"
+msgid "Loading…"
+msgstr "Φόρτωση…"

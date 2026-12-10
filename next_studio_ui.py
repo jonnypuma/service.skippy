@@ -26,6 +26,7 @@ import next_studio as ns
 import skip_canvas as cv
 import skip_layouts as sl
 import skip_studio as st
+import studio_busy
 from settings_pending import with_pending
 import skippy_modal_style
 from addon_skin_resolution import init_window_xml_dialog, reconcile_window_xml_skin_resolution, scale_skin_coord
@@ -153,6 +154,7 @@ class NextStudio(xbmcgui.WindowXMLDialog):
     def onInit(self):
         from addon_skin_resolution import FULL_SKIP_PROBE_ID
 
+        self.setProperty("st_loading", get_localized(self.addon, 49315, "Loading…"))  # the capsule shown until drawn
         asked = getattr(self, "_skin_resolution", None)
         locked = reconcile_window_xml_skin_resolution(self, asked, control_ids=(FULL_SKIP_PROBE_ID,))
         if locked != asked:
@@ -186,8 +188,12 @@ class NextStudio(xbmcgui.WindowXMLDialog):
         # the preview is not drawn standing still here: the thread started below plays it at once, and two
         # drawings one after the other showed as a blink (card, card without its texts, gone, card again)
         self._opening = True
-        self._refresh_preview()
-        self._opening = False
+        try:
+            self._refresh_preview()
+        finally:
+            self._opening = False
+            studio_busy.hide()  # drawn: the spinner shown while it opened goes (8.36.7)
+            self.setProperty("st_ready", "true")  # and the Studio's own Loading capsule
         self._focus(st.row_id(0))
         self._update_about()
         self._playing = True
@@ -750,8 +756,12 @@ def show_next_studio(draft=None, original=None) -> bool:
         kwargs["draft"] = draft
     if original is not None:
         kwargs["original"] = original
-    dialog = NextStudio(st.XML, addon.getAddonInfo("path"), "default", **kwargs)
-    dialog.doModal()
+    studio_busy.show()  # from any way in: the spinner until it is drawn
+    try:
+        dialog = NextStudio(st.XML, addon.getAddonInfo("path"), "default", **kwargs)
+        dialog.doModal()
+    finally:
+        studio_busy.hide()
     saved = bool(dialog._saved)
     del dialog
     return saved

@@ -142,6 +142,7 @@ class Options:
     art_edges: str = "Look"  # the corners of the pictures: "Look" (as the look has them), "Straight", "Rounded"
     bar_edges: str = "Straight"  # the ends of the progress line: "Straight" or "Rounded"
     plate_opacity: int = 95  # Card opacity (%) of the panels: 95 and up as the look draws them, lower is see-through
+    skip_label: str = "Auto"  # what Skip says: one of SKIP_LABELS (8.36.7)
 
 
 @dataclass
@@ -222,7 +223,9 @@ LEAVE_MS = {"Fade": 160, "Drop": 200, "Shrink": 180}
 PULSE_SECONDS = 5
 PROGRESS = ("Auto", "Line", "Circle", "Fill", "Off")  # Auto: the design's own
 # designs whose own progress is a line: there Circle and Fill move it into the Skip button
-LINE_DESIGNS = ("Stack", "Slab", "Band", "NCard", "NSlab", "NBand", "NQueue", "NTake")
+# the designs whose bar can also be a ring or a fill on the Skip button (Poster card is the Stack card with a poster)
+LINE_DESIGNS = ("Stack", "Slab", "Band", "Poster", "NCard", "NSlab", "NBand", "NQueue", "NTake")
+SKIP_LABELS = ("Auto", "Skip", "SkipType")  # what the Skip button says: Auto lets the design name the type once
 _PERCENT = 0.0  # the progress of the drawing that is being built
 _TEXT = 1.0  # the text size factor of the drawing that is being built
 _BAR_ROUND = False  # Progress bar edges Rounded, for the drawing that is being built
@@ -295,18 +298,21 @@ def _button(ops, which, x, y, w, h, look, label, icon, texts_key, options, time=
     inside = options.progress if which == "skip" and options.design in LINE_DESIGNS else ""
     if inside == "Fill" and getattr(options, "fill_on", "Button") != "Button":
         inside = ""  # the fill shows on the card or on the picture instead
+    # 8.36.7: the fill and the ring are in the bar's own colour (the accent), as the line was: in the button's ink
+    # they were a faint grey on the white Skip button and could not be seen
+    acc = options.accent or look["acc"]
     if inside == "Fill":
         # the bar as a fill of the Skip button itself
         pill = not on_plate and look["rb"] > 100
         ops.append({"t": "fillslot", "slot": "fill_p" if pill else "fill_b", "rect": (x, y, w * _PERCENT / 100.0, h),
-                    "ink": "skip", "share": 0.13, "key": "fill", "track": (x, y, w, h), "min": 30.0 if pill else 16.0,
-                    "stop": 8.0})
+                    "ink_bar": which, "acc": acc, "share": 0.5, "key": "fill", "track": (x, y, w, h),
+                    "min": 30.0 if pill else 16.0, "stop": 8.0})
     if inside == "Circle":
-        # the bar as a small ring in front of the label, in the icon's place
-        ops.append({"t": "img", "tex": "sl_ring_50.png", "rect": (cx - 2, y + (h - 30) / 2.0, 30, 30), "ink": which, "share": 0.18})
-        ops.append({"t": "img", "tex": ring_frame(_PERCENT), "rect": (cx - 2, y + (h - 30) / 2.0, 30, 30), "ink_acc": which,
-                    "key": "ring"})
-        cx += 28 + 12
+        # the bar as a ring in front of the label, in the icon's place
+        ops.append({"t": "img", "tex": "cv_bring_50.png", "rect": (cx - 4, y + (h - 34) / 2.0, 34, 34), "ink": which, "share": 0.3})
+        ops.append({"t": "img", "tex": ring_frame(_PERCENT, BUTTON_RING), "rect": (cx - 4, y + (h - 34) / 2.0, 34, 34), "ink_bar": which,
+                    "acc": acc, "share": 1.0, "key": "ring"})
+        cx += 30 + 12
     elif options.icons and icon:
         ops.append({"t": "img", "tex": icon, "rect": (cx, y + (h - 24) / 2.0, 24, 24), "ink": which, "key": which + "_icon"})
         cx += 24 + 12
@@ -359,10 +365,7 @@ def stack_full(look, texts, options) -> Drawing:
                     else "%s [B]%s[/B]" % (_caps(texts.nested, look), texts.nested_time)})
         y += box_h + row
     if options.progress == "Line":
-        track = (tp, y, width - 2 * tp, 6.0)
-        ops.append({"t": "rect", "rect": track, "color": look["track"]})
-        ops.append({"t": "rect", "rect": (track[0], track[1], track[2] * texts.percent / 100.0, track[3]), "color": acc,
-                    "key": "fill", "track": track})
+        _line(ops, (tp, y, width - 2 * tp, 6.0), look, acc, texts.percent)  # (Progress bar edges: 8.36.7)
         y += 6
     y += max(pad, tp - 11)
     # the buttons: Skip takes what Close leaves, and all of it without Close
@@ -398,10 +401,7 @@ def stack_compact(look, texts, options) -> Drawing:
         ops.append({"t": "text", "rect": (x + 4 + count_w, pad + 8, 206 - count_w, 22), "size": 17, "color": look["ink2"],
                     "text": _caps("%s %s" % (texts.nested_short, texts.nested_time), look), "key": "nested"})
     if options.progress == "Line":
-        track = (x + 4, pad + 44, 206.0, 6.0)
-        ops.append({"t": "rect", "rect": track, "color": look["track"]})
-        ops.append({"t": "rect", "rect": (track[0], track[1], track[2] * texts.percent / 100.0, track[3]), "color": acc,
-                    "key": "fill", "track": track})
+        _line(ops, (x + 4, pad + 44, 206.0, 6.0), look, acc, texts.percent)
     x += 210 + 16
     if options.close:
         _button(ops, "close", x, pad, 60, bh, look, "", "cv_ic_close.png", "close_label", options, on_plate=False,
@@ -583,13 +583,16 @@ def _ring(ops, look, x, y, size, percent, acc, track=None):
     ops.append({"t": "img", "tex": ring_frame(percent), "rect": (x, y, size, size), "color": acc, "key": "ring"})
 
 
-def ring_frame(percent) -> str:
-    """The ring picture for a percentage: one of 51 frames."""
+BUTTON_RING = "cv_bring_"  # the thicker ring of a button (tools/gen_button_rings.py)
+
+
+def ring_frame(percent, prefix="sl_ring_") -> str:
+    """The ring picture for a percentage: one of 51 frames (``prefix``: the ring of a button is thicker)."""
     try:
         value = max(0.0, min(100.0, float(percent)))
     except (TypeError, ValueError):
         value = 0.0
-    return "sl_ring_%02d.png" % int(round(value / 2.0))
+    return "%s%02d.png" % (prefix, int(round(value / 2.0)))
 
 
 def dial_full(look, texts, options) -> Drawing:
@@ -784,10 +787,7 @@ def band_minimal(look, texts, options) -> Drawing:
     _button(ops, "skip", width - skip_w, 0, skip_w, 60.0, look, label, "cv_ic_skip.png", "skip_label", options, on_plate=False)
     if options.progress != "Off":
         # the bar runs along the screen edge, the whole width: 34 under the button and 64 past each end
-        track = (-64.0, 60.0 + 34 - 6, SCREEN_W, 6.0)
-        ops.append({"t": "rect", "rect": track, "color": looks.white(.2)})
-        ops.append({"t": "rect", "rect": (track[0], track[1], track[2] * texts.percent / 100.0, 6.0), "color": acc,
-                    "key": "fill", "track": track})
+        _line(ops, (-64.0, 60.0 + 34 - 6, SCREEN_W, 6.0), {"track": looks.white(.2)}, acc, texts.percent)
     return Drawing(width, 60.0, ops=ops, shade=170.0, drop=34.0)
 
 
@@ -878,10 +878,7 @@ def float_minimal(look, texts, options) -> Drawing:
                 "shadow": True})
     width = x + text_w
     if options.progress != "Off":
-        track = (0.0, 48.0, width, 4.0)
-        ops.append({"t": "rect", "rect": track, "color": looks.white(.3)})
-        ops.append({"t": "rect", "rect": (0.0, 48.0, width * texts.percent / 100.0, 4.0), "color": acc, "key": "fill",
-                    "track": track})
+        _line(ops, (0.0, 48.0, width, 4.0), {"track": looks.white(.3)}, acc, texts.percent)
     return Drawing(width, 52.0, ops=ops)
 
 
@@ -1418,8 +1415,9 @@ def draw(options: Options, texts: Texts) -> Drawing:
         options = dataclasses.replace(options, progress="Line")
     elif options.progress in ("Circle", "Fill") and options.design not in LINE_DESIGNS:
         options = dataclasses.replace(options, progress="Line")  # a ring, tile or timeline keeps its own
-    if names_type(options, texts):
-        texts = dataclasses.replace(texts, skip=texts.skip_word)  # the type is said once
+    label = getattr(options, "skip_label", "Auto")
+    if texts.skip_word and (label == "Skip" or (label == "Auto" and names_type(options, texts))):
+        texts = dataclasses.replace(texts, skip=texts.skip_word)  # Skip alone (Auto: the type is said once elsewhere)
     try:
         found = builder(look, texts, options)
         # what the user has switched on goes into the design as it was built, whatever the design

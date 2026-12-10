@@ -11,6 +11,7 @@ from tests.kodi_stubs import install_kodi_stubs
 
 install_kodi_stubs()
 
+import skip_dialog_customize_ui as sdc  # noqa: E402
 import skip_dialog_presets as sp  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -171,3 +172,34 @@ class TextureTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SuggestedNameTests(PresetTestCase):
+    """8.36.7: saving again offers the name of the saved preset the look is, or came from."""
+
+    def setUp(self):
+        super().setUp()
+        sp._LAST_SAVED["name"] = ""
+        self.addCleanup(sp._LAST_SAVED.update, {"name": ""})
+
+    def test_a_saved_preset_offers_its_own_name(self):
+        draft = sdc.load_skip_dialog_draft(None)
+        self.assertEqual(sp.save_user_preset("Mine", draft)[0], True)
+        self.assertEqual(sp.suggested_name(draft), "Mine")
+
+    def test_a_changed_look_offers_the_preset_it_came_from(self):
+        draft = sdc.load_skip_dialog_draft(None)
+        sp.save_user_preset("Mine", draft)
+        sp.remember_preset("Mine")
+        draft["skip_canvas_corners"] = "Hard" if draft.get("skip_canvas_corners") != "Hard" else "Rounded"
+        self.assertEqual(sp.suggested_name(draft), "Mine")
+
+    def test_a_built_in_preset_offers_nothing(self):
+        sp.remember_preset("Fused Glass Dark")
+        self.assertEqual(sp.suggested_name({"skip_dialog_layout": "Stack"}), "")
+
+    def test_the_studio_leaves_the_card_presets_out(self):
+        names = [name for name, _v, _b in sp.list_presets(card=False)]
+        self.assertFalse(any(sp.is_legacy(name) for name in names))
+        self.assertNotIn("Fused Glass Dark", names)
+        self.assertIn("Fused Glass Dark", [name for name, _v, _b in sp.list_presets()])

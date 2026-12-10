@@ -4088,8 +4088,8 @@ msgid "Progress style"
 msgstr "Fortschrittsstil"
 
 msgctxt "#49112"
-msgid "How the time left is shown. The design's own: a line, a ring, a tile or a timeline, as drawn. Circle and Fill move the line of Stack card, Corner slab and Cinema band into the Skip button."
-msgstr "Wie die Restzeit gezeigt wird. Wie das Layout: eine Linie, ein Ring, eine Kachel oder eine Zeitleiste, wie gezeichnet. Kreis und Füllung verlegen die Linie von Stapelkarte, Eckplatte und Kinoband in die Überspringen-Schaltfläche."
+msgid "How the time left is shown. The design's own: a line, a ring, a tile or a timeline, as drawn. Circle and Fill move the line into the Skip button (a ring in its icon place, or the button fills). Designs that cannot draw them show them greyed."
+msgstr "Wie die Restzeit gezeigt wird. Wie das Layout: eine Linie, ein Ring, eine Kachel oder eine Zeitleiste, wie gezeichnet. Kreis und Füllung verlegen die Linie in die Überspringen-Schaltfläche (ein Ring an Stelle des Symbols, oder die Schaltfläche füllt sich). Designs, die sie nicht zeichnen können, zeigen sie ausgegraut."
 
 msgctxt "#49113"
 msgid "Line"
@@ -4914,3 +4914,35 @@ msgstr "Fragen nach Überspringen in (Folgen)"
 msgctxt "#49307"
 msgid "Ask only once you have skipped the same segment type by hand in this many different episodes of a show (or plays of a film), 1 to 10."
 msgstr "Erst fragen, wenn du denselben Segmenttyp in so vielen verschiedenen Folgen einer Serie (oder Wiedergaben eines Films) von Hand übersprungen hast, 1 bis 10."
+
+msgctxt "#49308"
+msgid "Skip button says"
+msgstr "Überspringen-Taste zeigt"
+
+msgctxt "#49309"
+msgid "What the Skip button says. Auto: Skip and the type, or Skip alone where the design already names the type in its heading or top line. Skip: always Skip alone. Skip + Type: always with the type."
+msgstr "Was die Überspringen-Taste zeigt. Auto: Überspringen und den Typ, oder nur Überspringen, wo das Design den Typ schon in der Überschrift oder der obersten Zeile nennt. Überspringen: immer nur Überspringen. Überspringen + Typ: immer mit dem Typ."
+
+msgctxt "#49310"
+msgid "Not used by this design: whatever you choose here, it looks the same."
+msgstr "Von diesem Design nicht verwendet: was du hier wählst, sieht gleich aus."
+
+msgctxt "#49311"
+msgid "Applies while Accent colour is Auto: it decides where that colour comes from (the segment type, the look or gold)."
+msgstr "Gilt, solange Akzentfarbe auf Auto steht: bestimmt, woher diese Farbe kommt (Segmenttyp, Aussehen oder Gold)."
+
+msgctxt "#49312"
+msgid "Applies with the Overlay Square or Round."
+msgstr "Gilt mit der Überlagerung Eckig oder Rund."
+
+msgctxt "#49313"
+msgid "For Kodi's own dialog: choose Style Native to use it."
+msgstr "Für Kodis eigenen Dialog: Stil Nativ wählen, um es zu nutzen."
+
+msgctxt "#49314"
+msgid "Greyed choices are not drawn by this design."
+msgstr "Ausgegraute Optionen zeichnet dieses Design nicht."
+
+msgctxt "#49315"
+msgid "Loading…"
+msgstr "Wird geladen…"

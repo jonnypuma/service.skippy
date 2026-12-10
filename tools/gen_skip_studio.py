@@ -386,11 +386,32 @@ HEAD = """<?xml version='1.0' encoding='utf-8'?>
 """
 
 
+def loading() -> str:
+    """8.36.7: shown from the first frame until the Studio has drawn its rows and preview (a few seconds on a small
+    box): the screen dimmed, a capsule with a turning ring and "Loading...". Python sets st_ready at the end of onInit.
+    (Kodi's own busy spinner cannot be used: the Studio opens over it.)"""
+    shown = "!String.IsEqual(Window.Property(st_ready),true)"
+    left, top, width, height = 470, 318, 340, 84
+    out = '    <control type="group">\n'
+    out += tags([("visible", shown)])
+    out += '      <animation effect="fade" start="100" end="0" time="220">Hidden</animation>\n'
+    out += image((0, 0, 1280, 720), "sl_white.png", diffuse="B3080A0E")
+    out += panel((left, top, width, height))
+    ring = (left + 30, top + (height - 40) // 2, 40, 40)
+    out += image(ring, "cv_bring_50.png", diffuse="33FFFFFF")
+    spin = image(ring, "cv_bring_15.png", diffuse="FFE8A33A")
+    turn = '      <animation effect="rotate" end="-360" center="auto" time="1000" loop="true" condition="true">Conditional</animation>\n'
+    out += spin.replace("    </control>\n", turn + "    </control>\n")
+    out += label((left + 92, top, width - 112, height), P % "st_loading", font="font13", color=TEXT)
+    return out + "    </control>\n"
+
+
 def skin_720() -> str:
     out = HEAD % st.row_id(0)
     out += image((0, 0, 1280, 720), "st_back.png")
     out += left_panel() + stage() + strip()
     out += label((st.PANEL[0], 688, 1180, 20), P % "st_hint", color=TEXT2)
+    out += loading()
     return out + "  </controls>\n</window>\n"
 
 

@@ -116,6 +116,7 @@ ID_NATIVE_DUR_FORMAT = 4178
 ID_NATIVE_FOCUS = 4179
 ID_NATIVE_CLOSE = 4180
 ID_NATIVE_JUMP = 4181
+ID_CV_SKIP_LABEL = 4182  # what the Skip button of a drawn design says (8.36.7)
 NATIVE_ROW_IDS = (ID_NATIVE_TOAST, ID_NATIVE_OK, ID_NATIVE_FORMAT, ID_NATIVE_DURATION, ID_NATIVE_DUR_FORMAT,
                   ID_NATIVE_FOCUS, ID_NATIVE_CLOSE, ID_NATIVE_JUMP)
 STYLE_NAMES = (("Custom", 30147, "Custom"), ("Native", 30110, "Native"))
@@ -132,9 +133,11 @@ NATIVE_TOGGLES = (
 )
 CANVAS_ROW_IDS = (ID_CORNERS, ID_CV_CLOSE, ID_CV_ICONS, ID_CV_KICKER, ID_CV_NESTED, ID_CV_SHADOW, ID_CV_TEXT_SIZE,
                   ID_CV_ZOOM, ID_CV_ACCENT, ID_CV_PROGRESS, ID_CV_GRADIENT, ID_CV_GRADIENT_TYPE, ID_CV_OUTLINE,
-                  ID_CV_DISTANCE, ID_CV_FOCUS, ID_CV_TIME, ID_CV_BACKGROUND, ID_CV_BAR_EDGES, ID_CV_SAVED, ID_CV_SCENE)
+                  ID_CV_DISTANCE, ID_CV_FOCUS, ID_CV_TIME, ID_CV_BACKGROUND, ID_CV_BAR_EDGES, ID_CV_SAVED, ID_CV_SCENE,
+                  ID_CV_SKIP_LABEL)
 BACKGROUND_NAMES = (("None", 49052, "None"), ("Fanart", 49039, "Fanart"), ("Colour", 49228, "Dark"))
 BAR_EDGE_NAMES = (("Straight", 49231, "Straight"), ("Rounded", 49076, "Rounded"))
+SKIP_LABEL_NAMES = (("Auto", 49224, "Auto"), ("Skip", 40000, "Skip"), ("SkipType", 30111, "Skip + Type"))
 FOCUS_NAMES = (("Skip", 40000, "Skip"), ("Close", 40001, "Close"))
 OUTLINE_NAMES = (("Off", 49088, "Off"), ("Light", 49161, "Light"), ("Medium", 49090, "Medium"), ("Strong", 49091, "Strong"))
 DISTANCE_MAX, DISTANCE_STEP = 160, 8  # Distance from the edge, in pixels of a 1080 screen
@@ -156,6 +159,7 @@ CANVAS_CHOICES = {
     ID_CV_OUTLINE: ("skip_canvas_outline", OUTLINE_NAMES, "Medium", 49124, "Text outline"),
     ID_CV_BACKGROUND: ("skip_canvas_background", BACKGROUND_NAMES, "None", 49227, "Background"),
     ID_CV_BAR_EDGES: ("skip_canvas_bar_edges", BAR_EDGE_NAMES, "Straight", 49230, "Progress bar edges"),
+    ID_CV_SKIP_LABEL: ("skip_canvas_skip_label", SKIP_LABEL_NAMES, "Auto", 49308, "Skip button says"),
 }
 TEXT_SHADOW_NAMES = (("Off", 49088, "Off"), ("Mild", 49089, "Mild"), ("Medium", 49090, "Medium"),
                      ("Strong", 49091, "Strong"), ("Heavy", 49092, "Heavy"))
@@ -461,6 +465,7 @@ DRAFT_TEXT_KEYS = (
     "skip_canvas_place",
     "skip_canvas_background",
     "skip_canvas_bar_edges",
+    "skip_canvas_skip_label",
     "skip_dialog_type",
     "native_skip_format",
     "native_duration_format",
@@ -503,6 +508,7 @@ _TEXT_DEFAULTS = {
     "skip_canvas_place": "",
     "skip_canvas_background": "None",
     "skip_canvas_bar_edges": "Straight",
+    "skip_canvas_skip_label": "Auto",
     "skip_dialog_type": "Custom",
     "native_skip_format": "Skip + Type",
     "native_duration_format": "1m30s",
@@ -783,7 +789,9 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
         """Whether the preview shows a segment inside another: the Studio can ask for it (its Nested
         preview); otherwise it follows the overlap setting."""
         asked = getattr(self, "_preview_nested", None)
-        return settings.get_bool("skip_overlapping_segments", True) if asked is None else bool(asked)
+        # the value goes to build_customize_mock_segment as "skip overlapping": a nested segment is asked for
+        # with False (8.36.7: the Studio's True gave the preview no nested segment, so Nested line showed nothing)
+        return settings.get_bool("skip_overlapping_segments", True) if asked is None else not bool(asked)
 
     def _sc(self, value):
         return scale_skin_coord(value, getattr(self, "_skin_resolution", None))
@@ -1037,43 +1045,11 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
     def _refresh_canvas_mock(self, settings, layout):
         """The preview of a drawn design: the same drawing as the real dialog, small, on the stage."""
         import skip_canvas as cv
-        import skip_canvas_dialog as cvd
-        import skip_canvas_extras
         import skip_canvas_draw as cvdraw
-        from skip_layout_dialog import layout_accent, texts as layout_texts
-        from smooth_progress import segment_percent
 
         addon = self.addon
-        code = skip_layouts.normalize_look(self._draft.get(skip_layouts.KEY_LOOK))
-        position = settings.get_text("skip_dialog_position", "BottomRight")
-        segment = build_customize_mock_segment(
-            self._mock_nested(settings),
-            getattr(self, "_preview_type", MOCK_SEGMENT_LABEL),
-        )
-        found = layout_texts(addon, segment, MOCK_PLAYHEAD, False, settings=settings)
-        nested = apply_jump_properties(self, addon, segment, all_caps=False)
-        countdown = settings.get_bool("progress_bar_countdown", False)
-        percent = segment_percent(MOCK_PLAYHEAD, segment.start_seconds, segment.end_seconds, countdown)
-        duration = ""
-        if settings.get_bool("skip_canvas_time", True):
-            duration = cvd.short_clock(skip_duration_for_playhead(MOCK_PLAYHEAD, segment, settings) or "")
-        options = cvd.options_from(settings.get_text, settings.get_bool, layout, code, position,
-                                   layout_accent(addon, code, segment, settings=settings))
-        texts = cvd.texts_from(found, countdown_mmss(MOCK_INTRO_END - MOCK_PLAYHEAD), nested, duration, percent or 0.0)
-        # the further designs in the preview: the Studio's own picture stands in for frames and logo-less shows
-        skip_canvas_extras.words(addon, texts)
-        scene_heading = skip_canvas_extras.sample(addon, texts, segment, settings.get_bool("skip_canvas_saved", False),
-                                                  settings.get_bool("skip_canvas_scene", False))
-        if scene_heading:
-            options.nested = True
-        still = os.path.join(addon.getAddonInfo("path") or "", "fanart.png")
-        texts.land_thumb, texts.strip = still, (still,) * 8
-        texts.title = "Skippy"
-        # a show's fanart from the library (the Studio's own picture when it has none)
-        from preview_art import library_fanart, library_poster
-
-        texts.fanart = library_fanart(os.path.join(addon.getAddonInfo("path") or "", "fanart.png"))
-        texts.poster = library_poster(os.path.join(addon.getAddonInfo("path") or "", "icon.png"))  # Poster card
+        options, texts, heading, kicker = preview_parts(
+            addon, self._draft, layout, self._mock_nested(settings), getattr(self, "_preview_type", MOCK_SEGMENT_LABEL), self)
         if getattr(self, "_mock_canvas", None) is None:
             resolution = getattr(self, "_skin_resolution", None) or "1080i"
             folder = "720" if str(resolution).startswith("720") else "1080"
@@ -1081,7 +1057,7 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
             self._mock_canvas = cvdraw.Canvas(self, folder, media, offset=cv.MOCK_OFFSET, stage=self._mock_stage(),
                                               prefix="cv_mock")
         # what the preview is showing, for a screen that plays it (the Studio): the drawing can be made again
-        self._mock_show = (options, texts, scene_heading or found.get("skl_heading", ""), found.get("skl_kicker", ""))
+        self._mock_show = (options, texts, heading, kicker)
         if getattr(self, "_opening", False):
             return  # the Studio, as it opens: its preview thread draws this at once (see SkipStudio.onInit)
         with self._mock_lock():
@@ -1532,7 +1508,7 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
                 skip_layouts.LOOKS, skip_layouts.normalize_look(d.get(skip_layouts.KEY_LOOK)), delta
             )
         elif control_id == ID_PRESET:
-            picked = sp.cycle_preset(d, delta)
+            picked = sp.cycle_preset(d, delta, getattr(self, "CARD_PRESETS", True))
             if not picked:
                 return
             sp.apply_preset(d, picked[1])
@@ -1749,3 +1725,50 @@ def show_skip_dialog_customize_classic(draft=None, original=None):
     saved = bool(getattr(dialog, "_saved", False))
     del dialog
     return saved
+
+
+class _NoWindow:
+    """Stands in for a window where only the texts are wanted (see ``preview_parts``)."""
+
+    def setProperty(self, *_args):
+        pass
+
+
+def preview_parts(addon, draft, layout, skip_overlapping, preview_type=None, window=None) -> tuple:
+    """What the preview of a drawn design shows: ``(options, texts, heading, kicker)``, from a draft. The Studio
+    draws it; skip_design_caps draws it with each choice of each row, to know which rows a design uses."""
+    import skip_canvas_dialog as cvd
+    import skip_canvas_extras
+    from preview_art import library_fanart, library_poster
+    from skip_layout_dialog import layout_accent, texts as layout_texts
+    from smooth_progress import segment_percent
+
+    settings = DictSettingsReader(draft)
+    window = window if window is not None else _NoWindow()
+    code = skip_layouts.normalize_look(draft.get(skip_layouts.KEY_LOOK))
+    position = settings.get_text("skip_dialog_position", "BottomRight")
+    segment = build_customize_mock_segment(skip_overlapping, preview_type or MOCK_SEGMENT_LABEL)
+    found = layout_texts(addon, segment, MOCK_PLAYHEAD, False, settings=settings)
+    nested = apply_jump_properties(window, addon, segment, all_caps=False)
+    countdown = settings.get_bool("progress_bar_countdown", False)
+    percent = segment_percent(MOCK_PLAYHEAD, segment.start_seconds, segment.end_seconds, countdown)
+    duration = ""
+    if settings.get_bool("skip_canvas_time", True):
+        duration = cvd.short_clock(skip_duration_for_playhead(MOCK_PLAYHEAD, segment, settings) or "")
+    options = cvd.options_from(settings.get_text, settings.get_bool, layout, code, position,
+                               layout_accent(addon, code, segment, settings=settings))
+    texts = cvd.texts_from(found, countdown_mmss(MOCK_INTRO_END - MOCK_PLAYHEAD), nested, duration, percent or 0.0)
+    # the further designs in the preview: the Studio's own picture stands in for frames and logo-less shows
+    skip_canvas_extras.words(addon, texts)
+    scene_heading = skip_canvas_extras.sample(addon, texts, segment, settings.get_bool("skip_canvas_saved", False),
+                                              settings.get_bool("skip_canvas_scene", False))
+    if scene_heading:
+        options.nested = True
+    home = addon.getAddonInfo("path") or ""
+    still = os.path.join(home, "fanart.png")
+    texts.land_thumb, texts.strip = still, (still,) * 8
+    texts.title = "Skippy"
+    # a show's fanart and poster from the library (the Studio's own pictures when it has none)
+    texts.fanart = library_fanart(still)
+    texts.poster = library_poster(os.path.join(home, "icon.png"))  # Poster card
+    return options, texts, scene_heading or found.get("skl_heading", ""), found.get("skl_kicker", "")

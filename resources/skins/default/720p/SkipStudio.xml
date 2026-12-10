@@ -15270,5 +15270,59 @@
       <align>left</align>
       <aligny>center</aligny>
     </control>
+    <control type="group">
+      <visible>!String.IsEqual(Window.Property(st_ready),true)</visible>
+      <animation effect="fade" start="100" end="0" time="220">Hidden</animation>
+    <control type="image">
+      <left>0</left>
+      <top>0</top>
+      <width>1280</width>
+      <height>720</height>
+      <texture>sl_white.png</texture>
+      <colordiffuse>B3080A0E</colordiffuse>
+    </control>
+    <control type="image">
+      <left>436</left>
+      <top>294</top>
+      <width>408</width>
+      <height>152</height>
+      <texture border="60">st_shadow.png</texture>
+    </control>
+    <control type="image">
+      <left>470</left>
+      <top>318</top>
+      <width>340</width>
+      <height>84</height>
+      <texture border="28">ms_fgd_panel.png</texture>
+    </control>
+    <control type="image">
+      <left>500</left>
+      <top>340</top>
+      <width>40</width>
+      <height>40</height>
+      <texture>cv_bring_50.png</texture>
+      <colordiffuse>33FFFFFF</colordiffuse>
+    </control>
+    <control type="image">
+      <left>500</left>
+      <top>340</top>
+      <width>40</width>
+      <height>40</height>
+      <texture>cv_bring_15.png</texture>
+      <colordiffuse>FFE8A33A</colordiffuse>
+      <animation effect="rotate" end="-360" center="auto" time="1000" loop="true" condition="true">Conditional</animation>
+    </control>
+    <control type="label">
+      <left>562</left>
+      <top>318</top>
+      <width>228</width>
+      <height>84</height>
+      <label>$INFO[Window.Property(st_loading)]</label>
+      <font>font13</font>
+      <textcolor>FFFFFFFF</textcolor>
+      <align>left</align>
+      <aligny>center</aligny>
+    </control>
+    </control>
   </controls>
 </window>

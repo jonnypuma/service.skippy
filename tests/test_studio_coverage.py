@@ -41,7 +41,13 @@ class StudioCoverageTests(unittest.TestCase):
         keyed = {ssu.ROW_KEYS[cid] for cid in placed if cid in ssu.ROW_KEYS}
         keyed |= {"skip_card_enabled", "skip_canvas_place"}
         saved = set(base.draft_setting_payload(base.load_skip_dialog_draft(None)))
+        # the classic card's options have no row since 8.36.7 (the card is gone from the Studio); they keep their value
+        card = {ssu.ROW_KEYS[cid] for cid in ssu.CARD_ROWS if cid in ssu.ROW_KEYS} - keyed
+        card |= {key for cid, (key, _least, _most) in ssu.SLIDER_ROWS.items() if cid in ssu.CARD_ROWS}
         for sid in self.gen.STUDIO_ONLY_SKIP:
+            if sid in card:
+                self.assertIn(sid, saved, "%s is not saved by the Studio" % sid)
+                continue
             self.assertIn(sid, rows, sid)
             self.assertIn(sid, keyed, "%s has no row on a tab" % sid)
             self.assertIn(sid, saved, "%s is not saved by the Studio" % sid)
@@ -68,7 +74,7 @@ class StudioCoverageTests(unittest.TestCase):
         self.assertEqual(rows[base.ID_NATIVE_TOAST], "")
         self.assertEqual(rows[base.ID_MODE], "other")  # the custom dialog's rows are dimmed
         custom = dict(item for tab in ssu.tab_rows_all(dict(draft, skip_dialog_type="Custom")) for item in tab)
-        self.assertEqual(custom[base.ID_NATIVE_TOAST], "other")
+        self.assertEqual(custom[base.ID_NATIVE_TOAST], "native")  # it says to choose Style Native (8.36.7)
 
 
 if __name__ == "__main__":
