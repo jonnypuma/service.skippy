@@ -353,6 +353,26 @@ def a_timeline():
     return out
 
 
+def loading() -> str:
+    """8.36.8: shown from the first frame until the editor has filled itself (a few seconds while a 4K video plays):
+    a capsule with a turning ring and "Loading..." in the middle of the screen. Python sets ed_ready at the end of
+    onInit and ed_loading (the word) at its start. The same text is pasted into SegmentEditorDialog.xml."""
+    shown = "!String.IsEqual(Window.Property(ed_ready),true)"
+    left, top, width, height = 470, 318, 340, 84
+    out = '    <control type="group">\n'
+    out += tags("      ", [("left", 0), ("top", 0), ("width", 1280), ("height", 720), ("visible", shown)])
+    out += '      <animation effect="fade" start="100" end="0" time="220">Hidden</animation>\n'
+    out += image(left, top, width, height, "ms_fgf_panel.png", border=28)
+    ring = (left + 30, top + (height - 40) // 2, 40, 40)
+    out += image(*ring, "cv_bring_50.png", extra=[("colordiffuse", "33FFFFFF")])
+    turn = ('        <animation effect="rotate" end="-360" center="auto" time="1000" loop="true" condition="true">'
+            'Conditional</animation>\n')
+    spin = image(*ring, "cv_bring_15.png", extra=[("colordiffuse", P % "ms_accent")])
+    out += spin.replace("      </control>\n", turn + "      </control>\n")
+    out += label(left + 92, top, width - 112, height, P % "ed_loading", "font13", P % "ms_text")
+    return out + "    </control>\n"
+
+
 def layout_a():
     """List and drawer, as the round-3 mockup."""
     px, py, pw, ph = A_PANEL
@@ -426,7 +446,7 @@ def layout_a():
     extra += label(dx + 96, 45, 150, 20, P % "ed_overlay", "font10", P % "ms_text", cid=lay.TAG_OVERLAY_ID, align="center")
     extra += label(px + 10, 694, 1180, 18, P % "ed_hint", "font10", P % "ms_text2")
     extra += "    </control>\n"
-    return HEAD % "Layout A: list and drawer." + left_panel + drawer + extra + "  </controls>\n</window>\n"
+    return HEAD % "Layout A: list and drawer." + left_panel + drawer + extra + loading() + "  </controls>\n</window>\n"
 
 
 MARK_A = (5015, 5029, 5016, 5030, 5017, 5023, 5024)
@@ -455,7 +475,7 @@ def layout_b():
     part, end = row(FILE, 16, 302, (100, 268, 238, 128, 98, 112, 112, 100), 4, up=5015, down=5000)
     assert end == 1200, end
     d += part
-    return HEAD % "Layout B: drawer." + group(32, 344, 1216, 344, d) + "  </controls>\n</window>\n"
+    return HEAD % "Layout B: drawer." + group(32, 344, 1216, 344, d) + loading() + "  </controls>\n</window>\n"
 
 
 def expected() -> dict:

@@ -229,9 +229,23 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
     # ------------------------------------------------------------------
 
     def onInit(self):
+        import time as _time
+
+        marks = [("start", _time.time())]
+        cpu0 = _time.thread_time()
+
+        def mark(what):
+            marks.append((what, _time.time()))
+
+        try:
+            # the Loading capsule of the window shows until ed_ready is set below (8.36.8)
+            self.setProperty("ed_loading", self._T(49315, "Loading…"))
+        except Exception:
+            pass
         try:
             log_always("onInit called")
             skippy_modal_style.apply(self, style=getattr(self, "_style", None))
+            mark("style")
 
             asked = getattr(self, "_skin_resolution", None)
             locked = reconcile_window_xml_skin_resolution(
@@ -290,16 +304,20 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
                 self.setProperty("EnableFullscreenOverlay", "false")
                 self.setProperty("EnableOnlineUpload", "false")
 
+            mark("settings")
             self.list_control = self.getControl(5000)
             if not self.list_control:
                 log_always("List control (5000) not found - this is critical!")
             else:
                 # Offer to import embedded chapters if the video has none set.
                 if not self.segments and self.video_path:
+                    self.setProperty("ed_ready", "true")  # the question is asked over the editor, not under Loading
                     self._maybe_import_embedded_chapters()
                 self.refresh_list()
+            mark("list")
 
             self._apply_editor_button_fonts()
+            mark("button fonts")
             self._update_undo_button()
 
             try:
@@ -317,6 +335,7 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
                 log(f"Could not register player listener: {e}")
                 self._player_listener = None
 
+            mark("pause state")
             # Listener may miss the already-current state; resync after register.
             try:
                 self._sync_pause_button_from_player()
@@ -331,14 +350,22 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
             # opened again for another look: back to the segment and the button the user was on. Last, after
             # the list is filled and the first focus is set, or both would be undone.
             self._restore_carried_place()
+            mark("focus")
 
             threading.Thread(target=self._update_time_display, daemon=True).start()
 
-            log("Dialog onInit completed")
+            log_always("Segment editor opened: " + ", ".join(
+                "%s %d ms" % (what, (when - marks[i][1]) * 1000) for i, (what, when) in enumerate(marks[1:]))
+                + "; own work %d ms of %d ms" % ((_time.thread_time() - cpu0) * 1000, (_time.time() - marks[0][1]) * 1000))
         except Exception as e:
             log_always(f"Error in onInit: {e}")
             import traceback
             log_always(f"Traceback: {traceback.format_exc()}")
+        finally:
+            try:
+                self.setProperty("ed_ready", "true")  # filled (or failed): the Loading capsule goes
+            except Exception:
+                pass
 
     def close(self):
         self._closing = True

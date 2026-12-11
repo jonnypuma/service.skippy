@@ -1231,5 +1231,51 @@
         <ondown>5000</ondown>
       </control>
     </control>
+    <control type="group">
+      <left>0</left>
+      <top>0</top>
+      <width>1920</width>
+      <height>1080</height>
+      <visible>!String.IsEqual(Window.Property(ed_ready),true)</visible>
+      <animation effect="fade" start="100" end="0" time="220">Hidden</animation>
+      <control type="image">
+        <left>705</left>
+        <top>477</top>
+        <width>510</width>
+        <height>126</height>
+        <texture border="28">ms_agl_panel.png</texture>
+      </control>
+      <control type="image">
+        <left>750</left>
+        <top>510</top>
+        <width>60</width>
+        <height>60</height>
+        <texture>cv_bring_50.png</texture>
+        <colordiffuse>33FFFFFF</colordiffuse>
+      </control>
+      <control type="image">
+        <left>750</left>
+        <top>510</top>
+        <width>60</width>
+        <height>60</height>
+        <texture>cv_bring_15.png</texture>
+        <colordiffuse>$INFO[Window.Property(ms_accent)]</colordiffuse>
+        <animation effect="rotate" end="-360" center="auto" time="1000" loop="true" condition="true">Conditional</animation>
+      </control>
+      <control type="label">
+        <left>843</left>
+        <top>477</top>
+        <width>342</width>
+        <height>126</height>
+        <label>$INFO[Window.Property(ed_loading)]</label>
+        <font>font13</font>
+        <textcolor>$INFO[Window.Property(ms_text)]</textcolor>
+        <shadowcolor>$INFO[Window.Property(ms_shadow)]</shadowcolor>
+        <shadowoffsetx>2</shadowoffsetx>
+        <shadowoffsety>2</shadowoffsety>
+        <align>left</align>
+        <aligny>center</aligny>
+      </control>
+    </control>
   </controls>
 </window>

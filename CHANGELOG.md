@@ -1,5 +1,13 @@
 # Changelog
 
+## [8.36.8] - 2026-12-11
+
+### Fixed
+
+- **The segment editor took 10 seconds and more to open during playback, with nothing to show it was coming.** Every key press started a new Python interpreter that loaded the editor's modules and read the skin's fonts before it drew anything, and on a busy box (a 4K video starting, other add-ons at work) that took long; a second press then closed it again. The service now loads the editor when a video starts (`editor_preload`) and the key press only asks the service to open it: on the box the window is there in about half a second and filled within a second, the editor's own work down from about 200 ms to under 50 ms. When the service does not answer, the key press opens the editor itself as before.
+- **Loading while the editor fills itself**: a capsule with a turning ring in the middle of the screen from the editor's first frame until its list and timeline are drawn (all three layouts, every look). The question about embedded chapters comes over the editor, not under the capsule.
+- The editor logs how long each part of opening took (Segment editor opened: ...).
+
 ## [8.36.7] - 2026-12-10
 
 ### Changed

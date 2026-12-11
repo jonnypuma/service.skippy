@@ -27,6 +27,15 @@ def main():
 
         # --- Editor / keymap / settings (no dependency on parsing segment_marker.py) ---
         if command == "open_segment_editor":
+            # 8.36.8: the service has the editor loaded and opens it at once; only when it does not answer
+            # does this new interpreter load and open it itself
+            try:
+                import editor_preload
+
+                if editor_preload.ask_service():
+                    return
+            except Exception:
+                pass
             from segment_editor_session import open_segment_editor
 
             open_segment_editor()

@@ -1,6 +1,6 @@
 <addon id="service.skippy"
        name="Skippy - Video Segment Skipper"
-       version="8.36.7"
+       version="8.36.8"
        provider-name="Skippy-McSkipface">
        
     <requires>
@@ -44,7 +44,8 @@
         <platform>all</platform>
         <license>MIT</license>
         <source>https://github.com/jonnypuma/service.skippy</source>
-        <news>v8.36.7: Skip Studio: options a design does not use are dimmed with the reason; Poster card has Circle and Fill; new Skip button says row; the preview shows countdown and smooth; classic card presets and rows removed; saving over a preset offers its name.
+        <news>v8.36.8: The segment editor opens in about a second during playback (the service loads it when a video starts) and shows Loading until it is filled.
+v8.36.7: Skip Studio: options a design does not use are dimmed with the reason; Poster card has Circle and Fill; new Skip button says row; the preview shows countdown and smooth; classic card presets and rows removed; saving over a preset offers its name.
 v8.36.6: Up Next's Stop after this button is now called Stop after next.
 v8.36.5: Up Next comes back after a rewind, as the skip dialogs do.
 v8.36.4: A dismissed skip dialog no longer comes back when the online segments arrive after the file's own chapters.

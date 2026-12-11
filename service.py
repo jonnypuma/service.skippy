@@ -116,9 +116,10 @@ class PlayerMonitor(xbmc.Monitor):
 
             if method.endswith("open_segment_editor"):
                 log_always("Open segment editor (IPC / NotifyAll)")
-                from segment_editor_session import open_segment_editor
+                # 8.36.8: on a thread of its own with the modules the service loaded when the video started
+                import editor_preload
 
-                open_segment_editor()
+                editor_preload.take_request(data)
         except Exception as exc:
             log(f"onNotification handler error: {exc}")
 
@@ -457,6 +458,12 @@ def get_cached_source_segments(path, playback_type):
 
 
 def parse_and_process_segments(path, current_time=None, playback_type=None):
+    try:
+        import editor_preload
+
+        editor_preload.preload()  # a video plays: the segment editor is loaded before anyone asks for it
+    except Exception:
+        pass
     return _parse_and_process_segments_impl(
         path,
         current_time,
