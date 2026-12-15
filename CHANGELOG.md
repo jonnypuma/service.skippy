@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.37.0] - 2026-12-15
+
+### Added
+
+- **Save embedded chapters to sidecars** (Segment sources, Off / Chapters XML / EDL / Both, default Off; dimmed while Use embedded chapters as fallback is off). When a video has no chapter file or EDL of its own and no online segments, but the chapters embedded in it name known segment types (Recap, Intro, Credits...), Skippy writes them beside the video once, when playback starts, with a short notice. A sidecar that already exists is never changed, and chapters named only "Chapter 1", "Chapter 2" are not saved. The chapter XML keeps every chapter with its name; the EDL holds only the chapters of known types (an EDL keeps no names). With Local first, Skippy does not look online when the file's own chapters name known types, so they are saved without an online lookup; with Online first they are saved only when the lookup found nothing. Streams, plugin items and STRM files are skipped (`service_embedded_sidecar_save`).
+
 ## [8.36.8] - 2026-12-11
 
 ### Fixed

@@ -4946,3 +4946,23 @@ msgstr "Les choix grisés ne sont pas dessinés par ce design."
 msgctxt "#49315"
 msgid "Loading…"
 msgstr "Chargement…"
+
+msgctxt "#49316"
+msgid "Saved the file's chapters as a sidecar"
+msgstr "Chapitres du fichier enregistrés en sidecar"
+
+msgctxt "#49317"
+msgid "Save embedded chapters to sidecars"
+msgstr "Enregistrer les chapitres intégrés en sidecar"
+
+msgctxt "#49318"
+msgid "When a video has no chapter file or EDL and no online segments, but its embedded chapters name known segment types (Recap, Intro, Credits...), write them beside the video in the chosen format. Existing sidecars are never changed. Needs Use embedded chapters as fallback."
+msgstr "Quand une vidéo n'a ni fichier de chapitres ni EDL ni segments en ligne, mais que ses chapitres intégrés nomment des types connus (Récap, Intro, Générique...), ils sont écrits à côté de la vidéo dans le format choisi. Les sidecars existants ne sont jamais modifiés. Nécessite Utiliser les chapitres intégrés en secours."
+
+msgctxt "#48400"
+msgid "Chapters XML"
+msgstr "Chapters XML"
+
+msgctxt "#48401"
+msgid "EDL"
+msgstr "EDL"

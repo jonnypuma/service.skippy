@@ -4946,3 +4946,23 @@ msgstr "Grå valg tegnes ikke af dette design."
 msgctxt "#49315"
 msgid "Loading…"
 msgstr "Indlæser…"
+
+msgctxt "#49316"
+msgid "Saved the file's chapters as a sidecar"
+msgstr "Filens kapitler er gemt som sidecar-fil"
+
+msgctxt "#49317"
+msgid "Save embedded chapters to sidecars"
+msgstr "Gem indlejrede kapitler som sidecar-filer"
+
+msgctxt "#49318"
+msgid "When a video has no chapter file or EDL and no online segments, but its embedded chapters name known segment types (Recap, Intro, Credits...), write them beside the video in the chosen format. Existing sidecars are never changed. Needs Use embedded chapters as fallback."
+msgstr "Når en video ikke har en kapitelfil eller EDL og ingen online segmenter, men dens indlejrede kapitler navngiver kendte segmenttyper (Resumé, Intro, Rulletekster...), skrives de ved siden af videoen i det valgte format. Eksisterende sidecar-filer ændres aldrig. Kræver Brug indlejrede kapitler som reserve."
+
+msgctxt "#48400"
+msgid "Chapters XML"
+msgstr "Chapters XML"
+
+msgctxt "#48401"
+msgid "EDL"
+msgstr "EDL"

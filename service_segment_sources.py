@@ -785,6 +785,15 @@ def _parse_source_segments_uncached(
             if parsed:
                 segment_origin = "embedded"
 
+    if segment_origin == "embedded":
+        # 8.37.0: the file's own chapters are all there is: written beside it when the setting asks for it
+        try:
+            from service_embedded_sidecar_save import maybe_save
+
+            maybe_save(path, parsed, segment_origin, segment_monitor)
+        except Exception as exc:
+            log("⚠ Embedded chapter sidecar save failed: %s" % exc)
+
     return parsed or [], segment_origin
 
 

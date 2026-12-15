@@ -51,6 +51,23 @@
                     <default>true</default>
                     <control type="toggle"></control>
                 </setting>
+                <setting id="save_embedded_chapters_to_sidecars" type="string" label="49317" help="49318">
+                    <level>1</level>
+                    <default>Off</default>
+                    <constraints>
+                        <options>
+                            <option label="35030">Off</option>
+                            <option label="48400">XML</option>
+                            <option label="48401">EDL</option>
+                            <option label="39010">Both</option>
+                        </options>
+                        <allowempty>true</allowempty>
+                    </constraints>
+                    <control type="spinner" format="string"></control>
+                    <dependencies>
+                        <dependency type="enable" setting="use_embedded_chapters_fallback">true</dependency>
+                    </dependencies>
+                </setting>
             </group>
             <group id="g_binge" label="48040">
                 <setting id="binge_mode_enabled" type="boolean" label="48041" help="48042">

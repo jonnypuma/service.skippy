@@ -4946,3 +4946,23 @@ msgstr "Οι γκρι επιλογές δεν σχεδιάζονται από α
 msgctxt "#49315"
 msgid "Loading…"
 msgstr "Φόρτωση…"
+
+msgctxt "#49316"
+msgid "Saved the file's chapters as a sidecar"
+msgstr "Τα κεφάλαια του αρχείου αποθηκεύτηκαν ως sidecar"
+
+msgctxt "#49317"
+msgid "Save embedded chapters to sidecars"
+msgstr "Αποθήκευση ενσωματωμένων κεφαλαίων σε sidecar"
+
+msgctxt "#49318"
+msgid "When a video has no chapter file or EDL and no online segments, but its embedded chapters name known segment types (Recap, Intro, Credits...), write them beside the video in the chosen format. Existing sidecars are never changed. Needs Use embedded chapters as fallback."
+msgstr "Όταν ένα βίντεο δεν έχει αρχείο κεφαλαίων ή EDL ούτε online τμήματα, αλλά τα ενσωματωμένα κεφάλαιά του ονομάζουν γνωστούς τύπους (Ανακεφαλαίωση, Εισαγωγή, Τίτλοι τέλους...), γράφονται δίπλα στο βίντεο στη μορφή που επιλέξατε. Υπάρχοντα αρχεία sidecar δεν αλλάζουν ποτέ. Απαιτεί τη Χρήση ενσωματωμένων κεφαλαίων ως εναλλακτική."
+
+msgctxt "#48400"
+msgid "Chapters XML"
+msgstr "Chapters XML"
+
+msgctxt "#48401"
+msgid "EDL"
+msgstr "EDL"

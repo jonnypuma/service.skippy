@@ -574,6 +574,17 @@ def main():
         vis=[("skip_overlapping_segments", "false")],
     )
     bool_setting(g, "use_embedded_chapters_fallback", 1, "31008", "31009", True)
+    # 8.37.0: write the file's own chapters beside it when they are all there is (service_embedded_sidecar_save)
+    labelenum_setting(
+        g,
+        "save_embedded_chapters_to_sidecars",
+        1,
+        "49317",
+        "49318",
+        "Off",
+        enum_a("Off|Chapters XML|EDL|Both", "Off|XML|EDL|Both"),
+        en=[("use_embedded_chapters_fallback", "true")],
+    )
 
     g = ET.SubElement(cat, "group", id="g_binge", label="48040")
     bool_setting(g, "binge_mode_enabled", 0, "48041", "48042", False)
