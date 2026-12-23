@@ -22,6 +22,7 @@ from segment_editor_parser import (
     parse_edl,
     save_segments,
 )
+from segment_item import written_name
 from segment_editor_utils import (
     EDITOR_LAUNCH_DEBOUNCE_SECONDS,
     EDITOR_LAUNCH_DEBOUNCE_TS,
@@ -128,7 +129,7 @@ def get_initial_segments_for_segment_editor(video_path):
     editor_segments = []
     for seg in _clone_playback_segments_for_editor(raw_segs):
         try:
-            label_ui = format_segment_label_for_ui(seg.segment_type_label)
+            label_ui = format_segment_label_for_ui(written_name(seg))
             src = getattr(seg, "source", None) or "online"
             editor_segments.append(
                 EditorSegmentItem(

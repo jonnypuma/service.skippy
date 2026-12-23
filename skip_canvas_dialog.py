@@ -14,6 +14,7 @@ import xbmc
 import skip_canvas as cv
 import skip_canvas_draw as draw
 import skip_canvas_extras
+import skip_canvas_round7 as cv7
 import skip_layout_dialog as layouts
 import skip_layouts as sl
 from addon_skin_resolution import reconcile_window_xml_skin_resolution
@@ -49,6 +50,7 @@ KEY_BACKGROUND = "skip_canvas_background"
 KEY_BAR_EDGES = "skip_canvas_bar_edges"
 KEY_SKIP_LABEL = "skip_canvas_skip_label"
 KEY_ZOOM = "skip_canvas_zoom"
+KEY_SUBTITLES = "skip_canvas_subtitles"
 KEY_ACCENT = "skip_canvas_accent"
 KEY_PROGRESS = "skip_canvas_progress"
 KEY_GRADIENT_ON = "skip_canvas_overlay_gradient"
@@ -102,8 +104,17 @@ def _opacity(value) -> int:
         return 95
 
 
-def options_from(get_text, get_bool, layout, look_code, position, accent_argb=None) -> cv.Options:
-    """The options of a drawn design from the settings (or from a Customize draft)."""
+def subtitles_showing() -> bool:
+    """True while the video has subtitles and they are switched on."""
+    try:
+        return bool(xbmc.getCondVisibility("VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled"))
+    except Exception:
+        return False
+
+
+def options_from(get_text, get_bool, layout, look_code, position, accent_argb=None, preview=False) -> cv.Options:
+    """The options of a drawn design from the settings (or from a Customize draft: ``preview`` shows what Keep
+    clear of subtitles does, with or without subtitles on screen)."""
     return cv.Options(
         design=layout.name,
         size=SIZE_NAMES.get(layout.size, "Full"),
@@ -133,6 +144,8 @@ def options_from(get_text, get_bool, layout, look_code, position, accent_argb=No
         bar_edges=sl.normalize_choice(get_text(KEY_BAR_EDGES, "Straight"), cv.BAR_EDGES, "Straight"),
         plate_opacity=_opacity(get_text("skip_card_opacity", "95")),
         skip_label=sl.normalize_choice(get_text(KEY_SKIP_LABEL, "Auto"), cv.SKIP_LABELS, "Auto"),
+        falling=bool(get_bool("progress_bar_countdown", False)),
+        room=cv.SUBTITLE_ROOM if get_bool(KEY_SUBTITLES, False) and (preview or subtitles_showing()) else 0.0,
     )
 
 
@@ -195,6 +208,78 @@ def tick(canvas, heading, kicker, countdown, seconds_left) -> None:
     if op:  # Caption: what Back does, then the time
         canvas.set_text("back_line", "%s · %s" % (op["text"].split(" · ")[0], countdown))
     canvas.set_text("seconds", str(max(0, int(seconds_left))))
+    for key, (_control, op) in list(canvas.by_key.items()):
+        if op and op.get("fmt") and not str(key).startswith("shade:"):  # a line with the time in it
+            canvas.set_text(key, op["fmt"].format(cd=countdown))
+    canvas.set_left(seconds_left)
+
+
+def leave(window, canvas, taken) -> None:
+    """Let a drawn dialog go: what its design does when the answer is Skip or Play (``taken``), then the way Leaves
+    says."""
+    if taken and canvas.ends_apart:
+        window.setProperty("skippy_dialog_done", "true")
+        xbmc.sleep(max(0, cv.DONE_MS - int(canvas.leave_ms)))
+    window.setProperty("skippy_dialog_out", "true")
+    xbmc.sleep(int(canvas.leave_ms) + 30)
+
+
+DIRECTIONS = (1, 2, 3, 4)  # the actions Left, Right, Up and Down
+
+
+class Shrinks:
+    """The Island (skip dialog and Up Next): it stays open for some seconds, goes small until its time is over, and opens
+    again when a direction key is pressed. A window that has it gives ``_canvas`` and ``_draw_form(small)``."""
+
+    _form_on = _form_small = _form_busy = False
+    _form_until = 0.0
+
+    def _form_start(self, options) -> None:
+        self._form_on = options.design in ("Island", "NIsland") and options.size != "Minimal"
+        self._form_small = False
+        self._form_until = time.monotonic() + cv7.OPEN_SECONDS
+
+    def _form_key(self, action) -> bool:
+        """A key was pressed. True when it has opened the Island again and does nothing else."""
+        if not self._form_on:
+            return False
+        self._form_until = time.monotonic() + cv7.OPEN_SECONDS
+        if self._form_small and action in DIRECTIONS:
+            self._form_change(False)
+            return True
+        return False
+
+    def _form_tick(self) -> None:
+        if self._form_on and not self._form_small and not self._form_busy and time.monotonic() >= self._form_until:
+            self._form_change(True)
+
+    def _form_change(self, small) -> None:
+        """Leave the way Leaves says, draw the other form unseen, and come again."""
+        canvas = self._canvas
+        if canvas is None or self._form_busy or getattr(self, "_closing", False):
+            return
+        self._form_busy = True
+        try:
+            self.setProperty("skippy_dialog_out", "true")
+            xbmc.sleep(int(canvas.leave_ms) + 20)
+            draw.conceal()
+            draw.settle()
+            for name in ("ready", "out", "pulse"):
+                self.setProperty("skippy_dialog_" + name, "")
+            canvas.clear()
+            self._draw_form(small)
+            self._form_small = small
+            self.setFocusId(cv.ID_SKIP)
+            canvas.focused = None
+            canvas.set_focus("skip")
+            draw.settle()
+        except Exception as exc:
+            log("Island: the other form could not be drawn: %s" % exc)
+        finally:
+            draw.reveal()
+            self.setProperty("skippy_dialog_ready", "true")
+            self._form_until = time.monotonic() + cv7.OPEN_SECONDS
+            self._form_busy = False
 
 
 def warm() -> None:
@@ -202,6 +287,7 @@ def warm() -> None:
     this module and the drawing code are loaded, the skin's fonts are read and kept."""
     draw.read_fonts()
     cv.draw(cv.Options(), cv.Texts())
+    threading.Thread(target=warm_lettering, name="skippy-lettering", daemon=True).start()
     # the drawn Up Next popup uses the same engine: its code is loaded and one design is built as well
     try:
         import next_canvas
@@ -212,7 +298,24 @@ def warm() -> None:
         pass
 
 
-class SkipCanvasDialog(layouts.SkipLayoutDialog):
+def warm_lettering() -> None:
+    """Some designs write in typefaces of their own (canvas_type): the letters of the chosen one are painted ahead, and
+    old ones are cleared away."""
+    try:
+        import canvas_type
+
+        canvas_type.tidy()
+        addon = get_addon()
+        design = sl.normalize_layout(addon_get_setting_text(addon, sl.KEY_LAYOUT, "")) if addon else ""
+        if design in ("Leader", "Ticket"):
+            for size in SIZE_NAMES.values():
+                cv.draw(cv.Options(design=design, size=size, look=sl.normalize_look(addon_get_setting_text(addon, sl.KEY_LOOK, ""))),
+                        cv.Texts())
+    except Exception as exc:
+        log("Skip dialog: the lettering could not be made ready: %s" % exc)
+
+
+class SkipCanvasDialog(Shrinks, layouts.SkipLayoutDialog):
     def __init__(self, *args, **kwargs):
         self._created = time.time()
         # The flag is off when the window opens (Kodi does not undo an animation whose condition already held then:
@@ -294,6 +397,8 @@ class SkipCanvasDialog(layouts.SkipLayoutDialog):
         before_canvas = time.time()
         self._canvas = draw.Canvas(self, folder, media)
         fonts_ms = int((time.time() - before_canvas) * 1000)
+        self._cv_options, self._cv_texts = options, texts
+        self._form_start(options)
         self._canvas.draw(options, texts)
         self._canvas.timing.update(prep_ms=int((before_canvas - init_started) * 1000), fonts_ms=fonts_ms,
                                    open_ms=int((init_started - self._created) * 1000))
@@ -320,6 +425,15 @@ class SkipCanvasDialog(layouts.SkipLayoutDialog):
         log_always("Skip dialog drawn: %s %s (%s, %s) %s" % (options.design, options.size, options.look, options.place,
                                                               self._canvas.timing))
 
+    def _draw_form(self, small):
+        """The Island in its small form, or open again, with the time as it is now."""
+        playhead = self.player.getTime()
+        options = cv.dataclasses.replace(self._cv_options, size="Minimal") if small else self._cv_options
+        texts = cv.dataclasses.replace(self._cv_texts, countdown=short_clock(countdown_mmss(self.segment.end_seconds - playhead)),
+                                       percent=self._percent_at(playhead) or 0.0)
+        self._canvas.draw(options, texts)
+        self._last_progress = None
+
     def _duration_text(self, playhead) -> str:
         if not getattr(self, "_show_duration", False):
             return ""
@@ -333,7 +447,7 @@ class SkipCanvasDialog(layouts.SkipLayoutDialog):
     # ---------------------------------------------------------------- progress
     def _apply_progress(self, percent, position=None):
         canvas = getattr(self, "_canvas", None)
-        if canvas is None:
+        if canvas is None or self._form_busy:
             return
         key = int(round(float(percent) * 10))
         if key == self._last_progress:
@@ -353,8 +467,9 @@ class SkipCanvasDialog(layouts.SkipLayoutDialog):
 
     def _refresh_countdown_label(self):
         canvas = getattr(self, "_canvas", None)
-        if canvas is None:
+        if canvas is None or self._form_busy:
             return
+        self._form_tick()
         try:
             left = max(0.0, self.segment.end_seconds - self.player.getTime())
             tick(canvas, self._heading, getattr(self, "_kicker", ""), self.getProperty("countdown"), left)
@@ -372,8 +487,7 @@ class SkipCanvasDialog(layouts.SkipLayoutDialog):
         if canvas is not None and not getattr(self, "_left", False):
             self._left = True
             try:
-                self.setProperty("skippy_dialog_out", "true")
-                xbmc.sleep(int(canvas.leave_ms) + 30)
+                leave(self, canvas, getattr(self, "_skippy_dialog_result", None) not in (None, False))
             except Exception:
                 pass
         draw.reveal()  # never leave the flag behind
@@ -389,6 +503,8 @@ class SkipCanvasDialog(layouts.SkipLayoutDialog):
 
     # ------------------------------------------------------------------- input
     def onAction(self, action):
+        if self._form_key(action.getId()):
+            return
         super(SkipCanvasDialog, self).onAction(action)
         self._follow_focus()
 
@@ -397,7 +513,7 @@ class SkipCanvasDialog(layouts.SkipLayoutDialog):
 
     def _follow_focus(self):
         canvas = getattr(self, "_canvas", None)
-        if canvas is None or getattr(self, "_closing", False):
+        if canvas is None or self._form_busy or getattr(self, "_closing", False):
             return
         try:
             canvas.set_focus("close" if self.getFocusId() == cv.ID_CLOSE else "skip")

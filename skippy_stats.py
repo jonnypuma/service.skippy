@@ -233,6 +233,41 @@ def record_skip(segment_label, seconds_saved=0.0, title=None, season=None) -> No
         _flush()
 
 
+def take_back_skip(segment_label, seconds_saved=0.0, title=None, season=None) -> None:
+    """Undo (``skip_undo``): take one skip recorded by :func:`record_skip` out again."""
+    try:
+        from segment_types import canonical_type_id
+
+        label = canonical_type_id(segment_label) or "segment"
+    except Exception:
+        label = normalize_label(segment_label) or "segment"
+    seconds = _as_float(seconds_saved)
+
+    def less(value):
+        return round(max(0.0, _as_float(value) - seconds), 3)
+
+    with _lock:
+        load_statistics()
+        skips = _cache["skips"]
+        skips["total"] = max(0, skips["total"] - 1)
+        skips["seconds_saved"] = less(skips["seconds_saved"])
+        skips["by_type"][label] = max(0, skips["by_type"].get(label, 0) - 1)
+        if not skips["by_type"][label]:
+            del skips["by_type"][label]
+        days = skips.setdefault("by_day", {})
+        if _today() in days:
+            days[_today()] = less(days[_today()])
+        row = skips["by_title"].get(str(title[0])) if isinstance(title, (tuple, list)) and len(title) == 2 else None
+        if row:
+            row["skips"] = max(0, row["skips"] - 1)
+            row["seconds_saved"] = less(row["seconds_saved"])
+            if season and str(season) in row.get("seasons", {}):
+                row["seasons"][str(season)] = less(row["seasons"][str(season)])
+            if not row["skips"]:
+                del skips["by_title"][str(title[0])]
+        _flush()
+
+
 def record_online_segments_downloaded(count) -> None:
     """Count segments received from a fresh online lookup (cache hits excluded)."""
     added = _as_int(count)

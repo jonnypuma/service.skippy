@@ -128,6 +128,24 @@ class Texts:
     play_from: str = "Play from 0:46"  # "" when there is nothing to skip at the start
     from_text: str = "from 0:46"
     start_at: float = 0.0  # seconds: where Play starts the episode (0: at its start)
+    # the designs of next_canvas_round7.py
+    long_episode: str = "Season 1, episode 3"
+    season_word: str = "Season"
+    season_number: str = "1"
+    episode_word: str = "Episode"
+    episode_number: str = "3"
+    starts_word: str = "Starts"
+    starts_at: str = "21:04"
+    length_word: str = "Length"
+    title_word: str = "Title"
+    now_word: str = "Now"
+    now_time: str = "21:03"
+    in_word: str = "in"
+    next_in: str = "Next in"
+    ok_plays: str = "OK plays it"
+    starting_now: str = "Starting now"
+    board_times: tuple = ("21:04", "21:53", "22:42", "23:29")  # when each episode of ``queue`` would start
+    now_thumb: str = ""  # the picture of what is playing now (Film leader: the frame before)
     strip: tuple = ()  # Filmstrip: frames across the next episode
     season: tuple = ()  # Season map: ``(episode number, watched | current | next | todo)``
     season_text: str = "Season 1 · next"
@@ -996,3 +1014,7 @@ def draw(options, texts) -> cv.Drawing:
 import next_canvas_ideas  # noqa: E402
 
 next_canvas_ideas.register()
+
+import next_canvas_round7  # noqa: E402
+
+next_canvas_round7.register()

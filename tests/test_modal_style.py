@@ -140,7 +140,7 @@ class TextureTests(unittest.TestCase):
         wanted |= {"seg_%s.png" % key for key in editor_layout.CHIP_COLORS}  # the segment type chips
         wanted.add("seg_frame.png")  # the frame round the highlighted segment on the timeline
         wanted |= {"segb_%s.png" % key for key in editor_layout.CHIP_COLORS}  # the rounded blocks of the timeline
-        wanted |= {"seg_tag.png", "seg_flat.png", "seg_head.png"}  # a flat chip, a flat fill, the playhead's marker
+        wanted |= {"seg_tag.png", "seg_flat.png", "seg_head.png", "seg_cut.png"}  # a flat chip, a flat fill, the playhead's marker, the cut
         self.assertEqual(set(built), wanted)
         for code, look in textures.LOOKS.items():
             self.assertLessEqual(look["r"], style.PANEL_BORDER, code)

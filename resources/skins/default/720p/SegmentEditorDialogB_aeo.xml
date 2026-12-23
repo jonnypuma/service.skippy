@@ -586,6 +586,13 @@
         <texture>white.png</texture>
         <colordiffuse>$INFO[Window.Property(ms_text)]</colordiffuse>
       </control>
+      <control type="image" id="5195">
+        <left>-9999</left>
+        <top>132</top>
+        <width>12</width>
+        <height>54</height>
+        <texture>seg_cut.png</texture>
+      </control>
       <control type="image" id="5130">
         <left>-9999</left>
         <top>139</top>
@@ -1229,6 +1236,233 @@
         <onleft>5006</onleft>
         <onup>5015</onup>
         <ondown>5000</ondown>
+      </control>
+    </control>
+    <control type="group">
+      <left>0</left>
+      <top>0</top>
+      <width>1280</width>
+      <height>720</height>
+      <visible>String.IsEqual(Window.Property(ed_cut),look)</visible>
+      <animation effect="fade" start="0" end="100" time="160">Visible</animation>
+      <animation effect="fade" start="100" end="0" time="160">Hidden</animation>
+      <control type="image">
+        <left>32</left>
+        <top>279</top>
+        <width>347</width>
+        <height>56</height>
+        <texture border="28">ms_aeo_panel.png</texture>
+      </control>
+      <control type="image">
+        <left>47</left>
+        <top>297</top>
+        <width>20</width>
+        <height>20</height>
+        <texture>cv_bring_50.png</texture>
+        <colordiffuse>33FFFFFF</colordiffuse>
+      </control>
+      <control type="image">
+        <left>47</left>
+        <top>297</top>
+        <width>20</width>
+        <height>20</height>
+        <texture>cv_bring_15.png</texture>
+        <colordiffuse>$INFO[Window.Property(ms_accent)]</colordiffuse>
+        <animation effect="rotate" end="-360" center="auto" time="1000" loop="true" condition="true">Conditional</animation>
+      </control>
+      <control type="label">
+        <left>79</left>
+        <top>279</top>
+        <width>285</width>
+        <height>56</height>
+        <label>$INFO[Window.Property(ed_cut_line)]</label>
+        <font>font10</font>
+        <textcolor>$INFO[Window.Property(ms_text)]</textcolor>
+        <shadowcolor>$INFO[Window.Property(ms_shadow)]</shadowcolor>
+        <shadowoffsetx>1</shadowoffsetx>
+        <shadowoffsety>1</shadowoffsety>
+        <align>left</align>
+        <aligny>center</aligny>
+        <scroll>true</scroll>
+      </control>
+    </control>
+    <control type="group">
+      <left>0</left>
+      <top>0</top>
+      <width>1280</width>
+      <height>720</height>
+      <visible>String.IsEqual(Window.Property(ed_cut),offer)</visible>
+      <animation effect="fade" start="0" end="100" time="160">Visible</animation>
+      <animation effect="fade" start="100" end="0" time="160">Hidden</animation>
+      <control type="image">
+        <left>32</left>
+        <top>204</top>
+        <width>811</width>
+        <height>131</height>
+        <texture border="28">ms_aeo_panel.png</texture>
+      </control>
+      <control type="image">
+        <left>48</left>
+        <top>220</top>
+        <width>175</width>
+        <height>99</height>
+        <texture>seg_flat.png</texture>
+        <colordiffuse>66FFFFFF</colordiffuse>
+        <visible>String.IsEmpty(Window.Property(ed_cut_before))</visible>
+      </control>
+      <control type="image">
+        <left>49</left>
+        <top>221</top>
+        <width>173</width>
+        <height>97</height>
+        <texture>seg_flat.png</texture>
+        <colordiffuse>FF000000</colordiffuse>
+      </control>
+      <control type="image">
+        <left>48</left>
+        <top>220</top>
+        <width>175</width>
+        <height>99</height>
+        <texture>$INFO[Window.Property(ed_cut_before)]</texture>
+        <aspectratio>scale</aspectratio>
+      </control>
+      <control type="image">
+        <left>231</left>
+        <top>220</top>
+        <width>175</width>
+        <height>99</height>
+        <texture>seg_flat.png</texture>
+        <colordiffuse>66FFFFFF</colordiffuse>
+        <visible>String.IsEmpty(Window.Property(ed_cut_after))</visible>
+      </control>
+      <control type="image">
+        <left>232</left>
+        <top>221</top>
+        <width>173</width>
+        <height>97</height>
+        <texture>seg_flat.png</texture>
+        <colordiffuse>FF000000</colordiffuse>
+      </control>
+      <control type="image">
+        <left>231</left>
+        <top>220</top>
+        <width>175</width>
+        <height>99</height>
+        <texture>$INFO[Window.Property(ed_cut_after)]</texture>
+        <aspectratio>scale</aspectratio>
+      </control>
+      <control type="label">
+        <left>429</left>
+        <top>221</top>
+        <width>398</width>
+        <height>28</height>
+        <label>$INFO[Window.Property(ed_cut_title)]</label>
+        <font>font13</font>
+        <textcolor>$INFO[Window.Property(ms_text)]</textcolor>
+        <shadowcolor>$INFO[Window.Property(ms_shadow)]</shadowcolor>
+        <shadowoffsetx>1</shadowoffsetx>
+        <shadowoffsety>1</shadowoffsety>
+        <align>left</align>
+        <aligny>center</aligny>
+      </control>
+      <control type="label">
+        <left>429</left>
+        <top>250</top>
+        <width>398</width>
+        <height>22</height>
+        <label>$INFO[Window.Property(ed_cut_line)]</label>
+        <font>font10</font>
+        <textcolor>$INFO[Window.Property(ms_text2)]</textcolor>
+        <shadowcolor>$INFO[Window.Property(ms_shadow)]</shadowcolor>
+        <shadowoffsetx>1</shadowoffsetx>
+        <shadowoffsety>1</shadowoffsety>
+        <align>left</align>
+        <aligny>center</aligny>
+        <scroll>true</scroll>
+      </control>
+      <control type="button" id="5201">
+        <left>429</left>
+        <top>287</top>
+        <width>190</width>
+        <height>30</height>
+        <label></label>
+        <font>font10</font>
+        <textcolor>$INFO[Window.Property(ms_text)]</textcolor>
+        <focusedcolor>$INFO[Window.Property(ms_text_focus)]</focusedcolor>
+        <texturenofocus border="14">ms_aeo_row.png</texturenofocus>
+        <texturefocus border="14">ms_aeo_focus.png</texturefocus>
+        <shadowcolor>00000000</shadowcolor>
+        <aligny>center</aligny>
+        <align>center</align>
+        <textoffsetx>0</textoffsetx>
+        <onleft>5201</onleft>
+        <onright>5202</onright>
+        <onup>5201</onup>
+        <ondown>5201</ondown>
+      </control>
+      <control type="button" id="5202">
+        <left>622</left>
+        <top>287</top>
+        <width>190</width>
+        <height>30</height>
+        <label></label>
+        <font>font10</font>
+        <textcolor>$INFO[Window.Property(ms_text)]</textcolor>
+        <focusedcolor>$INFO[Window.Property(ms_text_focus)]</focusedcolor>
+        <texturenofocus border="14">ms_aeo_row.png</texturenofocus>
+        <texturefocus border="14">ms_aeo_focus.png</texturefocus>
+        <shadowcolor>00000000</shadowcolor>
+        <aligny>center</aligny>
+        <align>center</align>
+        <textoffsetx>0</textoffsetx>
+        <onleft>5201</onleft>
+        <onright>5202</onright>
+        <onup>5202</onup>
+        <ondown>5202</ondown>
+      </control>
+    </control>
+    <control type="group">
+      <left>0</left>
+      <top>0</top>
+      <width>1280</width>
+      <height>720</height>
+      <visible>String.IsEqual(Window.Property(ed_cut),need)</visible>
+      <animation effect="fade" start="0" end="100" time="160">Visible</animation>
+      <animation effect="fade" start="100" end="0" time="160">Hidden</animation>
+      <control type="image">
+        <left>32</left>
+        <top>266</top>
+        <width>811</width>
+        <height>69</height>
+        <texture border="28">ms_aeo_panel.png</texture>
+      </control>
+      <control type="label">
+        <left>51</left>
+        <top>275</top>
+        <width>773</width>
+        <height>28</height>
+        <label>$INFO[Window.Property(ed_cut_title)]</label>
+        <font>font13</font>
+        <textcolor>$INFO[Window.Property(ms_text)]</textcolor>
+        <shadowcolor>$INFO[Window.Property(ms_shadow)]</shadowcolor>
+        <shadowoffsetx>1</shadowoffsetx>
+        <shadowoffsety>1</shadowoffsety>
+        <align>left</align>
+        <aligny>center</aligny>
+      </control>
+      <control type="label">
+        <left>51</left>
+        <top>303</top>
+        <width>773</width>
+        <height>22</height>
+        <label>$INFO[Window.Property(ed_cut_line)]</label>
+        <font>font10</font>
+        <textcolor>$INFO[Window.Property(ms_text2)]</textcolor>
+        <shadowcolor>$INFO[Window.Property(ms_shadow)]</shadowcolor>
+        <shadowoffsetx>1</shadowoffsetx>
+        <shadowoffsety>1</shadowoffsety>
+        <align>left</align>
+        <aligny>center</aligny>
       </control>
     </control>
     <control type="group">

@@ -12,6 +12,7 @@ from settings_utils import (
     log_service_detail,
 )
 
+from remote_aniskip import aniskip_enabled, fetch_aniskip_segments
 from segment_item import SegmentItem
 from skippy_stats import record_online_segments_downloaded
 from remote_http import (
@@ -350,26 +351,29 @@ def merge_remote_segments(primary_segs, secondary_segs):
     return sorted(out, key=lambda s: s.start_seconds)
 
 
-def _merge_remote_sources_for_cache(cache, key, the_segs, intro_segs, introdb_primary):
+def _merge_remote_sources_for_cache(cache, key, the_segs, intro_segs, introdb_primary, ani_segs=()):
     """Merge TheIntroDB + IntroDB.app. Cache only when both fetches completed (not cooldown/error).
 
     ``None`` from a fetch means the request was skipped or failed. Empty list is a
     real no-match (including HTTP 404) and is cacheable.
     """
-    incomplete = the_segs is None or intro_segs is None
+    incomplete = the_segs is None or intro_segs is None or ani_segs is None
     the_list = the_segs if the_segs is not None else []
     intro_list = intro_segs if intro_segs is not None else []
     if introdb_primary:
         merged = merge_remote_segments(intro_list, the_list)
     else:
         merged = merge_remote_segments(the_list, intro_list)
+    if ani_segs:
+        merged = merge_remote_segments(merged, ani_segs)  # AniSkip only fills what both others lack
     if incomplete:
         _rlog(
             "not caching remote merge: a source fetch failed or is in cooldown "
-            "(TheIntroDB=%s, IntroDB.app=%s)"
+            "(TheIntroDB=%s, IntroDB.app=%s, AniSkip=%s)"
             % (
                 "miss" if the_segs is None else len(the_list),
                 "miss" if intro_segs is None else len(intro_list),
+                "miss" if ani_segs is None else len(ani_segs),
             )
         )
         return list(merged)
@@ -477,9 +481,10 @@ def fetch_remote_tv_segments_core(item, total_time, cache):
 
     the_segs = fetch_theintrodb_segments(context, tt)
     intro_segs = fetch_introdb_segments(context, tt)
+    ani_segs = fetch_aniskip_segments(context, tt) if aniskip_enabled(get_addon()) else ()
     introdb_primary = _online_merge_introdb_primary("tv")
     merged = _merge_remote_sources_for_cache(
-        cache, key, the_segs, intro_segs, introdb_primary
+        cache, key, the_segs, intro_segs, introdb_primary, ani_segs
     )
     the_n = "miss" if the_segs is None else len(the_segs)
     intro_n = "miss" if intro_segs is None else len(intro_segs)

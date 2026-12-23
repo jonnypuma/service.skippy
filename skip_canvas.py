@@ -40,7 +40,7 @@ ID_MORE = 3230  # a third button (Up Next: Play a later one); unseen until a des
 ID_LAST = 3240  # a fourth button (Up Next: Stop after next); unseen until a design places it
 BUTTON_IDS = {"skip": ID_SKIP, "close": ID_CLOSE, "more": ID_MORE, "last": ID_LAST}
 # places that take the focus but draw nothing themselves (Up Next: the cards of the Queue)
-HOT_IDS = {"q1": 3251, "q2": 3252, "q3": 3253, "rate": 3254}
+HOT_IDS = {"q1": 3251, "q2": 3252, "q3": 3253, "rate": 3254, "q4": 3255}
 SLOT_IDS = {
     "overlay9": 3301, "overlay": 3302, "shadow": 3303, "plate": 3304, "plate2": 3305, "box": 3306, "chip": 3307,
     "skip_off": 3308, "skip_on": 3309, "close_off": 3310, "close_on": 3311,
@@ -56,20 +56,42 @@ SLOT_IDS = {
     "fill_c": 3384, "pic_card": 3385, "pic_card_h": 3386,
     # a plate that is a pill: one slot per height, because the border of a slot is fixed
     "plate_c": 3312, "plate_m": 3313,
+    # round 7: the pills of the Island (132, 100 and 60 high) and buttons 84 high that are pills
+    "plate_i": 3338, "plate_j": 3339, "plate_k": 3340,
+    # a hard shadow (Brutal) has the shape of its card, so it needs a slot with the card's border for each of them
+    "hard": 3350, "hard_c": 3351, "hard_m": 3352, "hard_h": 3353, "hard_i": 3354, "hard_j": 3355, "hard_k": 3356,
+    "skip_off_b": 3346, "skip_on_b": 3347, "close_off_b": 3348, "close_on_b": 3349,
+    # pictures of a design's own under its texts and buttons, stretched (a film strip, the fold of a page) or
+    # nine-slice (the parts of a ticket, the panel of a board), all tinted when drawn
+    "art": 3330, "art2": 3331, "art3": 3332, "cut": 3334, "cut2": 3335, "cut3": 3336, "cut4": 3337,
+    # library pictures cut to a shape: three on a ticket, one in the Island, one under the corner of the page
+    "pic_t1": 3341, "pic_t2": 3342, "pic_t3": 3343, "pic_fold": 3344, "pic_i": 3345,
 }
-PILL_HEIGHTS = {"plate_c": 84, "plate_m": 72}
-MOCK_OFFSET = 20000  # added to the ids of the slots for the copy in the Customize screens
+PILL_HEIGHTS = {"plate_c": 84, "plate_m": 72, "plate_i": 132, "plate_j": 100, "plate_k": 60}
+MOCK_OFFSET = 22000  # added to the ids of the slots for the copy in the Customize screens
 # nine-slice borders of the slots, per skin folder: they hold the largest corner a look has
 BORDERS = {
     "1080": dict(plate=45, box=30, chip=14, shadow=93, overlay=45, plate_c=42, plate_m=36, plate_h=8, shadow_s=56, fill_b="16,0,0,0", fill_p="30,0,0,0", fill_v="28,0,28,28",
-                 fill_h="38,0,0,0", fill_c="45,45,0,45"),
+                 fill_h="38,0,0,0", fill_c="45,45,0,45", plate_i=66, plate_j=50, plate_k=30, tall=42, cut=24),
     "720": dict(plate=30, box=20, chip=9, shadow=62, overlay=30, plate_c=28, plate_m=24, plate_h=5, shadow_s=37, fill_b="11,0,0,0", fill_p="20,0,0,0", fill_v="19,0,19,19",
-                fill_h="25,0,0,0", fill_c="30,30,0,30"),
+                fill_h="25,0,0,0", fill_c="30,30,0,30", plate_i=44, plate_j=33, plate_k=20, tall=28, cut=16),
 }
 SHADOW_REACH = 44  # how far the shade under a plate reaches past it (stylesheet pixels)
 SHADOW_DROP = 20
 SMALL_REACH = 26  # the shade under a low card, a pill or a tile: a picture of its own, with a small border
 SMALL_DROP = 10
+
+
+def hard_slot(plate, look) -> str:
+    """The slot of the hard shadow under ``plate``: the one with the same shape and the same border."""
+    slot = str(plate.get("slot", ""))
+    if slot.startswith("plate"):
+        return "hard" + (slot[5:] if slot[5:] != "2" else "")
+    if look["r"] == 0:
+        return "hard_h"
+    # a design that is only a button (Minimal): the largest pill that fits
+    fits = [name for name, height in PILL_HEIGHTS.items() if height <= plate["rect"][3]]
+    return "hard" + max(fits or ["plate_k"], key=PILL_HEIGHTS.get)[5:]
 
 
 def slot_property(slot, offset=0) -> str:
@@ -119,7 +141,7 @@ class Options:
     text_outline: str = "Medium"  # a dark line around the letters of a text on the video: one of OUTLINES
     text_size: int = 100  # percent: one of TEXT_SIZES
     overlay_gradient: bool = False  # a Square or Rounded overlay fades out towards the picture
-    appear: str = "Fade"  # one of APPEARS: how the dialog comes
+    appear: str = "Auto"  # one of APPEARS: how the dialog comes ("Auto": the design's own way)
     leave: str = "Fade"  # one of LEAVES: how it goes
     pulse: bool = False  # it beats in its last five seconds
     gradient: str = "Auto"  # one of GRADIENTS: which way it fades
@@ -134,7 +156,7 @@ class Options:
     time: bool = True  # the time left on the Play button
     credits: bool = False  # a Watch credits button
     speed: int = 0  # milliseconds a dialog takes to come (0: what Appears has of its own)
-    rise: float = 0.0  # a dialog at the bottom stands this much higher (Keep clear of subtitles)
+    room: float = 0.0  # a dialog at the bottom leaves this much free under it (Keep clear of subtitles)
     focus_style: str = "Look"  # the button in focus: "Look" (the look's own), "Accent" (in the accent colour), "Outline"
     plot: bool = True
     video: bool = False  # Takeover + video: what is playing, small, at the top right
@@ -143,6 +165,7 @@ class Options:
     bar_edges: str = "Straight"  # the ends of the progress line: "Straight" or "Rounded"
     plate_opacity: int = 95  # Card opacity (%) of the panels: 95 and up as the look draws them, lower is see-through
     skip_label: str = "Auto"  # what Skip says: one of SKIP_LABELS (8.36.7)
+    falling: bool = False  # the percentages given are what is left of the time, not what has run (Progress countdown)
 
 
 @dataclass
@@ -184,6 +207,9 @@ class Texts:
     land_word: str = "You land at"
     lands_word: str = "Lands at"
     skips_word: str = "Skips"
+    from_word: str = "From"  # Ticket: the three fields printed on it
+    to_word: str = "To"
+    length_word: str = "Length"
     percent: float = 52.0
 
 
@@ -198,6 +224,10 @@ class Drawing:
     lift: float = 0.0  # a flush design that stands this far above (or below) the screen edge
     shade: float = 0.0  # how far the design's own shade reaches past it (or how high its band is)
     drop: float = 0.0  # a band design whose foot stands this far above the screen edge instead of 44
+    column: tuple = ()  # where a design that fills the screen has its words: (left, width, alignment[, only what is in it moves])
+    within: tuple = ()  # a design that has the extra lines inside: (left, top, width, colours that differ from the look's)
+    stop: object = ""  # where Stop after next goes: ``before`` Play, or (left, top, height); "": where there is room
+    colours: tuple = ()  # Departure board: the colour of the chosen row and of the others
     # Size on screen: the parts are laid out at full size and the whole is zoomed around ``anchor``
     # (the point of the dialog nearest its place). ``left``, ``top``, ``width`` and ``height`` are what is seen.
     zoom: float = 100.0
@@ -216,11 +246,14 @@ TEXT_SIZES = (85, 100, 115, 130)
 OUTLINES = ("Off", "Light", "Medium", "Strong")
 ZOOMS = (70, 85, 100)  # Size on screen: Small, Medium, Large (percent)
 GRADIENTS = ("Auto", "Vertical", "Horizontal", "Radial")
-APPEARS = ("Fade", "Rise", "Pop", "Slide")
+APPEARS = ("Auto", "Fade", "Rise", "Pop", "Slide")
 LEAVES = ("Fade", "Drop", "Shrink")
-APPEAR_MS = {"Fade": 200, "Rise": 260, "Pop": 240, "Slide": 260}
+# "Grow" and "Lift" are ways of a design of its own (Auto): the Island opens from a dot, the page corner lifts
+APPEAR_MS = {"Auto": 200, "Fade": 200, "Rise": 260, "Pop": 240, "Slide": 260, "Grow": 340, "Lift": 520}
 LEAVE_MS = {"Fade": 160, "Drop": 200, "Shrink": 180}
 PULSE_SECONDS = 5
+STEPS = 7  # a part that leans or grows with the time does so in this many moves
+DONE_MS = 420  # how long the answer takes to show (a stub tears off, a page turns)
 PROGRESS = ("Auto", "Line", "Circle", "Fill", "Off")  # Auto: the design's own
 # designs whose own progress is a line: there Circle and Fill move it into the Skip button
 # the designs whose bar can also be a ring or a fill on the Skip button (Poster card is the Stack card with a poster)
@@ -1251,9 +1284,11 @@ def rail_minimal(look, texts, options) -> Drawing:
     return Drawing(total, total, ops=ops, lift=120.0)
 
 
-def overlay_ops(kind, look, found, left, top, place, scale, fade=False, direction="Auto") -> list:
+def overlay_ops(kind, look, found, left, top, place, scale, fade=False, direction="Auto", raised=0.0) -> list:
     """The one shade behind a dialog, as drawing ops in screen pixels. ``found`` is the design as
-    built (its size and how far its own shade reaches); ``left`` and ``top`` are where it stands."""
+    built (its size and how far its own shade reaches); ``left`` and ``top`` are where it stands, ``raised`` how
+    much of that is for the subtitles: a shade from the foot of the screen then goes with the dialog and ends where it
+    does, or it would lie over the very lines the dialog makes room for."""
     if kind in ("None", "", None):
         return []
     w, h = found.width * scale, found.height * scale
@@ -1263,6 +1298,8 @@ def overlay_ops(kind, look, found, left, top, place, scale, fade=False, directio
     left_side = left + w / 2.0 < SCREEN_W / 2.0 - 2
     top_side = top + h / 2.0 < SCREEN_H / 2.0 - 2
     bottom_side = top + h / 2.0 > SCREEN_H / 2.0 + 2
+    lifted = raised > 0 and not top_side
+    end = min(SCREEN_H, top + h + 12 * scale)  # where the shade of a dialog that makes room ends
 
     def op(tex, rect, a, slot="overlay"):
         return {"t": "slot", "slot": slot, "tex": tex, "rect": rect, "abs": True,
@@ -1277,7 +1314,9 @@ def overlay_ops(kind, look, found, left, top, place, scale, fade=False, directio
         return [op("rdg" if kind == "RoundFade" else "rd", (left - reach, top - reach, w + 2 * reach, h + 2 * reach),
                    alpha + (0.14 if kind == "RoundFade" else 0.0), slot="overlay9")]
     if kind == "Band":
-        height = (found.shade if found.shade > 60 else h + 160) * scale
+        height = (found.shade if found.shade > 60 else h + 160) * scale + raised
+        if lifted:
+            return [op("mid", (0, SCREEN_H - height, SCREEN_W, end - SCREEN_H + height), alpha + 0.18)]
         if top_side:
             return [op("band_top", (0, 0, SCREEN_W, height), alpha + 0.18)]
         return [op("band", (0, SCREEN_H - height, SCREEN_W, height), alpha + 0.18)]
@@ -1288,13 +1327,13 @@ def overlay_ops(kind, look, found, left, top, place, scale, fade=False, directio
     x0 = 0.0 if left_side else max(0.0, left - m)
     x1 = SCREEN_W if right_side else min(SCREEN_W, left + w + m)
     y0 = 0.0 if top_side else max(0.0, top - m)
-    y1 = SCREEN_H if bottom_side else min(SCREEN_H, top + h + m)
+    y1 = end if lifted else SCREEN_H if bottom_side else min(SCREEN_H, top + h + m)
     if kind == "Square":
         return [op("solid", (x0, y0, x1 - x0, y1 - y0), alpha)]
     if kind == "SquareFade":
         extra = 420.0 * scale
         if direction == "Vertical" or (direction == "Auto" and not (left_side or right_side)):
-            return [op("band_top" if top_side else "band", (x0, 0 if top_side else y0 - 80 * scale, x1 - x0, y1 - y0 + 80 * scale),
+            return [op("band_top" if top_side else "mid" if lifted else "band", (x0, 0 if top_side else y0 - 80 * scale, x1 - x0, y1 - y0 + 80 * scale),
                        alpha + 0.18)]
         if direction == "Horizontal" and not left_side:
             return [op("side_r", (x0 - extra, y0, x1 - x0 + extra, y1 - y0), alpha + 0.14)]
@@ -1302,12 +1341,14 @@ def overlay_ops(kind, look, found, left, top, place, scale, fade=False, directio
             return [op("side_l", (x0, y0, x1 - x0 + extra, y1 - y0), alpha + 0.14)]
         if right_side:
             return [op("side_r", (x0 - extra, y0, x1 - x0 + extra, y1 - y0), alpha + 0.14)]
-        return [op("band_top" if top_side else "band", (0, y0 - 80 * scale if not top_side else 0, SCREEN_W, y1 - y0 + 80 * scale),
+        return [op("band_top" if top_side else "mid" if lifted else "band", (0, y0 - 80 * scale if not top_side else 0, SCREEN_W, y1 - y0 + 80 * scale),
                    alpha + 0.18)]
     # Glow: a round shade out of the corner the dialog sits in
-    gw, gh = w + 700 * scale, h + 420 * scale
+    gw, gh = w + 700 * scale, h + 420 * scale + raised
     name = ("t" if top_side else "b") + ("l" if left_side else "r" if right_side else "c")
     gx = 0.0 if left_side else SCREEN_W - gw if right_side else (SCREEN_W - gw) / 2.0
+    if lifted:
+        return [op("mid_" + name[1], (gx, SCREEN_H - gh, gw, end - SCREEN_H + gh), alpha + 0.2)]
     return [op("glow_" + name, (gx, 0.0 if top_side else SCREEN_H - gh, gw, gh), alpha + 0.2)]
 
 
@@ -1333,7 +1374,7 @@ def motion(options, centre, from_right, shown, leaving, beating, reach=1.0, fade
     scales the distances (both in the units of the part: the screen, or the Studio's small screen).
     ``fade_only`` is for what lies behind the dialog (its shade), which only fades.
     """
-    appear = options.appear if options.appear in APPEARS else "Fade"
+    appear = appear_of(options)
     leave = options.leave if options.leave in LEAVES else "Fade"
     come, go = APPEAR_MS[appear], LEAVE_MS[leave]
     if getattr(options, "speed", 0):
@@ -1351,6 +1392,9 @@ def motion(options, centre, from_right, shown, leaving, beating, reach=1.0, fade
     elif appear == "Pop":
         out.append(("conditional", "effect=zoom start=90 end=100 center=%.1f,%.1f time=%d tween=back easing=out condition=%s"
                     % (cx, cy, come, shown)))
+    elif appear in ("Grow", "Lift"):
+        out.append(("conditional", "effect=zoom start=%d end=100 center=%.1f,%.1f time=%d tween=%s easing=out condition=%s"
+                    % (14 if appear == "Grow" else 24, cx, cy, come, "back" if appear == "Grow" else "cubic", shown)))
     elif appear == "Slide":
         out.append(("conditional", "effect=slide start=%d,0 end=0,0 time=%d tween=cubic easing=out condition=%s"
                     % (round((70 if from_right else -70) * reach), come, shown)))
@@ -1365,6 +1409,14 @@ def motion(options, centre, from_right, shown, leaving, beating, reach=1.0, fade
     return out
 
 
+def appear_of(options) -> str:
+    """The way a dialog comes: the choice, or for "Auto" the way of the design (Fade where it has none)."""
+    choice = options.appear if options.appear in APPEARS else "Auto"
+    if choice != "Auto":
+        return choice
+    return rule_of(options.design, options.size).get("appear", "Fade")
+
+
 def names_type(options, texts) -> bool:
     """Whether the drawing says the segment type somewhere besides the Skip button. Then the button
     says Skip alone: the type is written once."""
@@ -1373,6 +1425,9 @@ def names_type(options, texts) -> bool:
         return False  # "Skip to the scene" says where it goes
     if not kicker or not texts.skip_word or options.size == "Minimal" or options.design in ("Caption", "Logo", "Edge"):
         return False
+    if options.design in ("Island", "Leader", "Ticket", "Frame"):  # round 7: those that write the type beside Skip
+        return options.design == "Ticket" or (options.design == "Island" and options.kicker) or (
+            options.design == "Frame" and options.size == "Full")
     if kicker in (texts.ending or "").lower():
         return True
     if options.size == "Full":
@@ -1397,13 +1452,30 @@ def rule_of(design, size="") -> dict:
     return found if found is not None else RULES.get(design, {})
 
 
+SUBTITLE_ROOM = 214.0  # Keep clear of subtitles: this much at the foot of the screen is left to them (two lines)
+
+
+def stands_low(design, size, place) -> bool:
+    """True when a design stands at the foot of the screen, where the subtitles are, for this Position."""
+    rule, place = rule_of(design, size), place_name(place)
+    if rule.get("band") or rule.get("centre"):
+        return not place.startswith("Top")
+    if rule.get("fixed"):
+        return False  # it fills the screen, or it is a corner of it (Page corner): it cannot go up
+    return place_name(rule.get("place") or place).startswith("Bottom")
+
+
 def draw(options: Options, texts: Texts) -> Drawing:
     """The finished drawing in screen pixels (1920 x 1080), placed where the options say."""
     rule = rule_of(options.design, options.size)
     corners = rule.get("corners") or options.corners
+    if corners == "Soft":
+        # a capsule in every look, but for the square ones (and High contrast, which keeps its frame)
+        soft = (looks.LOOKS.get(options.look) or looks.LOOKS["fgf"])["r"] > 6
+        corners = "Rounded" if options.corners == "Skin" and soft else options.corners
     look = looks.look(options.look, corners)
     look = adjusted(look, options)
-    if rule.get("bare"):
+    if rule.get("bare") and not rule.get("plated"):  # (plated: its buttons lie on a paper of its own)
         look = bare_look(look, corners)
     builder = _BUILDERS.get((options.design, options.size)) or stack_full
     global _TEXT, _PERCENT, _BAR_ROUND
@@ -1422,6 +1494,11 @@ def draw(options: Options, texts: Texts) -> Drawing:
         found = builder(look, texts, options)
         # what the user has switched on goes into the design as it was built, whatever the design
         canvas_extras.apply(found, look, texts, options, estimate, bare=bool(rule.get("bare")))
+        if any(op.get("quick") for op in found.ops):
+            # a page that turns: all that stands on it goes at once, the buttons and the extra lines as well
+            for op in found.ops:
+                if not op.get("pivot"):
+                    op["quick"] = True
     finally:
         _TEXT = 1.0
     scale = looks.SCALE
@@ -1429,7 +1506,7 @@ def draw(options: Options, texts: Texts) -> Drawing:
     if rule.get("bare"):
         # the small pictures that lie on the video beside its texts get the same dark line around them
         for op in found.ops:
-            if op["t"] == "img" and "color" in op and op.get("tex") in ("cv_ic_jump.png", "cv_ic_skip.png", "cv_dot.png"):
+            if op["t"] == "img" and "color" in op and not op.get("pivot") and op.get("tex") in ("cv_ic_jump.png", "cv_ic_skip.png", "cv_dot.png"):
                 op["shadow"] = True
     for op in found.ops:
         # a picture cannot be drawn lower than twice its border: a low card takes the slot with the smaller one
@@ -1448,7 +1525,9 @@ def draw(options: Options, texts: Texts) -> Drawing:
         x, y, w, h = plate["rect"]
         if look.get("hard_shadow"):
             offset, _colour = look["hard_shadow"]
-            extra.append({"t": "slot", "slot": "shadow", "tex": "cv_black.png", "rect": (x + offset, y + offset, w, h)})
+            extra.append({"t": "slot", "slot": hard_slot(plate, look), "color": (0, 0, 0, 255), "rect": (x + offset, y + offset, w, h)})
+        elif look.get("glow") and rule.get("corners") == "Soft":
+            pass  # the light follows the corners of the look's own card, not those of a capsule
         elif look.get("glow"):
             reach = SHADOW_REACH
             extra.append({"t": "slot", "slot": "shadow", "tex": "glow",
@@ -1470,7 +1549,18 @@ def draw(options: Options, texts: Texts) -> Drawing:
                     continue
                 extra.append({"t": "slot", "slot": slot, "tex": "shadow",
                               "rect": (x - reach, y - reach + drop, w + 2 * reach, h + 2 * reach)})
-    out = Drawing(found.width * scale, found.height * scale, corners=corners)
+    if options.shadow and not plate:
+        # the parts of a design that lie on the video like a card (a ticket, a film strip) cast a shade too
+        slots = {True: ["shadow", "shadow_2"], False: ["shadow_s", "shadow_s2"]}
+        for op in found.ops:
+            if op.get("casts"):
+                x, y, w, h = op["rect"]
+                big = min(w, h) + 2 * SHADOW_REACH >= 2 * BORDERS["1080"]["shadow"]
+                if slots[big]:
+                    reach, drop = (SHADOW_REACH, SHADOW_DROP) if big else (SMALL_REACH, SMALL_DROP)
+                    extra.append({"t": "slot", "slot": slots[big].pop(0), "tex": "shadow",
+                                  "rect": (x - reach, y - reach + drop, w + 2 * reach, h + 2 * reach)})
+    out = Drawing(found.width * scale, found.height * scale, corners=corners, colours=found.colours)
     if rule.get("band"):
         foot = (found.drop or 44.0) * scale
         out.left = (SCREEN_W - out.width) / 2.0
@@ -1481,11 +1571,13 @@ def draw(options: Options, texts: Texts) -> Drawing:
             place = "Top" if place.startswith("Top") else "Bottom"
         elif rule.get("edge") and not found.lift:
             place = "Left" if "Left" in place else "Right"
-        out.left, out.top = origin(out.width, out.height, place, options.distance,
+        out.left, out.top = origin(out.width, out.height, place, rule.get("distance", options.distance),
                                    flush=bool(rule.get("flush")), lift=found.lift * scale)
-    rise = float(getattr(options, "rise", 0.0) or 0.0) * scale
-    if rise and place_name(options.place).startswith("Bottom") and out.height < SCREEN_H * 0.8:
-        out.top = max(0.0, out.top - rise)  # clear of the subtitles (a dialog that fills the screen stays)
+    room, rise = float(getattr(options, "room", 0.0) or 0.0) * scale, 0.0
+    if room and out.height < SCREEN_H * 0.8 and stands_low(options.design, options.size, options.place):
+        # clear of the subtitles; one that fills the screen stays, and so does one that is clear of them already
+        rise = max(0.0, min(room - (SCREEN_H - out.top - out.height), out.top))
+        out.top -= rise
     # the point the whole is zoomed around: the edge or corner of the dialog that faces its place
     spot = ("Top" if place_name(options.place).startswith("Top") else "Bottom") if rule.get("band") else place
     ax = out.left if "Left" in spot else out.left + out.width if "Right" in spot else out.left + out.width / 2.0
@@ -1498,7 +1590,8 @@ def draw(options: Options, texts: Texts) -> Drawing:
     # zoomed group, so it is laid out for the dialog as it is seen.
     kind = rule.get("overlay", "None") if options.overlay == "Auto" else options.overlay
     shade = overlay_ops(kind, look, found, out.left, out.top, options.place, scale * seen,
-                        fade=bool(options.overlay_gradient) and options.overlay != "Auto", direction=options.gradient)
+                        fade=bool(options.overlay_gradient) and options.overlay != "Auto", direction=options.gradient,
+                        raised=rise)
     out.overlaid = bool(shade)
     behind = background_ops(options, look, texts, found.ops)
     if behind:
@@ -1522,6 +1615,8 @@ def draw(options: Options, texts: Texts) -> Drawing:
             if "end" in follow:
                 follow["end"] = full_left + follow["end"] * scale
             op["follow"] = follow
+        if "pivot" in op:
+            op["pivot"] = (full_left + op["pivot"][0] * scale, full_top + op["pivot"][1] * scale)
         if "size" in op:
             op["size"] = op["size"] * scale * factor
         if "min" in op:
@@ -1563,3 +1658,7 @@ def picture(code, corners, part, folder) -> str:
 import skip_canvas_ideas  # noqa: E402
 
 skip_canvas_ideas.register()
+
+import skip_canvas_round7  # noqa: E402
+
+skip_canvas_round7.register()

@@ -53,7 +53,8 @@ def dead_choices(draft, cid) -> tuple:
 
 def reason(draft, cid) -> str:
     """Why row ``cid`` does nothing for this draft: "design" (the design does not use it), "accent" (Bar colour
-    while an Accent colour is chosen), "overlay" (a gradient without an overlay that fades), or "" when it works."""
+    while an Accent colour is chosen), "overlay" (a gradient without an overlay that fades), "bottom" (Keep clear of
+    subtitles for a dialog that is not at the bottom), or "" when it works."""
     import skip_dialog_customize_ui as base
     import skip_layouts
 
@@ -66,6 +67,14 @@ def reason(draft, cid) -> str:
         overlay = skip_layouts.normalize_overlay(draft.get(skip_layouts.KEY_OVERLAY))
         wanted = GRADIENT_OVERLAYS if cid == base.ID_CV_GRADIENT else DIRECTION_OVERLAYS
         return "" if overlay in wanted else "overlay"
+    if cid == base.ID_CV_SUBTITLES:
+        import skip_canvas as cv
+        import skip_canvas_dialog as cvd
+        import skip_studio_ui as su
+
+        layout = base.draft_layout(draft)
+        size = cvd.SIZE_NAMES.get(getattr(layout, "size", None), "Full")
+        return "" if cv.stands_low(getattr(layout, "name", ""), size, su.place_of(draft)) else "bottom"
     return ""
 
 
@@ -77,7 +86,8 @@ def probed_rows() -> tuple:
     return (base.ID_LOOK, base.ID_CORNERS, base.ID_CV_BACKGROUND, base.ID_OVERLAY, base.ID_CV_PROGRESS, base.ID_CV_BAR_EDGES,
             base.ID_CV_ACCENT, base.ID_BAR_COLOR, base.ID_POSITION, base.ID_CV_DISTANCE, base.ID_CV_ZOOM, base.ID_CV_KICKER,
             base.ID_CV_NESTED, base.ID_CV_SKIP_LABEL, base.ID_CV_TIME, base.ID_DURATION_FORMAT, base.ID_DURATION_CONTENT,
-            base.ID_CV_TEXT_SIZE, base.ID_CV_CLOSE, base.ID_CV_ICONS, base.ID_COUNTDOWN, base.ID_CV_SAVED)
+            base.ID_CV_TEXT_SIZE, base.ID_CV_CLOSE, base.ID_CV_ICONS, base.ID_COUNTDOWN, base.ID_CV_SAVED,
+            base.ID_CV_SUBTITLES)
 
 
 def _value(draft, cid):

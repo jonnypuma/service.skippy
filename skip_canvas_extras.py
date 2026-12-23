@@ -5,6 +5,7 @@ plain form."""
 
 from __future__ import annotations
 
+import re
 import threading
 import time
 
@@ -64,6 +65,9 @@ def words(addon, texts) -> None:
     texts.lands_word = get_localized(addon, 49240, "Lands at")
     texts.skips_word = get_localized(addon, 49241, "Skips")
     texts.back_closes = get_localized(addon, 49254, "Back closes")
+    texts.from_word = get_localized(addon, 49361, "From")
+    texts.to_word = get_localized(addon, 49362, "To")
+    texts.length_word = get_localized(addon, 49363, "Length")
 
 
 def frame_times(design, segment, land) -> list:
@@ -118,10 +122,14 @@ def fill(addon, texts, design, player, segment, land) -> None:
             texts.segments = segment_shares(segments, player.getTotalTime(), segment) or ()
         elif design == "Logo":
             texts.logo, texts.title = logo_and_title()
-        elif design == "Poster":
+        elif design in ("Poster", "Ticket"):
             from skip_layout_dialog import playing_poster
 
             texts.poster = playing_poster()
+            if design == "Ticket":
+                if re.search(r"(^|/)Default\w+\.png/?$", texts.poster):
+                    texts.poster = ""  # Kodi's own icon for a file without art: the ticket closes up instead
+                _logo, texts.title = logo_and_title()
         elif design == "Letterbox":
             texts.aspect = aspect()
     except Exception as exc:

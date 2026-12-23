@@ -16,6 +16,7 @@ Architectural notes:
   navigation actions (debounced timer so ``getSelectedPosition()`` matches Kodi's
   selection).
 """
+import segment_editor_cuts
 import segment_editor_layout
 import skippy_modal_style
 import copy
@@ -209,6 +210,9 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
             self._undo_stack = list(carried.get("undo") or [])
             self._carried_selection = carried.get("selected", -1)
             self._carried_focus = carried.get("focus")
+        # after a start or end was set: looks for a cut near it and offers to move there (8.39.0)
+        self._cuts = segment_editor_cuts.CutOffer(self, get_addon, log)
+        self._own_window_id = None
         # font10 via setLabel — WindowXML ignores skin <font> on buttons; aspect is in XML.
         self._editor_btn_font = "font10"
 
@@ -350,6 +354,7 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
             # opened again for another look: back to the segment and the button the user was on. Last, after
             # the list is filled and the first focus is set, or both would be undone.
             self._restore_carried_place()
+            self._own_window_id = xbmcgui.getCurrentWindowDialogId()
             mark("focus")
 
             threading.Thread(target=self._update_time_display, daemon=True).start()
@@ -381,6 +386,7 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
         try:
             super().close()
         finally:
+            self._cuts.stop()
             try:
                 set_editor_modal_open(False)
             except Exception:
@@ -706,6 +712,10 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
 
     def onClick(self, controlId):
         log(f"onClick controlId={controlId}")
+        self._cuts.touched()
+        if controlId in (segment_editor_layout.CUT_MOVE_ID, segment_editor_layout.CUT_KEEP_ID):
+            self._cuts.answer(controlId == segment_editor_layout.CUT_MOVE_ID)
+            return
         try:
             if not self.player.isPlayingVideo():
                 log("Video is not playing, some actions may not work")
@@ -771,9 +781,12 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
     def onAction(self, action):
         action_id = action.getId()
         focused = self.getFocusId()
+        self._cuts.touched()
 
         # ESC / Back
         if action_id in (10, 92):
+            if self._cuts.answer(False):  # the offer of a cut is open: Back keeps the time
+                return
             if self.check_unsaved_changes():
                 self.close()
             return
@@ -875,6 +888,8 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
 
     def _timeline_track(self):
         """(left, top, width) of the track, or None when this layout has no timeline."""
+        if self._layout == segment_editor_layout.LAYOUT_CLASSIC:
+            return None  # asked twice a second: Kodi writes an error to its log for every control that is not there
         try:
             track = self.getControl(segment_editor_layout.TRACK_ID)
             return track.getX(), track.getY(), track.getWidth()
@@ -1083,6 +1098,8 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
             duration = self._get_playback_duration_seconds()
             first, last = self._timeline_window()
             self._timeline_span = (first, last)
+            if getattr(self, "_cut_mark_at", None) is not None:  # a cut is offered: its mark goes along
+                self._place_cut_mark(self._cut_mark_at)
             parts = [(seg.start_seconds, seg.end_seconds, self._segment_display_label(seg)) for seg in self.segments]
             blocks = lay.window_blocks(parts, first, last, width)
             self._timeline_blocks = blocks
@@ -1316,6 +1333,42 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
                     now.setPosition(x - half, now.getY())
                     now.setLabel("[B]%s[/B]" % lay.clock(current))
                     now.setVisible(True)
+        except Exception:
+            pass
+
+    # ------------------------------------------------------------------
+    # The offer of a nearby cut (segment_editor_cuts.py)
+    # ------------------------------------------------------------------
+
+    def _look_for_cuts(self, segment, *edges):
+        self._cuts.time_set(*[segment_editor_cuts.SegmentEdge(self, segment, edge) for edge in edges])
+
+    def _cut_segment_name(self, segment) -> str:
+        return _format_segment_label_list_display(self._segment_display_label(segment))
+
+    def _is_top_window(self) -> bool:
+        """No keyboard, question or list lies over the editor."""
+        own = self._own_window_id
+        try:
+            return not isinstance(own, int) or own < 10000 or xbmcgui.getCurrentWindowDialogId() == own
+        except Exception:
+            return True
+
+    def _place_cut_mark(self, seconds):
+        """The offered cut on the track (List and drawer, Drawer); None takes the mark away."""
+        self._cut_mark_at = seconds
+        geometry = self._timeline_track()
+        if not geometry:
+            return
+        left, _top, width = geometry
+        lay = segment_editor_layout
+        first, last = getattr(self, "_timeline_span", None) or (0.0, self._get_playback_duration_seconds())
+        offset = -1 if seconds is None else lay.window_offset(seconds, first, last, width)
+        try:
+            mark = self.getControl(lay.CUT_MARK_ID)
+            if offset >= 0:
+                mark.setPosition(int(round(left + offset - mark.getWidth() / 2.0)), mark.getY())
+            mark.setVisible(offset >= 0)
         except Exception:
             pass
 
@@ -1566,6 +1619,7 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
             f"[{first.start_seconds:.3f}-{first.end_seconds:.3f}] and "
             f"[{second.start_seconds:.3f}-{second.end_seconds:.3f}]"
         )
+        self._cuts.time_set(segment_editor_cuts.SplitPoint(self, first, second))
 
     def fix_overlap_selected(self):
         self._refresh_selected_index()
@@ -1726,6 +1780,7 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
             self.segments_modified = True
             self.refresh_list(highlight=new_seg)
             log(f"Added segment at current time: {new_seg}")
+            self._look_for_cuts(new_seg, "start", "end")
         except ValueError:
             xbmcgui.Dialog().ok(self._T(41000, "Segment Editor"), self._T(41036, "Invalid duration value."))
 
@@ -1785,6 +1840,7 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
             self.segments_modified = True
             self.refresh_list(highlight=new_seg)
             log(f"Added segment: {new_seg}")
+            self._look_for_cuts(new_seg, "start", "end")
         except ValueError as e:
             xbmcgui.Dialog().ok(self._T(41000, "Segment Editor"), self._T(41041, "Invalid input: %s", e))
 
@@ -1848,6 +1904,7 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
                 return
 
             self._push_undo()
+            changed = [edge for edge, was, now in (("start", seg.start_seconds, start), ("end", seg.end_seconds, end)) if abs(was - now) > 0.01]
             seg.start_seconds = start
             seg.end_seconds = end
             old_label = seg.segment_type_label
@@ -1861,6 +1918,7 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
             self.segments_modified = True
             self.refresh_list()
             log(f"Edited segment: {seg}")
+            self._look_for_cuts(seg, *changed)
         except ValueError as e:
             xbmcgui.Dialog().ok(self._T(41000, "Segment Editor"), self._T(41041, "Invalid input: %s", e))
 
@@ -1954,6 +2012,7 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
         self.segments_modified = True
         self.refresh_list()
         log(f"Set segment start (index {idx}) to current time {new_start:.3f}s")
+        self._look_for_cuts(seg, "start")
 
     def set_segment_end_to_current(self):
         """Set the selected segment's end to the current playback time."""
@@ -1984,6 +2043,7 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
         self.segments_modified = True
         self.refresh_list()
         log(f"Set segment end (index {idx}) to current time {new_end:.3f}s")
+        self._look_for_cuts(seg, "end")
 
     def delete_segment(self):
         self._refresh_selected_index()
@@ -2148,6 +2208,7 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
                     return
                 self.pending_start_time = new_start
                 log(f"Marked start time: {self.pending_start_time:.2f}")
+                self._cuts.time_set(segment_editor_cuts.MarkedEdge(self, "start"))
                 xbmcgui.Dialog().notification(
                     self._T(41000, "Segment Editor"),
                     self._T(41064, "Start marked: %s", seconds_to_hms(self.pending_start_time)),
@@ -2179,6 +2240,7 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
                     return
                 self.pending_end_time = new_end
                 log(f"Marked end time: {self.pending_end_time:.2f}")
+                self._cuts.time_set(segment_editor_cuts.MarkedEdge(self, "end"))
                 xbmcgui.Dialog().notification(
                     self._T(41000, "Segment Editor"),
                     self._T(41067, "End marked: %s", seconds_to_hms(self.pending_end_time)),

@@ -362,6 +362,7 @@ _MODE_VISIBILITY = {
     "skip_canvas_time": _ANY,
     "skip_canvas_saved": _ANY,
     "skip_canvas_scene": _ANY,
+    "skip_canvas_subtitles": _ANY,
     "skip_canvas_text_size": _ANY,
     "skip_canvas_zoom": _ANY,
     "skip_canvas_accent": _ANY,
@@ -477,7 +478,7 @@ STUDIO_ONLY_SKIP = (
     "skip_canvas_saved", "skip_canvas_scene", "skip_canvas_outline", "skip_canvas_text_shadow", "skip_canvas_text_size",
     "skip_canvas_zoom", "skip_canvas_accent", "skip_canvas_progress", "skip_canvas_overlay_gradient", "skip_canvas_focus",
     "skip_canvas_distance", "skip_canvas_place", "skip_canvas_background", "skip_canvas_bar_edges", "skip_canvas_gradient",
-    "skip_canvas_skip_label",
+    "skip_canvas_skip_label", "skip_canvas_subtitles",
     "compact_full_combined", "skip_dialog_font_color", "skip_dialog_all_caps", "skip_card_enabled", "skip_card_style",
     "skip_card_opacity", "show_progress_bar", "progress_bar_countdown", "progress_bar_style", "progress_bar_height",
     "smooth_progress_bar", "skip_dialog_position", "button_focus_style", "skip_button_format", "skip_duration_format",
@@ -865,6 +866,7 @@ def main():
     bool_setting(g, "skip_canvas_time", 1, "49165", "49166", True)
     bool_setting(g, "skip_canvas_saved", 1, "49287", "49288", False)
     bool_setting(g, "skip_canvas_scene", 1, "49289", "49290", False)
+    bool_setting(g, "skip_canvas_subtitles", 1, "49209", "49359", False)
     labelenum_setting(g, "skip_canvas_outline", 1, "49124", "49162", "Medium",
                       [("49088", "Off"), ("49161", "Light"), ("49090", "Medium"), ("49091", "Strong")])
     labelenum_setting(g, "skip_canvas_text_shadow", 1, "49086", "49087", "Mild",
@@ -1226,6 +1228,16 @@ def main():
     bool_setting(g, "next_episode_hide_skip_dialogs", 1, "47007", "47008", True, vis=_ne_on)
     bool_setting(g, "next_episode_mark_watched", 1, "47009", "47010", True, vis=_ne_on)
     bool_setting(g, "next_episode_movies", 1, "47149", "47150", True, vis=_ne_on)
+    bool_setting(g, "next_episode_show_end", 0, "49346", "49347", True, vis=_ne_on)
+    action_setting(
+        g,
+        "settings_action_show_end_preview",
+        0,
+        "49357",
+        "49358",
+        "RunScript(service.skippy,show_end_preview)",
+        vis=_ne_on + [("next_episode_show_end", "true")],
+    )
     bool_setting(g, "next_episode_skip_watched", 2, "47011", "47012", False, vis=_ne_on)
     bool_setting(g, "next_episode_resume", 2, "47013", "47014", True, vis=_ne_on)
     bool_setting(g, "next_episode_use_provider_data", 2, "47126", "47127", True, vis=_ne_on)
@@ -1258,7 +1270,7 @@ def main():
     string_setting(g, "next_canvas_overlay", 3, "49041", "49042", "Auto", stored=True)
     string_setting(g, "next_canvas_overlay_gradient", 3, "49041", "49042", "false", stored=True)
     string_setting(g, "next_canvas_gradient", 3, "49041", "49042", "Auto", stored=True)
-    string_setting(g, "next_canvas_appear", 3, "49041", "49042", "Fade", stored=True)
+    string_setting(g, "next_canvas_appear", 3, "49041", "49042", "Auto", stored=True)
     string_setting(g, "next_canvas_leave", 3, "49041", "49042", "Fade", stored=True)
     string_setting(g, "next_canvas_pulse", 3, "49041", "49042", "false", stored=True)
     string_setting(g, "next_canvas_text_shadow", 3, "49041", "49042", "Mild", stored=True)
@@ -1445,6 +1457,8 @@ def main():
             "TheIntroDB first|IntroDB.app first", "TheIntroDBFirst|IntroDBFirst"
         ),
     )
+    bool_setting(g, "tv_use_aniskip", 0, "49319", "49320", False,
+                 en=[("tv_use_online_segment_lookup", "true")])
     labelenum_setting(
         g,
         "tv_segment_source_priority",
@@ -1697,6 +1711,8 @@ def main():
                       [("49187", "fg_dark"), ("49188", "fg_frost"), ("49189", "fg_clear")], vis=v_ed)
     # List and drawer: the video small above the timeline (the user's default, 2026-11-19) or full screen
     bool_setting(g, "segment_editor_small_video", 1, "49237", "49238", True, vis=v_ed)
+    # after a start or end was set: looks for a black or quiet cut near it and offers to move there (8.39.0)
+    bool_setting(g, "segment_editor_offer_cut", 1, "49326", "49327", True, vis=v_ed)
     labelenum_setting(
         g, "segment_editor_layout",
         1,

@@ -24,8 +24,14 @@ RESOLUTIONS = ("720p", "1080i")
 BASE_PREFIX = "ms_%s_" % style.DEFAULT_CODE
 
 
+SQUARE = ("aeo",)  # looks with square corners
+
+
 def variant_text(base_text: str, code: str) -> str:
-    return base_text.replace(BASE_PREFIX, "ms_%s_" % code)
+    text = base_text.replace(BASE_PREFIX, "ms_%s_" % code)
+    if code in SQUARE:  # the pictures in the editor's offer of a cut
+        text = text.replace('<texture diffuse="cv_mask_r.png">', "<texture>")
+    return text
 
 
 def expected() -> dict:

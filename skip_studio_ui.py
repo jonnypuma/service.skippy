@@ -50,7 +50,7 @@ TAB_ROWS = (
      base.ID_CV_BACKGROUND, base.ID_OVERLAY, base.ID_CV_GRADIENT, base.ID_CV_GRADIENT_TYPE, base.ID_CV_PROGRESS,
      base.ID_CV_BAR_EDGES, base.ID_CV_ACCENT, base.ID_BAR_COLOR, base.ID_OPACITY),
     # Layout
-    (base.ID_POSITION, base.ID_CV_DISTANCE, base.ID_CV_ZOOM, base.ID_CV_KICKER, base.ID_CV_NESTED),
+    (base.ID_POSITION, base.ID_CV_DISTANCE, base.ID_CV_ZOOM, base.ID_CV_SUBTITLES, base.ID_CV_KICKER, base.ID_CV_NESTED),
     # Text
     (base.ID_CV_SKIP_LABEL, base.ID_CV_TIME, base.ID_DURATION_FORMAT, base.ID_DURATION_CONTENT, base.ID_CV_TEXT_SIZE,
      base.ID_CV_OUTLINE, base.ID_CV_SHADOW),
@@ -67,7 +67,7 @@ TOGGLE_ROWS = frozenset((
     base.ID_FOCUS_FRAME, base.ID_COMBINED, base.ID_PROGRESS, base.ID_COUNTDOWN, base.ID_PULSE,
     base.ID_CV_CLOSE, base.ID_CV_ICONS, base.ID_CV_KICKER, base.ID_CV_NESTED, base.ID_CV_GRADIENT, base.ID_CV_TIME,
     base.ID_CV_SAVED, base.ID_CV_SCENE, base.ID_SMOOTH, base.ID_NATIVE_TOAST, base.ID_NATIVE_OK, base.ID_NATIVE_DURATION,
-    base.ID_NATIVE_CLOSE, base.ID_NATIVE_JUMP,
+    base.ID_NATIVE_CLOSE, base.ID_NATIVE_JUMP, base.ID_CV_SUBTITLES,
 ))
 # Rows whose few choices stand side by side: row id -> (draft key, ((stored, string id, English), ...), default)
 SEG_ROWS = {
@@ -96,6 +96,7 @@ WHY = {
     "accent": (49311, "Applies while Accent colour is Auto: it decides where that colour comes from (the segment type, "
                       "the look or gold)."),
     "overlay": (49312, "Applies with the Overlay Square or Round."),
+    "bottom": (49360, "Applies to a dialog at the bottom of the screen: see Position."),
     "native": (49313, "For Kodi's own dialog: choose Style Native to use it."),
 }
 GREYED_NOTE = (49314, "Greyed choices are not drawn by this design.")
@@ -141,6 +142,7 @@ ROW_KEYS = {
     base.ID_CV_OUTLINE: "skip_canvas_outline", base.ID_CV_DISTANCE: "skip_canvas_distance",
     base.ID_CV_FOCUS: "skip_canvas_focus", base.ID_CV_TIME: "skip_canvas_time",
     base.ID_CV_SAVED: "skip_canvas_saved", base.ID_CV_SCENE: "skip_canvas_scene",
+    base.ID_CV_SUBTITLES: "skip_canvas_subtitles",
     base.ID_STYLE: "skip_dialog_type", base.ID_SMOOTH: "smooth_progress_bar",
     base.ID_NATIVE_TOAST: "native_use_toast", base.ID_NATIVE_OK: "native_toast_show_ok",
     base.ID_NATIVE_FORMAT: "native_skip_format", base.ID_NATIVE_DURATION: "native_show_duration",
@@ -436,7 +438,7 @@ class SkipStudio(base.SkipDialogCustomize):
             options, texts, heading, kicker = show
             try:
                 # hidden, drawn afresh with its motion, then shown: Appears plays
-                for name in ("ready", "out", "pulse"):
+                for name in ("ready", "out", "pulse", "done"):
                     self.setProperty("cv_mock_" + name, "")
                 with self._mock_lock():
                     if getattr(self, "_mock_show", None) is not show:
@@ -462,6 +464,10 @@ class SkipStudio(base.SkipDialogCustomize):
                     self.setProperty("cv_mock_pulse", "true" if options.pulse and left <= cv.PULSE_SECONDS else "")
                 else:
                     self.setProperty("cv_mock_pulse", "")
+                    if canvas.ends_apart:  # what the design does when Skip is pressed
+                        self.setProperty("cv_mock_done", "true")
+                        if rest(cv.DONE_MS):
+                            return
                     self.setProperty("cv_mock_out", "true")  # Leaves plays
                     if rest(canvas.leave_ms + PLAY_REST_MS):
                         return

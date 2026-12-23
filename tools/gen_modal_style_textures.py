@@ -96,6 +96,13 @@ def build() -> dict:
     head = Image.new("RGBA", (14 * SS, 10 * SS), (255, 255, 255, 0))
     ImageDraw.Draw(head).polygon([(0, 0), (14 * SS - 1, 0), (7 * SS, 10 * SS - 1)], fill=(255, 255, 255, 255))
     out["seg_head.png"] = head.resize((14, 10), Image.LANCZOS)
+    # the cut that is offered: a dark line in a gold frame with a glow, at its size on a 1080 screen
+    width, height = layout.CUT_MARK_SIZE[0] * 3 // 2, layout.CUT_MARK_SIZE[1] * 3 // 2
+    cut = Image.new("RGBA", (width * SS, height * SS), (242, 199, 102, 0))
+    for inset, radius, colour in ((0, 6, (242, 199, 102, 89)), (5, 4, (242, 199, 102, 255)), (7, 2, (18, 22, 29, 255))):
+        ImageDraw.Draw(cut).rounded_rectangle((inset * SS, inset * SS, (width - inset) * SS - 1, (height - inset) * SS - 1),
+                                              radius=radius * SS, fill=colour)
+    out["seg_cut.png"] = cut.resize((width, height), Image.LANCZOS)
     return out
 
 

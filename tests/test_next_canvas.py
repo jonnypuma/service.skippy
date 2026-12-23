@@ -236,12 +236,12 @@ class LastRowsTests(unittest.TestCase):
 
     def test_a_popup_at_the_bottom_stands_clear_of_the_subtitles(self):
         low = drawing("NCard", "Full")
-        high = drawing("NCard", "Full", rise=150.0)
+        high = drawing("NCard", "Full", room=cv.SUBTITLE_ROOM)
         self.assertEqual(high.top, low.top - 150)
         self.assertEqual(high.left, low.left)
         # one at the top stays, and so does one that fills the screen
-        self.assertEqual(drawing("NCard", "Full", place="TopRight", rise=150.0).top, drawing("NCard", "Full", place="TopRight").top)
-        self.assertEqual(drawing("NTake", "Full", rise=150.0).top, 0)
+        self.assertEqual(drawing("NCard", "Full", place="TopRight", room=cv.SUBTITLE_ROOM).top, drawing("NCard", "Full", place="TopRight").top)
+        self.assertEqual(drawing("NTake", "Full", room=cv.SUBTITLE_ROOM).top, 0)
 
     def test_an_outlined_focus_keeps_the_ink_of_the_other_buttons(self):
         look = looks.look("fgd", "Skin")

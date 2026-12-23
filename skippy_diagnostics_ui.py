@@ -31,6 +31,7 @@ SOURCE_NAMES = {
     "edl": ".edl",
     "theintrodb": "TheIntroDB.org",
     "introdb": "IntroDB.app",
+    "aniskip": "AniSkip",
 }
 MODE_IDS = {"auto": (48026, "Skip automatically"), "ask": (48027, "Ask"), "never": (48028, "Never skip")}
 REASON_IDS = {
@@ -59,15 +60,18 @@ def effective_mode(addon, label, playback_type, override_key=None, binge_positio
 
     mode = get_user_skip_mode(label)
     reason = None
-    if mode == "ask" and override_key:
+    rule = None
+    if override_key:
         try:
-            from per_show_overrides import MODE_AUTO, lookup_override, per_show_override_enabled
+            from per_show_overrides import RULE_MODES, lookup_override
 
-            if per_show_override_enabled(addon) and lookup_override(override_key, label) == MODE_AUTO:
-                mode, reason = "auto", "title"
+            saved = lookup_override(override_key, label)
+            if saved in RULE_MODES:
+                rule = saved
+                mode, reason = saved, "title"
         except Exception:
             pass
-    if playback_type == "episode":
+    if playback_type == "episode" and rule not in ("ask", "never"):
         enabled, skip_recap, _gap = binge_settings(addon)
         new, why = binge_behavior(segment_type_id(label), mode, binge_position, enabled, skip_recap)
         if why:

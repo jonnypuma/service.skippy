@@ -1956,40 +1956,40 @@ msgid "Warning: overlaps existing %s entries. "
 msgstr "Προειδοποίηση: επικαλύπτει υπάρχουσες καταχωρίσεις %s. "
 
 msgctxt "#44060"
-msgid "Title autoskip"
-msgstr "Αυτόματη παράλειψη τίτλου"
+msgid "Title rules"
+msgstr "Κανόνες τίτλων"
 
 msgctxt "#44061"
-msgid "Manage saved auto-skips"
-msgstr "Διαχείριση αποθηκευμένων αυτόματων παραλείψεων"
+msgid "Manage title rules"
+msgstr "Διαχείριση κανόνων τίτλων"
 
 msgctxt "#44062"
-msgid "Show every show or movie that has a saved auto-skip rule. Select a title to delete that entry if you changed your mind."
-msgstr "Εμφανίζει κάθε σειρά ή ταινία με αποθηκευμένο κανόνα αυτόματης παράλειψης. Επιλέξτε έναν τίτλο για να διαγράψετε την καταχώριση αν αλλάξατε γνώμη."
+msgid "Choose for one show or film whether a segment type is skipped automatically, asked about or never skipped, whatever Segment types says. Play the title and open this window to add it; the titles that already have rules are listed too."
+msgstr "Επιλέξτε για μία σειρά ή ταινία αν ένας τύπος τμήματος παραλείπεται αυτόματα, με ερώτηση ή ποτέ, ό,τι κι αν ορίζουν οι Τύποι τμημάτων. Αναπαράγετε τον τίτλο και ανοίξτε αυτό το παράθυρο για να τον προσθέσετε· εμφανίζονται και οι τίτλοι που έχουν ήδη κανόνες."
 
 msgctxt "#44063"
-msgid "No titles with auto-skip saved yet."
-msgstr "Δεν υπάρχουν ακόμη τίτλοι με αποθηκευμένη αυτόματη παράλειψη."
+msgid "No title rules saved yet. Open this window while a show or film from your library plays to add one."
+msgstr "Δεν έχουν αποθηκευτεί ακόμη κανόνες τίτλων. Ανοίξτε αυτό το παράθυρο ενώ παίζει μια σειρά ή ταινία από τη βιβλιοθήκη σας για να προσθέσετε έναν."
 
 msgctxt "#44064"
-msgid "Select a title to remove its auto-skip rules."
-msgstr "Επιλέξτε έναν τίτλο για να αφαιρέσετε τους κανόνες αυτόματης παράλειψής του."
+msgid "Select a title to change its rules."
+msgstr "Επιλέξτε έναν τίτλο για να αλλάξετε τους κανόνες του."
 
 msgctxt "#44065"
-msgid "Remove auto-skip for %s?"
-msgstr "Αφαίρεση αυτόματης παράλειψης για το %s;"
+msgid "Remove the rules for %s?"
+msgstr "Κατάργηση των κανόνων για %s;"
 
 msgctxt "#44066"
-msgid "This deletes the saved auto-skip rules for this title so Skippy will ask again."
-msgstr "Αυτό διαγράφει τους αποθηκευμένους κανόνες αυτόματης παράλειψης για αυτόν τον τίτλο ώστε το Skippy να ρωτήσει ξανά."
+msgid "Your general settings then apply to this title again."
+msgstr "Οι γενικές ρυθμίσεις σας θα ισχύουν ξανά για αυτόν τον τίτλο."
 
 msgctxt "#44067"
-msgid "Removed auto-skip for %s"
-msgstr "Η αυτόματη παράλειψη αφαιρέθηκε για το %s"
+msgid "Removed the rules for %s"
+msgstr "Καταργήθηκαν οι κανόνες για %s"
 
 msgctxt "#44068"
-msgid "Could not remove that title entry."
-msgstr "Δεν ήταν δυνατή η αφαίρεση αυτής της καταχώρισης τίτλου."
+msgid "Could not change the rules for that title."
+msgstr "Δεν ήταν δυνατή η αλλαγή των κανόνων για αυτόν τον τίτλο."
 
 msgctxt "#44070"
 msgid "Delete"
@@ -4966,3 +4966,227 @@ msgstr "Chapters XML"
 msgctxt "#48401"
 msgid "EDL"
 msgstr "EDL"
+
+msgctxt "#49319"
+msgid "Also look on AniSkip (anime)"
+msgstr "Αναζήτηση και στο AniSkip (anime)"
+
+msgctxt "#49320"
+msgid "For anime, AniSkip fills in the openings, endings and recaps that TheIntroDB and IntroDB.app do not have. To find the episode, the show's TVDB or TMDB id goes to arm.haglund.dev and, for some shows, its MyAnimeList id to api.ani.zip. Works only while online segment lookup is on."
+msgstr "Για anime, το AniSkip συμπληρώνει τις εισαγωγές, τους τίτλους τέλους και τις ανακεφαλαιώσεις που δεν έχουν το TheIntroDB και το IntroDB.app. Για να βρεθεί το επεισόδιο, το TVDB ή TMDB id της σειράς στέλνεται στο arm.haglund.dev και, για ορισμένες σειρές, το MyAnimeList id της στο api.ani.zip. Λειτουργεί μόνο όταν είναι ενεργή η διαδικτυακή αναζήτηση τμημάτων."
+
+msgctxt "#49321"
+msgid "As in Segment types (%s)"
+msgstr "Όπως στους Τύπους τμημάτων (%s)"
+
+msgctxt "#49322"
+msgid "Playing now: %s"
+msgstr "Παίζει τώρα: %s"
+
+msgctxt "#49323"
+msgid "Choose what Skippy does with each segment type in this title."
+msgstr "Επιλέξτε τι κάνει το Skippy με κάθε τύπο τμήματος σε αυτόν τον τίτλο."
+
+msgctxt "#49324"
+msgid "Remove all rules for this title"
+msgstr "Κατάργηση όλων των κανόνων για αυτόν τον τίτλο"
+
+msgctxt "#49325"
+msgid "Rules: %s"
+msgstr "Κανόνες: %s"
+
+msgctxt "#49326"
+msgid "Offer to move a time to a nearby cut"
+msgstr "Πρόταση μετακίνησης ενός χρόνου σε κοντινή αλλαγή πλάνου"
+
+msgctxt "#49327"
+msgid "After you set a start or end, Skippy looks a few seconds round it for a black picture or a quiet moment where the picture changes. When there is one, it asks whether to move the time there; nothing moves without your OK. It reads the video's file, so not for streams, and it needs ffmpeg: on CoreELEC and LibreELEC the add-on FFmpeg Tools."
+msgstr "Αφού ορίσετε αρχή ή τέλος, το Skippy ψάχνει λίγα δευτερόλεπτα γύρω του για μαύρη εικόνα ή για μια ήσυχη στιγμή όπου αλλάζει η εικόνα. Αν υπάρχει, ρωτά αν ο χρόνος θα μετακινηθεί εκεί· τίποτα δεν μετακινείται χωρίς το OK σας. Διαβάζει το αρχείο του βίντεο, άρα όχι ροές, και χρειάζεται ffmpeg: σε CoreELEC και LibreELEC το πρόσθετο FFmpeg Tools."
+
+msgctxt "#49328"
+msgid "Start set at %s. Looking for a cut…"
+msgstr "Αρχή στο %s. Αναζήτηση αλλαγής πλάνου…"
+
+msgctxt "#49329"
+msgid "End set at %s. Looking for a cut…"
+msgstr "Τέλος στο %s. Αναζήτηση αλλαγής πλάνου…"
+
+msgctxt "#49330"
+msgid "Cut %s s earlier, at %s"
+msgstr "Αλλαγή πλάνου %s δ. νωρίτερα, στο %s"
+
+msgctxt "#49331"
+msgid "Cut %s s later, at %s"
+msgstr "Αλλαγή πλάνου %s δ. αργότερα, στο %s"
+
+msgctxt "#49332"
+msgid "Black and quiet."
+msgstr "Μαύρο και ήσυχο."
+
+msgctxt "#49333"
+msgid "Black picture."
+msgstr "Μαύρη εικόνα."
+
+msgctxt "#49334"
+msgid "Quiet, and a new picture."
+msgstr "Ησυχία και νέα εικόνα."
+
+msgctxt "#49335"
+msgid "The %s now starts at %s."
+msgstr "%s: αρχίζει τώρα στο %s."
+
+msgctxt "#49336"
+msgid "The %s now ends at %s."
+msgstr "%s: τελειώνει τώρα στο %s."
+
+msgctxt "#49337"
+msgid "The marked start is at %s."
+msgstr "Η σημειωμένη αρχή είναι στο %s."
+
+msgctxt "#49338"
+msgid "The marked end is at %s."
+msgstr "Το σημειωμένο τέλος είναι στο %s."
+
+msgctxt "#49339"
+msgid "The split is at %s now."
+msgstr "Ο διαχωρισμός είναι τώρα στο %s."
+
+msgctxt "#49340"
+msgid "Split at %s. Looking for a cut…"
+msgstr "Διαχωρισμός στο %s. Αναζήτηση αλλαγής πλάνου…"
+
+msgctxt "#49341"
+msgid "Move to %s"
+msgstr "Στο %s"
+
+msgctxt "#49342"
+msgid "Keep %s"
+msgstr "Κράτα %s"
+
+msgctxt "#49343"
+msgid "[B]OK[/B]  moves it there      [B]Back[/B]  keeps your time"
+msgstr "[B]OK[/B]  το μετακινεί εκεί      [B]Πίσω[/B]  κρατά τον χρόνο σας"
+
+msgctxt "#49344"
+msgid "Cuts need the add-on FFmpeg Tools"
+msgstr "Χρειάζεται το πρόσθετο FFmpeg Tools"
+
+msgctxt "#49345"
+msgid "CoreELEC and LibreELEC have it in their own add-on repository."
+msgstr "Το CoreELEC και το LibreELEC το έχουν στο δικό τους αποθετήριο προσθέτων."
+
+msgctxt "#49346"
+msgid "After a show's last episode"
+msgstr "Μετά το τελευταίο επεισόδιο μιας σειράς"
+
+msgctxt "#49347"
+msgid "When the last episode of a show in your library ends, say so, let you rate the show when it has ended, and offer the next episode of another show you are in the middle of. Nothing starts by itself."
+msgstr "Όταν τελειώνει το τελευταίο επεισόδιο μιας σειράς της βιβλιοθήκης σας: το λέει, σας αφήνει να βαθμολογήσετε τη σειρά όταν έχει ολοκληρωθεί και προτείνει το επόμενο επεισόδιο μιας άλλης σειράς που παρακολουθείτε. Τίποτα δεν ξεκινά μόνο του."
+
+msgctxt "#49348"
+msgid "You've finished %s"
+msgstr "Ολοκληρώσατε: %s"
+
+msgctxt "#49349"
+msgid "You're up to date with %s"
+msgstr "Είστε ενημερωμένοι: %s"
+
+msgctxt "#49350"
+msgid "That was the last episode of %s in your library"
+msgstr "Αυτό ήταν το τελευταίο επεισόδιο στη βιβλιοθήκη σας: %s"
+
+msgctxt "#49351"
+msgid "Finished"
+msgstr "Ολοκληρώθηκε"
+
+msgctxt "#49352"
+msgid "Up to date"
+msgstr "Ενημερωμένοι"
+
+msgctxt "#49353"
+msgid "Last episode"
+msgstr "Τελευταίο επεισόδιο"
+
+msgctxt "#49354"
+msgid "How was it?"
+msgstr "Πώς σας φάνηκε;"
+
+msgctxt "#49355"
+msgid "Continue watching"
+msgstr "Συνεχίστε να βλέπετε"
+
+msgctxt "#49356"
+msgid "Ends in %s"
+msgstr "Τελειώνει σε %s"
+
+msgctxt "#49357"
+msgid "Preview: after a show's last episode"
+msgstr "Προεπισκόπηση: μετά το τελευταίο επεισόδιο"
+
+msgctxt "#49358"
+msgid "Shows that popup as it would look now, with a show from your library that you have watched to the end. Stars given here are not saved."
+msgstr "Δείχνει το παράθυρο όπως θα ήταν τώρα, με μια σειρά της βιβλιοθήκης σας που έχετε δει ως το τέλος. Τα αστέρια που δίνετε εδώ δεν αποθηκεύονται."
+
+msgctxt "#49359"
+msgid "While subtitles are switched on, a dialog at the bottom of the screen stands higher, so that it does not cover them. It looks once, when the dialog opens. The preview always shows the raised place."
+msgstr "Όσο οι υπότιτλοι είναι ενεργοί, ένα παράθυρο στο κάτω μέρος της οθόνης στέκεται ψηλότερα, ώστε να μην τους καλύπτει. Ο έλεγχος γίνεται μία φορά, όταν ανοίγει το παράθυρο. Η προεπισκόπηση δείχνει πάντα την ψηλότερη θέση."
+
+msgctxt "#49360"
+msgid "Applies to a dialog at the bottom of the screen: see Position."
+msgstr "Ισχύει για παράθυρο στο κάτω μέρος της οθόνης: δείτε τη Θέση."
+
+msgctxt "#49361"
+msgid "From"
+msgstr "Από"
+
+msgctxt "#49362"
+msgid "To"
+msgstr "Έως"
+
+msgctxt "#49363"
+msgid "Length"
+msgstr "Διάρκεια"
+
+msgctxt "#49364"
+msgid "Season"
+msgstr "Σεζόν"
+
+msgctxt "#49365"
+msgid "Episode"
+msgstr "Επεισόδιο"
+
+msgctxt "#49366"
+msgid "Starts"
+msgstr "Αρχίζει"
+
+msgctxt "#49367"
+msgid "Title"
+msgstr "Τίτλος"
+
+msgctxt "#49368"
+msgid "Now"
+msgstr "Τώρα"
+
+msgctxt "#49369"
+msgid "Season %d, episode %d"
+msgstr "Σεζόν %d, επεισόδιο %d"
+
+msgctxt "#49370"
+msgid "OK plays it"
+msgstr "OK για αναπαραγωγή"
+
+msgctxt "#49371"
+msgid "Next in %s"
+msgstr "Επόμενο σε %s"
+
+msgctxt "#49372"
+msgid "Starting now"
+msgstr "Αρχίζει τώρα"
+
+msgctxt "#49373"
+msgid "in %s"
+msgstr "σε %s"
+
+msgctxt "#49374"
+msgid "Undo"
+msgstr "Αναίρεση"

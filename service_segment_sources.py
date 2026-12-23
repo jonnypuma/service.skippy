@@ -40,7 +40,6 @@ from settings_utils import (
     get_edl_type_map,
     log,
     log_service_detail,
-    normalize_label,
 )
 from time_format import hms_to_seconds
 
@@ -245,9 +244,7 @@ def _segment_from_chapter_atom(atom):
     end = atom.findtext("ChapterTimeEnd")
     if not start or not end:
         return None
-    label = normalize_label(
-        atom.findtext(".//ChapterDisplay/ChapterString", default="")
-    )
+    label = (atom.findtext(".//ChapterDisplay/ChapterString", default="") or "").strip()
     try:
         return SegmentItem(
             hms_to_seconds(start), hms_to_seconds(end), label, source="xml"

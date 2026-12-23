@@ -27,6 +27,7 @@ HANDLERS = {
     "reset_statistics": ("skippy_statistics_ui", "confirm_and_reset_statistics"),
     "manage_show_overrides": ("per_show_overrides_ui", "show_manage_title_autoskip_modal"),
     "manage_next_episode_shows": ("next_episode_shows_ui", "show_manage_next_episode_shows_modal"),
+    "show_end_preview": ("next_episode_dialog", "show_end_preview"),
     "clear_next_episode_shows": ("next_episode_shows", "clear_all"),
     "customize_skip_dialog": ("skip_dialog_customize_ui", "show_skip_dialog_customize"),
     "customize_next_episode_popup": ("next_studio_ui", "show_next_studio"),

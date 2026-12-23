@@ -151,7 +151,7 @@ class PlaybackHookTests(unittest.TestCase):
         addon = _addon(binge_mode_enabled=enabled, enable_skip_episodes="true")
         with patch("service_loop_skip.get_addon", return_value=addon), \
                 patch("service_loop_skip.get_user_skip_mode", return_value="ask"), \
-                patch("service_loop_skip.apply_per_show_override", side_effect=lambda *a: a[-1]), \
+                patch("service_loop_per_show.title_rule", return_value=None), \
                 patch("service_loop_skip.is_skip_enabled", return_value=True), \
                 patch("service_loop_skip._handle_auto_skip", return_value=None) as auto, \
                 patch("service_loop_skip._handle_ask_skip", return_value=None) as ask:

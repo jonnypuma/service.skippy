@@ -355,102 +355,97 @@ class OverrideStoreTests(_ProfileTempDir):
 
 
 class ManageTitleAutoskipUiTests(_ProfileTempDir):
-    def test_title_entry_row(self):
-        from per_show_overrides_ui import title_entry_row
-
-        row = title_entry_row({"title": "Friends", "auto_labels": ["intro", "recap"]})
-        self.assertEqual(row, ("Friends", "Intro, Recap"))
-
-    def test_manage_modal_deletes_selected_title_and_loops(self):
+    def setUp(self):
+        super().setUp()
         import per_show_overrides_ui
 
-        per_show_overrides.save_override(
-            "tv_tmdb_1396", "Intro", per_show_overrides.MODE_AUTO, title="Friends"
-        )
-        per_show_overrides.save_override(
-            "movie_tmdb_11", "Intro", per_show_overrides.MODE_AUTO, title="Star Wars"
-        )
-
-        # First open: pick Friends (index 0), confirm delete.
-        # Second open: only Star Wars left — cancel/close.
-        with patch("skippy_panel_ui.show_panel_list_pick", side_effect=[0, -1]) as pick, patch(
-            "skippy_panel_ui.show_panel_yesno", return_value=True
+        self.ui = per_show_overrides_ui
+        self.playing = (None, "")
+        self.picks = []
+        self.shown = []
+        for p in (
+            patch.object(self.ui, "playing_title", lambda: self.playing),
+            patch.object(self.ui, "notify_skippy"),
+            patch("skippy_panel_ui.show_panel_list_pick", self._pick),
         ):
-            with patch.object(per_show_overrides_ui, "notify_skippy") as notify:
-                per_show_overrides_ui.show_manage_title_autoskip_modal()
+            p.start()
+            self.addCleanup(p.stop)
 
-        self.assertIsNone(per_show_overrides.lookup_override("tv_tmdb_1396", "Intro"))
+    def _pick(self, heading, options, **kwargs):
+        self.shown.append((heading, list(options), kwargs))
+        choice = self.picks.pop(0) if self.picks else -1
+        if isinstance(choice, str):
+            names = [row[0] if isinstance(row, tuple) else row for row in options]
+            choice = names.index(choice)
+        return choice
+
+    def _save(self, key, label, mode, title):
+        per_show_overrides.save_override(key, label, mode, title=title)
+
+    def test_a_row_has_the_title_and_the_number_of_rules(self):
         self.assertEqual(
-            per_show_overrides.lookup_override("movie_tmdb_11", "Intro"),
-            per_show_overrides.MODE_AUTO,
+            self.ui.title_entry_row({"title": "Friends", "rules": {"recap": "auto", "intro": "never"}}),
+            ("Friends", "Rules: 2"),
         )
-        self.assertEqual(pick.call_count, 2)
-        notify.assert_called()
+        self.assertEqual(self.ui.title_entry_row({"key": "k", "rules": {}}), ("k", ""))
 
-    def test_manage_modal_rows_have_the_title_at_the_left_and_its_types_at_the_right(self):
-        import per_show_overrides_ui
+    def test_declines_alone_are_not_listed(self):
+        self._save("tv_tmdb_1", "Intro", per_show_overrides.MODE_DECLINED, "Friends")
+        with patch("skippy_panel_ui.show_panel_message") as message:
+            self.ui.show_manage_title_autoskip_modal()
+        self.assertIn("No title rules", message.call_args[0][1])
+        self.assertEqual(self.shown, [])
 
-        per_show_overrides.save_override(
-            "tv_tmdb_1396", "Intro", per_show_overrides.MODE_AUTO, title="Friends"
-        )
-        per_show_overrides.save_override(
-            "tv_tmdb_1396", "Recap", per_show_overrides.MODE_AUTO, title="Friends"
-        )
-        with patch("skippy_panel_ui.show_panel_list_pick", return_value=-1) as pick:
-            per_show_overrides_ui.show_manage_title_autoskip_modal()
-        heading, options = pick.call_args[0][:2]
-        self.assertEqual(options, [("Friends", "Intro, Recap")])
-        self.assertEqual(pick.call_args.kwargs["cancel_label"], "Close")
-        self.assertTrue(pick.call_args.kwargs["subtitle"])
-        self.assertEqual(
-            per_show_overrides_ui.title_entry_row({"key": "k", "auto_labels": []}), ("k", "")
-        )
+    def test_the_playing_title_comes_first_and_gets_a_rule(self):
+        self._save("movie_tmdb_11", "Intro", per_show_overrides.MODE_AUTO, "Star Wars")
+        self.playing = ("tv_tmdb_1396", "Friends")
+        self.picks = ["Playing now: Friends", "Intro", "Never skip", -1, -1]
+        self.ui.show_manage_title_autoskip_modal()
+        self.assertEqual([r[0] for r in self.shown[0][1]], ["Playing now: Friends", "Star Wars"])
+        self.assertEqual(per_show_overrides.lookup_override("tv_tmdb_1396", "intro"), "never")
+        self.assertEqual(self.shown[-1][1][0], ("Playing now: Friends", "Rules: 1"))
+        # it is listed once, also now that it has a rule
+        self.assertEqual(len(self.shown[-1][1]), 2)
 
-    def test_manage_modal_empty_shows_ok(self):
-        import per_show_overrides_ui
+    def test_the_general_setting_can_be_chosen_again(self):
+        self._save("tv_tmdb_1396", "Intro", per_show_overrides.MODE_NEVER, "Friends")
+        per_show_overrides.note_skip_by_hand("tv_tmdb_1396", "Recap", "e1")
+        self.picks = ["Friends", "Intro", 0]
+        with patch("skippy_panel_ui.show_panel_message"):
+            self.ui.show_manage_title_autoskip_modal()
+        self.assertEqual(self.shown[2][2]["preselect"], 3)
+        self.assertIsNone(per_show_overrides.lookup_override("tv_tmdb_1396", "intro"))
+        # the count of hand skips is kept
+        self.assertEqual(per_show_overrides.note_skip_by_hand("tv_tmdb_1396", "Recap", "e2"), 2)
 
-        with patch("skippy_panel_ui.show_panel_message") as message, patch(
-            "skippy_panel_ui.show_panel_list_pick"
-        ) as pick:
-            per_show_overrides_ui.show_manage_title_autoskip_modal()
-        message.assert_called_once()
-        self.assertIn("No titles", message.call_args[0][1])
-        pick.assert_not_called()
+    def test_removing_all_rules_asks_first(self):
+        self._save("tv_tmdb_1396", "Intro", per_show_overrides.MODE_AUTO, "Friends")
+        for answer, left in ((False, "auto"), (True, None)):
+            self.picks = ["Friends", "Remove all rules for this title"]
+            with patch("skippy_panel_ui.show_panel_yesno", return_value=answer) as ask, patch(
+                "skippy_panel_ui.show_panel_message"
+            ):
+                self.ui.show_manage_title_autoskip_modal()
+            ask.assert_called_once()
+            self.assertEqual(per_show_overrides.lookup_override("tv_tmdb_1396", "intro"), left)
 
-    def test_manage_modal_cancel_delete_keeps_entry(self):
-        import per_show_overrides_ui
-
-        per_show_overrides.save_override(
-            "tv_tmdb_1396", "Intro", per_show_overrides.MODE_AUTO, title="Friends"
-        )
-        with patch("skippy_panel_ui.show_panel_list_pick", side_effect=[0, -1]), patch(
-            "skippy_panel_ui.show_panel_yesno", return_value=False
-        ) as ask:
-            per_show_overrides_ui.show_manage_title_autoskip_modal()
-        self.assertEqual(ask.call_args[0][2:], ("Delete", "Cancel"))
-        self.assertEqual(
-            per_show_overrides.lookup_override("tv_tmdb_1396", "Intro"),
-            per_show_overrides.MODE_AUTO,
-        )
+    def test_backup_keeps_the_new_rules(self):
+        self._save("tv_tmdb_1", "Intro", per_show_overrides.MODE_NEVER, "Friends")
+        self._save("tv_tmdb_1", "Recap", per_show_overrides.MODE_ASK, "Friends")
+        saved = per_show_overrides.export_all_overrides()
+        per_show_overrides.clear_all_overrides()
+        self.assertEqual(per_show_overrides.merge_overrides_from_backup(saved), (1, 2, 0))
+        self.assertEqual(per_show_overrides.lookup_override("tv_tmdb_1", "intro"), "never")
+        self.assertEqual(per_show_overrides.lookup_override("tv_tmdb_1", "recap"), "ask")
 
 
 class GlobalAutoskipIntactTests(unittest.TestCase):
-    def test_per_title_only_upgrades_ask(self):
-        from service_loop_per_show import apply_per_show_override
+    def test_a_title_without_ids_keeps_the_general_setting(self):
+        from service_loop_per_show import behavior_for_title
 
-        monitor = MagicMock()
-        addon = MagicMock()
-        with patch(
-            "service_loop_per_show.per_show_override_enabled", return_value=True
-        ), patch("service_loop_per_show.playback_override_identity", return_value=(None, "")):
-            self.assertEqual(
-                apply_per_show_override(monitor, addon, "/v.mkv", "intro", "auto"),
-                "auto",
-            )
-            self.assertEqual(
-                apply_per_show_override(monitor, addon, "/v.mkv", "credits", "never"),
-                "never",
-            )
+        with patch("service_loop_per_show.playback_override_identity", return_value=(None, "")):
+            for mode in ("auto", "ask", "never"):
+                self.assertEqual(behavior_for_title(MagicMock(), MagicMock(), "/v.mkv", "movie", "intro", mode), mode)
 
     def test_global_always_skip_unaffected_when_per_title_enabled(self):
         """Catalog Always skip is decided before per-title; no override must not demote it."""

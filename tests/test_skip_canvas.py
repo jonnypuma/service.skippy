@@ -77,10 +77,26 @@ class StackCardTests(unittest.TestCase):
         neon = cv.draw(cv.Options(look="neon"), cv.Texts())
         self.assertEqual(next(op for op in neon.ops if op.get("slot") == "shadow")["tex"], "glow")
         brutal = cv.draw(cv.Options(look="brutal"), cv.Texts())
-        shadow = next(op for op in brutal.ops if op.get("slot") == "shadow")
+        shadow = next(op for op in brutal.ops if op.get("slot") == "hard")
         plate = next(op for op in brutal.ops if op.get("slot") == "plate")
-        self.assertEqual(shadow["tex"], "cv_black.png")
+        self.assertEqual(shadow["color"], (0, 0, 0, 255))
         self.assertEqual((round(shadow["rect"][0] - plate["rect"][0]), round(shadow["rect"][1] - plate["rect"][1])), (12, 12))
+
+    def test_the_hard_shadow_has_the_shape_and_the_height_of_its_card(self):
+        """Kodi draws no nine-slice picture lower than twice its border: in the slot of the soft shadow (93) the
+        block under a low card was 186 high, and it was square under a round card."""
+        for design, _name in cv.DESIGNS:
+            for size in cv.SIZES:
+                for corners in looks.CORNERS:
+                    found = cv.draw(cv.Options(design=design, look="brutal", size=size, corners=corners), cv.Texts())
+                    for shadow in [op for op in found.ops if str(op.get("slot", "")).startswith("hard")]:
+                        case = (design, size, corners, shadow["slot"])
+                        border = cv.BORDERS["1080"]["plate" + shadow["slot"][4:]]
+                        self.assertGreaterEqual(shadow["rect"][3] + 1, 2 * border, case)
+                        plate = next((op for op in found.ops if str(op.get("slot", "")).startswith("plate")), None)
+                        if plate:
+                            self.assertEqual(shadow["slot"][4:], plate["slot"][5:], case)
+                            self.assertEqual([round(v) for v in shadow["rect"][2:]], [round(v) for v in plate["rect"][2:]], case)
 
 
 class PictureTests(unittest.TestCase):

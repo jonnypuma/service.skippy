@@ -59,6 +59,12 @@ PLAYHEAD_HEAD_ID = 5184  # the marker on top of the playhead
 KICKER_ID, HEAD_TIMELINE_ID, HEAD_SEEK_ID, HEAD_MARK_ID, HEAD_FILE_ID, HEAD_SELECTED_ID = 5185, 5186, 5187, 5188, 5189, 5190
 TAG_LIVE_ID, TAG_OVERLAY_ID = 5191, 5192
 HEAD_LOOK_ID = 5193  # the header of the Look row
+# The offer of a nearby cut after a start or end was set (all three layouts, see segment_editor_cuts.py)
+CUT_MARK_ID = 5195  # the cut on the track
+CUT_MARK_SIZE = (12, 54)  # in pixels of a 720 screen
+CUT_MOVE_ID, CUT_KEEP_ID = 5201, 5202
+CUT_PLACES = {LAYOUT_SIDE: (453, 269), LAYOUT_DRAWER: (32, 204), LAYOUT_CLASSIC: (234, 294)}  # its left and top corner
+CUT_SIZE, CUT_LOOK_SIZE = (811, 131), (347, 56)  # the offer; the line "Looking for a cut", which ends at the same bottom
 SMALL_LABELS = (
     (KICKER_ID, "l"), (HEAD_TIMELINE_ID, "l"), (HEAD_SEEK_ID, "l"), (HEAD_MARK_ID, "l"), (HEAD_FILE_ID, "l"),
     (HEAD_SELECTED_ID, "l"), (HEAD_LOOK_ID, "l"), (END_LABEL_ID, "r"), (TAG_LIVE_ID, "c"), (TAG_OVERLAY_ID, "c"),
@@ -69,7 +75,7 @@ MOVING_LABELS = (TIME_NOW_ID, TIME_SEG_START_ID, TIME_SEG_END_ID) + BLOCK_LABEL_
 SMALL_SIZE = 15.0  # the mockup's small capitals, in pixels of a 1080 screen
 SMALL_FONT = "font10"  # the font these labels are written in
 SOURCE_NAMES = {"edl": "Local EDL", "chapters": "Chapters", "chapter": "Chapters", "theintrodb": "TheIntroDB",
-                "introdb": "IntroDB.app", "xml": "Chapter file", "nfo": "NFO", "manual": "Manual", "user": "Manual"}
+                "introdb": "IntroDB.app", "aniskip": "AniSkip", "xml": "Chapter file", "nfo": "NFO", "manual": "Manual", "user": "Manual"}
 LABEL_MIN_WIDTH = 44  # a block narrower than this has no word in it
 
 # Colour chip per segment type: the texture seg_<key>.png (tools/gen_modal_style_textures.py).
@@ -187,6 +193,15 @@ def clock(seconds) -> str:
     hours, rest = divmod(total, 3600)
     minutes, secs = divmod(rest, 60)
     return "%d:%02d:%02d" % (hours, minutes, secs) if hours else "%d:%02d" % (minutes, secs)
+
+
+def clock_tenths(seconds) -> str:
+    """``m:ss.t`` or ``h:mm:ss.t``: a time to the tenth of a second, for the offer of a cut."""
+    try:
+        tenths = max(0, int(round(float(seconds) * 10)))
+    except (TypeError, ValueError):
+        tenths = 0
+    return "%s.%d" % (clock(tenths // 10), tenths % 10)
 
 
 def block_word(name, length, width, per_letter=9.6, pad=18.0) -> str:

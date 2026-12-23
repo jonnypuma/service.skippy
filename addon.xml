@@ -1,6 +1,6 @@
 <addon id="service.skippy"
        name="Skippy - Video Segment Skipper"
-       version="8.37.0"
+       version="8.42.0"
        provider-name="Skippy-McSkipface">
        
     <requires>
@@ -44,7 +44,12 @@
         <platform>all</platform>
         <license>MIT</license>
         <source>https://github.com/jonnypuma/service.skippy</source>
-        <news>v8.37.0: New option Save embedded chapters to sidecars: a video's own chapters that name known types are written beside it when it has no chapter file, EDL or online segments.
+        <news>v8.42.0: Seven new designs. Skip dialog and Up Next: Island, Film leader, Ticket, Frame. Up Next only: Title card, Departure board, Page corner. The Island offers Undo for six seconds after a skip.
+v8.41.0: Keep clear of subtitles for the skip dialogs too (Skip Studio, Layout): while subtitles are on, a dialog at the bottom of the screen stands higher.
+v8.40.0: After a show's last episode Up Next says you have finished it, lets you rate the show and offers another show you are in the middle of. New setting and preview in Next episode. Up Next shows the episode's length.
+v8.39.0: The segment editor offers to move a start or end you set to a nearby cut (black or quiet), with pictures. On CoreELEC and LibreELEC it needs the add-on FFmpeg Tools.
+v8.38.0: Title rules: always skip, ask or never skip a segment type for one show or film. New online source for anime: AniSkip (off by default). Chapter names keep their capitals in saved chapter files. A title rule now beats the general setting.
+v8.37.0: New option Save embedded chapters to sidecars: a video's own chapters that name known types are written beside it when it has no chapter file, EDL or online segments.
 v8.36.8: The segment editor opens in about a second during playback (the service loads it when a video starts) and shows Loading until it is filled.
 v8.36.7: Skip Studio: options a design does not use are dimmed with the reason; Poster card has Circle and Fill; new Skip button says row; the preview shows countdown and smooth; classic card presets and rows removed; saving over a preset offers its name.
 v8.36.6: Up Next's Stop after this button is now called Stop after next.

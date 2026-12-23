@@ -94,6 +94,11 @@ def row(ids, left, top, widths, gap, up, down, left_exit=None, right_exit=None):
     return out, x - gap
 
 
+def cut_mark(top):
+    """The cut that is offered, on the track: a dark line in a gold frame. Python places it."""
+    return image(-9999, top, *lay.CUT_MARK_SIZE, "seg_cut.png", cid=lay.CUT_MARK_ID)
+
+
 def timeline(left, top, width, end_label_left, end_label_width, header_top):
     out = label(left + 2, header_top, 300, 16, "Timeline", "font10", P % "ms_text2")
     out += label(end_label_left, header_top, end_label_width, 16, "", "font10", P % "ms_text3", cid=lay.END_LABEL_ID, align="right")
@@ -101,6 +106,7 @@ def timeline(left, top, width, end_label_left, end_label_width, header_top):
     for cid in lay.BLOCK_IDS:  # parked off screen until Python places them
         out += image(-9999, top, 10, 30, "seg_other.png", cid=cid, border=4)
     out += image(-9999, top + 32, 10, 3, "white.png", cid=lay.SELECTED_MARK_ID, extra=[("colordiffuse", P % "ms_text")])
+    out += cut_mark(top - 12)
     out += image(-9999, top - 5, 2, 40, "white.png", cid=lay.PLAYHEAD_ID, extra=[("colordiffuse", P % "ms_text")])
     return out
 
@@ -341,6 +347,7 @@ def a_timeline():
     out += image(-9999, top - 2, 20, height + 4, "seg_frame.png", cid=lay.OUTLINE_ID, border=10)
     # the mark of the Drawer layout (a line under the block) has no part here: the frame does its work
     out += image(-9999, top + height + 2, 10, 3, "seg_flat.png", cid=lay.SELECTED_MARK_ID, extra=[("colordiffuse", "00FFFFFF")])
+    out += cut_mark(top - 8)
     out += image(-9999, top - 7, 2, height + 14, "seg_flat.png", cid=lay.PLAYHEAD_ID, extra=[("colordiffuse", P % "ms_text")])
     out += image(-9999, top - 12, 9, 6, "seg_head.png", cid=lay.PLAYHEAD_HEAD_ID, extra=[("colordiffuse", P % "ms_text")])
     # the times under the ends of the highlighted segment
@@ -371,6 +378,73 @@ def loading() -> str:
     out += spin.replace("      </control>\n", turn + "      </control>\n")
     out += label(left + 92, top, width - 112, height, P % "ed_loading", "font13", P % "ms_text")
     return out + "    </control>\n"
+
+
+PICTURE_MASK = "cv_mask_r.png"  # round corners; gen_modal_style_variants leaves it out where a look has square ones
+
+
+def cut_offer(layout) -> str:
+    """8.39.0 (mockup SN6-C): after a start or end was set, first a line "Looking for a cut" and then, when there is a
+    better place near, the offer to move it there. Window.Property(ed_cut) is look, offer, need or empty. The same
+    text is pasted into SegmentEditorDialog.xml."""
+    left, top = lay.CUT_PLACES[layout]
+    width, height = lay.CUT_SIZE
+    small_w, small_h = lay.CUT_LOOK_SIZE
+
+    def part(state, body):
+        out = '    <control type="group">\n'
+        out += tags("      ", [("left", 0), ("top", 0), ("width", 1280), ("height", 720),
+                              ("visible", "String.IsEqual(Window.Property(ed_cut),%s)" % state)])
+        out += '      <animation effect="fade" start="0" end="100" time="160">Visible</animation>\n'
+        out += '      <animation effect="fade" start="100" end="0" time="160">Hidden</animation>\n'
+        return out + body + "    </control>\n"
+
+    y = top + height - small_h
+    look = image(left, y, small_w, small_h, "ms_fgf_panel.png", border=28)
+    ring = (left + 15, y + (small_h - 20) // 2, 20, 20)
+    look += image(*ring, "cv_bring_50.png", extra=[("colordiffuse", "33FFFFFF")])
+    turn = ('        <animation effect="rotate" end="-360" center="auto" time="1000" loop="true" condition="true">'
+            'Conditional</animation>\n')
+    look += image(*ring, "cv_bring_15.png", extra=[("colordiffuse", P % "ms_accent")]).replace(
+        "      </control>\n", turn + "      </control>\n")
+    look += label(left + 47, y, small_w - 62, small_h, P % "ed_cut_line", "font10", P % "ms_text", extra=[("scroll", "true")])
+
+    offer = image(left, top, width, height, "ms_fgf_panel.png", border=28)
+    for x, prop in ((16, "ed_cut_before"), (199, "ed_cut_after")):  # a black picture where there is none to show
+        edge = (left + x, top + 16, 175, 99, "seg_flat.png", "66FFFFFF", "String.IsEmpty(%s)" % (P % prop)[6:-1])
+        black = (left + x + 1, top + 17, 173, 97, "seg_flat.png", "FF000000", "")
+        shot = (left + x, top + 16, 175, 99, P % prop, "", "")
+        for x0, y0, wide, high, texture, colour, visible in (edge, black, shot):
+            offer += '      <control type="image">\n'
+            offer += tags("        ", [("left", x0), ("top", y0), ("width", wide), ("height", high)])
+            offer += '        <texture diffuse="%s">%s</texture>\n' % (PICTURE_MASK, texture)
+            offer += tags("        ", [("colordiffuse", colour)] if colour else [("aspectratio", "scale")])
+            offer += tags("        ", [("visible", visible)] if visible else [])
+            offer += "      </control>\n"
+    offer += label(left + 397, top + 17, width - 413, 28, P % "ed_cut_title", "font13", P % "ms_text")
+    offer += label(left + 397, top + 46, width - 413, 22, P % "ed_cut_line", "font10", P % "ms_text2", extra=[("scroll", "true")])
+    offer += button_plain(lay.CUT_MOVE_ID, left + 397, top + 83, 190,
+                          {"left": lay.CUT_MOVE_ID, "right": lay.CUT_KEEP_ID, "up": lay.CUT_MOVE_ID, "down": lay.CUT_MOVE_ID})
+    offer += button_plain(lay.CUT_KEEP_ID, left + 590, top + 83, 190,
+                          {"left": lay.CUT_MOVE_ID, "right": lay.CUT_KEEP_ID, "up": lay.CUT_KEEP_ID, "down": lay.CUT_KEEP_ID})
+
+    y = top + height - 69
+    need = image(left, y, width, 69, "ms_fgf_panel.png", border=28)
+    need += label(left + 19, y + 9, width - 38, 28, P % "ed_cut_title", "font13", P % "ms_text")
+    need += label(left + 19, y + 37, width - 38, 22, P % "ed_cut_line", "font10", P % "ms_text2")
+    return part("look", look) + part("offer", offer) + part("need", need)
+
+
+def button_plain(cid, left, top, width, nav):
+    """A button whose words Python writes."""
+    out = '      <control type="button" id="%d">\n' % cid
+    out += tags("        ", [("left", left), ("top", top), ("width", width), ("height", 30), ("label", ""),
+                             ("font", "font10"), ("textcolor", P % "ms_text"), ("focusedcolor", P % "ms_text_focus")])
+    out += '        <texturenofocus border="%d">ms_fgf_row.png</texturenofocus>\n' % ROWB
+    out += '        <texturefocus border="%d">ms_fgf_focus.png</texturefocus>\n' % ROWB
+    out += tags("        ", [("shadowcolor", "00000000"), ("aligny", "center"), ("align", "center"), ("textoffsetx", 0)])
+    out += tags("        ", [("on" + k, v) for k, v in nav.items()])
+    return out + "      </control>\n"
 
 
 def layout_a():
@@ -446,7 +520,7 @@ def layout_a():
     extra += label(dx + 96, 45, 150, 20, P % "ed_overlay", "font10", P % "ms_text", cid=lay.TAG_OVERLAY_ID, align="center")
     extra += label(px + 10, 694, 1180, 18, P % "ed_hint", "font10", P % "ms_text2")
     extra += "    </control>\n"
-    return HEAD % "Layout A: list and drawer." + left_panel + drawer + extra + loading() + "  </controls>\n</window>\n"
+    return HEAD % "Layout A: list and drawer." + left_panel + drawer + extra + cut_offer(lay.LAYOUT_SIDE) + loading() + "  </controls>\n</window>\n"
 
 
 MARK_A = (5015, 5029, 5016, 5030, 5017, 5023, 5024)
@@ -475,15 +549,37 @@ def layout_b():
     part, end = row(FILE, 16, 302, (100, 268, 238, 128, 98, 112, 112, 100), 4, up=5015, down=5000)
     assert end == 1200, end
     d += part
-    return HEAD % "Layout B: drawer." + group(32, 344, 1216, 344, d) + loading() + "  </controls>\n</window>\n"
+    return HEAD % "Layout B: drawer." + group(32, 344, 1216, 344, d) + cut_offer(lay.LAYOUT_DRAWER) + loading() + "  </controls>\n</window>\n"
+
+
+CLASSIC_FROM, CLASSIC_TO = "    <!-- cut offer: written by gen_segment_editor_layouts.py -->\n", "    <!-- end of the cut offer -->\n"
+
+
+def classic(text, convert=None) -> str:
+    """SegmentEditorDialog.xml (written by hand) with the offer of a cut between two marks, just before the Loading
+    group, which stays the last thing drawn."""
+    part = cut_offer(lay.LAYOUT_CLASSIC)
+    if convert is not None:
+        part = convert(part)
+    block = CLASSIC_FROM + part + CLASSIC_TO
+    if CLASSIC_FROM in text:
+        first, rest = text.split(CLASSIC_FROM, 1)
+        return first + block + rest.split(CLASSIC_TO, 1)[1]
+    at = text.rindex("      <control type=\"group\">", 0, text.index("Window.Property(ed_ready)"))
+    return text[:at] + block + text[at:]
 
 
 def expected() -> dict:
-    """Path -> text of the four files (720p as drawn, 1080i through gen_skin_1080i.convert)."""
+    """Path -> text of the six files (720p as drawn, 1080i through gen_skin_1080i.convert; of the classic pair only
+    the offer of a cut is written here)."""
     out = {}
     for name, text in ((lay.XML_FILES[lay.LAYOUT_SIDE], layout_a()), (lay.XML_FILES[lay.LAYOUT_DRAWER], layout_b())):
         out[os.path.join(SKINS, "720p", name)] = text
         out[os.path.join(SKINS, "1080i", name)] = gen.convert(text)
+    for res, convert in (("720p", None), ("1080i", gen.convert)):
+        path = os.path.join(SKINS, res, lay.XML_FILES[lay.LAYOUT_CLASSIC])
+        with open(path, encoding="utf-8", newline="") as handle:
+            out[path] = classic(handle.read().replace("\r\n", "\n"), convert)
     return out
 
 

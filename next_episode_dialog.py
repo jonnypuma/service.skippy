@@ -32,6 +32,7 @@ from next_episode_appearance import (
     zoom_corner,
 )
 from next_episode_lookup import is_movie_item
+from next_episode_show_end import is_show_end
 from next_episode_state import END_CLOSE, END_GUARD_S, END_PLAY, TIMED_OUT
 from next_episode_view import (
     countdown_mode,
@@ -448,6 +449,9 @@ def show_next_episode_dialog(
         import next_layouts
 
         found = draft if draft is not None else load_popup_draft(addon)
+        if is_show_end(next_episode) and not next_layouts.is_drawn(found.get(next_layouts.KEY_LAYOUT)):
+            # the end of a show has stars to give, which only the drawn designs have
+            found = dict(found, **{next_layouts.KEY_LAYOUT: "CardA"})
         if next_layouts.is_drawn(found.get(next_layouts.KEY_LAYOUT)):
             # a design Skippy draws itself: the window file of the drawn skip dialog
             import next_canvas
@@ -534,6 +538,22 @@ def preview_countdown(addon):
     if seconds > 0:
         return float(seconds), True, action
     return _PREVIEW_LOOP_S, False, action
+
+
+def show_end_preview(addon) -> None:
+    """Settings: the popup after a show's last episode as it would come now, with a show of the library that has
+    been watched to its end. Nothing it is told is kept."""
+    from next_episode_appearance import load_popup_draft
+    from next_episode_prompt import popup_is_native
+    from next_episode_show_end import sample
+    from next_episode_toast import build_toast_texts
+
+    item = sample(addon)
+    if popup_is_native(addon):
+        heading, body = build_toast_texts(addon, item)
+        xbmcgui.Dialog().notification(heading, body, addon.getAddonInfo("icon") or "", 6000, False)
+        return
+    show_next_episode_dialog(addon, None, item, 0.0, _PREVIEW_LOOP_S, draft=load_popup_draft(addon), preview=True)
 
 
 def show_preview(addon, draft) -> None:

@@ -12,7 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 # designs whose parts stand side by side: a line goes over them, not between a text and the buttons
-ABOVE = ("NFilm", "Filmstrip", "NLetter", "Letterbox", "NCaption", "Caption", "NSeason", "Map", "Split", "NQueue_c")
+ABOVE = ("NFilm", "Filmstrip", "NLetter", "Letterbox", "NCaption", "Caption", "NSeason", "Map", "Split", "NQueue_c",
+         "NIsland", "NTicket", "NFrame", "NBoard", "NPage", "Island", "Ticket", "Frame")
 BAND = ("NBand", "Band")
 STACKED = ("NRail", "Rail")  # narrow and high: everything one under the other
 RIGHT = ("NFloat", "Float", "Count", "NCount")
@@ -27,6 +28,7 @@ class Extras:
     """What is switched on, already worded. Empty parts are left out."""
 
     rows: tuple = ()  # Full: ``("text", words)`` | ``("season", states, words)`` | ``("stars", question, hint)``
+    head: tuple = ()  # Full: lines like those, over everything else in the design
     mark: str = ""  # premiere or finale
     stop: str = ""  # the label of the Stop after next button
     suffix: str = ""  # Compact and Minimal: the words after the time
@@ -36,7 +38,7 @@ class Extras:
     before: str = ""  # Compact: a few words before the button
 
     def any(self) -> bool:
-        return bool(self.rows or self.mark or self.stop or self.suffix or self.short or self.small_stars or self.before)
+        return bool(self.rows or self.head or self.mark or self.stop or self.suffix or self.short or self.small_stars or self.before)
 
 
 def _first(ops, kind, which=None):
@@ -45,6 +47,8 @@ def _first(ops, kind, which=None):
 
 def _spans(op) -> bool:
     """A part that may grow with the room made in it (a plate, a shade, a bar's track); a text or a dot moves."""
+    if op.get("live"):
+        return False  # a letter of the Title card, the leader: it has the size it has
     if op["t"] == "slot" or op["t"] == "fillslot":
         return True
     if op["t"] == "pic":
@@ -55,6 +59,8 @@ def _spans(op) -> bool:
 def _move(op, dx=0.0, dy=0.0, dw=0.0, dh=0.0):
     x, y, w, h = op["rect"]
     op["rect"] = (x + dx, y + dy, w + dw, h + dh)
+    if "pivot" in op:
+        op["pivot"] = (op["pivot"][0] + dx, op["pivot"][1] + dy)
     if "track" in op:
         tx, ty, tw, th = op["track"]
         op["track"] = (tx + dx, ty + dy, tw + dw, th + dh)
@@ -79,6 +85,19 @@ def room_below(found, y0, height) -> None:
     found.height += height
 
 
+def room_on_top(found, plate, height) -> None:
+    """A card whose picture lies against its upper edge: the card grows, everything in it moves down."""
+    for op in found.ops:
+        if op.get("abs") or op["t"] == "video":
+            continue
+        _x, y, _w, h = op["rect"]
+        if op is plate or (y < 0.5 and h > found.height - 1.0 and _spans(op)):
+            _move(op, dh=height)
+        else:
+            _move(op, dy=height)
+    found.height += height
+
+
 def room_above(found, y0, height) -> None:
     """Whole-screen designs: what stands over ``y0`` moves up, the buttons stay where they are."""
     for op in found.ops:
@@ -86,6 +105,14 @@ def room_above(found, y0, height) -> None:
             continue
         _x, y, _w, h = op["rect"]
         if y < y0 - 0.5 and h < WHOLE * 0.8 and not (op["t"] == "slot" and op.get("slot") == "back_shade"):
+            _move(op, dy=-height)
+
+
+def lift_words(found, y0, height, left, right) -> None:
+    """Whole-screen designs with their words in a column: those over ``y0`` move up, and nothing beside them."""
+    for op in found.ops:
+        x, y, w, h = op["rect"]
+        if not op.get("abs") and y < y0 - 0.5 and x >= left - 1 and x + w <= right + 1 and h < WHOLE * 0.8:
             _move(op, dy=-height)
 
 
@@ -128,15 +155,17 @@ def _text(rect, value, size, color, shadow, align="l", bold=False, key=None):
     return op
 
 
-def star_ops(x, y, side, gap, value, key="star") -> list:
-    return [{"t": "img", "tex": "cv_ic_star.png", "rect": (x + i * (side + gap), y, side, side),
-             "color": STAR_ON if i < value else STAR_OFF, "key": "%s%d" % (key, i)} for i in range(5)]
+def star_ops(x, y, side, gap, value, key="star", ink=(255, 255, 255)) -> list:
+    """Five stars. ``ink``: the colour of the words round them; an empty star is a shade of it."""
+    off = tuple(ink[:3]) + (STAR_OFF[3],)
+    return [{"t": "img", "tex": "cv_ic_star.png", "rect": (x + i * (side + gap), y, side, side), "off": off,
+             "color": STAR_ON if i < value else off, "key": "%s%d" % (key, i)} for i in range(5)]
 
 
-def _frame_ops(x, y, w, h) -> list:
+def _frame_ops(x, y, w, h, ink=(255, 255, 255)) -> list:
     """The focus around the stars: four thin sides, unseen until the stars have it."""
     sides = ((x, y, w, 3.0), (x, y + h - 3.0, w, 3.0), (x, y, 3.0, h), (x + w - 3.0, y, 3.0, h))
-    return [{"t": "rect", "rect": side, "color": (255, 255, 255, 255), "key": "rate_frame%d" % i, "hidden": True}
+    return [{"t": "rect", "rect": side, "color": tuple(ink[:3]) + (255,), "key": "rate_frame%d" % i, "hidden": True}
             for i, side in enumerate(sides)]
 
 
@@ -144,7 +173,8 @@ def _season_ops(x, y, width, states, look) -> list:
     count = max(1, len(states))
     gap = 4.0 if count <= 16 else 2.0
     cell = (width - (count - 1) * gap) / float(count)
-    colors = {"watched": (255, 255, 255, 150), "current": look["acc"], "next": (255, 255, 255, 235), "todo": (255, 255, 255, 56)}
+    ink = tuple(look["ink"][:3])  # (a light card: dark blocks)
+    colors = {"watched": ink + (150,), "current": look["acc"], "next": ink + (235,), "todo": ink + (56,)}
     return [{"t": "rect", "rect": (x + i * (cell + gap), y, max(2.0, cell), 8.0), "color": colors.get(state, colors["todo"])}
             for i, state in enumerate(states)]
 
@@ -160,7 +190,7 @@ def _row_ops(row, x, y, width, look, shadow, align, value, estimate) -> tuple:
         if narrow or estimate(words, 19) + blocks + 14 > width:
             return (_season_ops(x, y + 8, width, states, look)
                     + [_text((x, y + 22, width, 26), words, 19, ink, shadow, align, key="season_line")]), 54.0
-        left = x + width - blocks - 14 - estimate(words, 19) if align == "r" else x
+        left = x + {"r": 1.0, "c": 0.5}.get(align, 0.0) * (width - blocks - 14 - estimate(words, 19))
         return (_season_ops(left, y + 13, blocks, states, look)
                 + [_text((left + blocks + 14, y + 3, width - (left - x) - blocks - 14, 28), words, 19, ink, shadow, key="season_line")]), 36.0
     if kind == "stars":
@@ -170,13 +200,13 @@ def _row_ops(row, x, y, width, look, shadow, align, value, estimate) -> tuple:
         q_w = estimate(question, 19) + 14
         two = narrow or q_w + stars_w + estimate(hint, 17) + 24 > width
         sx = x if two else x + q_w
-        if align == "r" and not two:
-            sx = x + width - stars_w - estimate(hint, 17) - 24
+        if align != "l" and not two:
+            sx += {"r": 1.0, "c": 0.5}[align] * (width - q_w - stars_w - estimate(hint, 17) - 24)
         sy = y + (32.0 if two else 4.0)
-        ops = [_text((x if two or align != "r" else sx - q_w, y + 3, width if two else q_w, 30), question, 19, ink, shadow,
+        ops = [_text((x if two else sx - q_w, y + 3, width if two else q_w, 30), question, 19, ink, shadow,
                      key="rate_question")]
-        ops += star_ops(sx, sy, side, gap, value)
-        ops += _frame_ops(sx - 8, sy - 6, stars_w + 16, side + 12)
+        ops += star_ops(sx, sy, side, gap, value, ink=look["ink"])
+        ops += _frame_ops(sx - 8, sy - 6, stars_w + 16, side + 12, look["ink"])
         ops.append({"t": "hot", "name": "rate", "rect": (sx - 8, sy - 6, stars_w + 16, side + 12)})
         if x + width - (sx + stars_w + 16) > estimate(hint, 17):
             ops.append(_text((sx + stars_w + 20, sy, x + width - sx - stars_w - 20, side), hint, 17, look["ink3"], shadow))
@@ -186,12 +216,39 @@ def _row_ops(row, x, y, width, look, shadow, align, value, estimate) -> tuple:
     return [_text((x, y + 3, width, 28), row[1], 19, ink, shadow, align, key="extra_line")], 34.0
 
 
-def _rows(found, look, options, extras, rows, estimate, bare) -> None:
+def room_of(extras) -> float:
+    """How high the lines of ``extras`` are at most, one under the other."""
+    if extras is None:
+        return 0.0
+    kinds = [row[0] for row in tuple(extras.head) + tuple(extras.rows)] + (["text"] if extras.mark else [])
+    return sum({"season": 54.0, "stars": 68.0}.get(kind, 34.0) for kind in kinds) + (6.0 if kinds else 0.0)
+
+
+def _rows_within(found, look, extras, rows, estimate) -> None:
+    """The lines inside a design that has made room for them: its buttons stand under them."""
+    x, top, width, colours = found.within
+    look, made, total = dict(look, **colours), [], 0.0
+    for row in rows:
+        ops, height = _row_ops(row, x, top + total, width, look, False, "l", extras.stars, estimate)
+        made += ops
+        total += height
+    total += 6.0
+    for op in found.ops:
+        if op["t"] == "button" or op.get("key", "").startswith("skip"):
+            _move(op, dy=total)
+    found.stop = (found.stop[0], found.stop[1] + total, found.stop[2])
+    found.ops.extend(made)
+
+
+def _rows(found, look, options, extras, rows, estimate, bare, on_top=False) -> None:
     design = options.design
     skip = _first(found.ops, "button", "skip")
     width = found.width
     plate = next((op for op in found.ops if str(op.get("slot", "")).startswith("plate")), None)
     pad = 24.0 if plate else 0.0
+    round_ends = design in ("NIsland", "Island") and look["rb"] > 100  # a capsule: its corners take of the first line
+    if round_ends:
+        pad = 44.0
     align = "r" if design in RIGHT else "l"
     x = pad
     if skip is not None and design not in ABOVE + RIGHT and design not in BAND:
@@ -209,6 +266,8 @@ def _rows(found, look, options, extras, rows, estimate, bare) -> None:
             x = min(op["rect"][0] for op in words)
             column = (words, max(op["rect"][1] + op["rect"][3] for op in words))
             row_w = (skip["rect"][0] - x - 24) if skip else width - x
+    if found.column:
+        x, row_w, align = found.column[:3]
     made, total = [], 0.0
     for row in rows:
         ops, height = _row_ops(row, x, total, row_w, look, bare, align, extras.stars, estimate)
@@ -224,10 +283,17 @@ def _rows(found, look, options, extras, rows, estimate, bare) -> None:
         for op in words + dots:
             _move(op, dy=-total)
         top = bottom + 4
-    elif design in ABOVE or skip is None:
-        top = plate["rect"][1] + 10 if plate else 0.0
-        room_below(found, top - 0.5 if plate else -1.0, total)
+    elif design in ABOVE or skip is None or on_top:
+        inset = 20.0 if round_ends else 10.0
+        top = plate["rect"][1] + inset if plate else 0.0
+        if plate and any(op["t"] == "pic" and op["rect"][1] < top - 0.5 for op in found.ops):
+            room_on_top(found, plate, total + 4 + inset)
+        else:
+            room_below(found, top - 0.5 if plate else -1.0, total)
         made = [dict(op, color=(255, 255, 255, 220), shadow=True) if op["t"] == "text" and not plate else op for op in made]
+    elif found.height >= WHOLE and len(found.column) > 3:
+        lift_words(found, skip["rect"][1] - 6, total, x, x + row_w)
+        top = skip["rect"][1] - total - 6
     elif found.height >= WHOLE:
         room_above(found, skip["rect"][1] - 6, total)
         top = skip["rect"][1] - total - 6
@@ -262,7 +328,16 @@ def _stop_button(found, look, options, label, estimate) -> None:
     play = [op for op in found.ops if op is not skip and _inside(op, skip)]
     cancel = [op for op in found.ops if close is not None and op is not close and _inside(op, close)]
     place = None
-    if not stacked and found.width >= WIDE:
+    if skip.get("bare"):
+        h = min(h, 60.0)  # the whole design is the button: this one is of the usual height, under it
+    if isinstance(found.stop, tuple) and found.stop[0] == "under":  # a design that is one piece: under it, at its right
+        place = (found.width - wide, found.height + found.stop[1], wide, 56.0)
+        found.height += found.stop[1] + 56.0
+    elif found.stop == "before":
+        place = (x - need, y, wide, h)
+    elif found.stop:
+        place = (found.stop[0], found.stop[1], wide, found.stop[2])
+    elif not stacked and found.width >= WIDE:
         # a design across the screen: Cancel moves along, or Play does when Cancel stands at the screen's edge
         if close is not None and close["rect"][0] + close["rect"][2] + need <= found.width - 40:
             place = (close["rect"][0], y, wide, h)
@@ -304,8 +379,13 @@ def _stop_button(found, look, options, label, estimate) -> None:
             _move(skip, dw=-shrink)
             place = ((close["rect"][0] if close is not None else x + w + gap) - need, y, wide, h)
     if place is None:  # one under the other
-        under = close["rect"][1] if close is not None and not same_row else y + h + gap
-        room_below(found, under - 0.5, h + gap)
+        under = close["rect"][1] if close is not None and not same_row else y + skip["rect"][3] + gap
+        grow = h + gap
+        plate = next((op for op in found.ops if str(op.get("slot", "")).startswith("plate")), None)
+        if options.design in ("NIsland", "NFrame") and plate is not None:
+            # a low card with its row in the middle: the second button takes of the room that is under the first
+            grow -= max(0.0, plate["rect"][1] + plate["rect"][3] - (y + skip["rect"][3]) - 28.0)
+        room_below(found, under - 0.5, grow)
         if skip.get("bare"):
             place = (x + (w - wide) / 2.0, under, wide, h)
         else:
@@ -335,7 +415,7 @@ def _suffix(found, options, extras, estimate) -> None:
             label["text"] = extras.short
             return
     op = _target(found.ops)
-    if op is None:
+    if op is None or (found.within and not found.within[2]):
         return
     added = " · %s" % extras.suffix
     op["text"] = op["text"] + added
@@ -348,7 +428,14 @@ def _suffix(found, options, extras, estimate) -> None:
     need = estimate(plain, op["size"], op.get("bold", False)) + 8 - w
     after = any(o is not op and not _spans(o) and o["rect"][0] >= x + w - 0.5 and o["rect"][1] < y + h
                 and o["rect"][1] + o["rect"][3] > y for o in found.ops)
-    if need > 0 and not after and x + w + need <= found.width + 0.5:
+    if found.within:
+        op["rect"] = (x, y, max(w, found.within[2]), h)
+    elif need > 0 and op.get("align") == "r" and x < 1.0:
+        room_beside(found, -1.0, need)  # it stands at the right edge, and so does all else: the room comes in at the left
+        for part in found.ops:
+            if part is op or (part["t"] in ("button", "hot") and part["rect"][0] < need + 1.0):
+                _move(part, dx=-need, dw=need)
+    elif need > 0 and not after and x + w + need <= found.width + 0.5:
         op["rect"] = (x, y, w + need, h)
     elif need > 0:
         if found.width >= WIDE:
@@ -362,14 +449,16 @@ def _suffix(found, options, extras, estimate) -> None:
             op["rect"] = (x, y, w + need, h)
 
 
-def _small_stars(found, options, extras, estimate) -> None:
+def _small_stars(found, options, extras, estimate, ink=(255, 255, 255)) -> None:
     skip = _first(found.ops, "button", "skip")
     if skip is None:
         return
     side, gap = 22.0, 3.0
     width = 5 * side + 4 * gap + 20
     x, y, _w, h = skip["rect"]
-    if options.design in STACKED or (found.height > 200 and y > found.height * 0.6):
+    if found.within:
+        left, top, ink = found.within[0] - 6, found.within[1], found.within[3].get("ink", ink)
+    elif options.design in STACKED or (found.height > 200 and y > found.height * 0.6):
         room_below(found, y - 0.5, side + 14)
         left, top = x + 4, y
     elif found.width >= WIDE:
@@ -378,8 +467,11 @@ def _small_stars(found, options, extras, estimate) -> None:
     else:
         room_beside(found, x - 0.5, width)
         left, top = x, y + (h - side) / 2.0
-    found.ops.extend(star_ops(left + 6, top, side, gap, extras.stars))
-    found.ops.extend(_frame_ops(left, top - 6, width - 8, side + 12))
+        line = next((op for op in found.ops if op.get("key") == "countdown_line"), None)
+        if options.design == "NTitle" and line is not None:
+            top = line["rect"][1] + (line["rect"][3] - side) / 2.0  # on the line under the letters, not beside them
+    found.ops.extend(star_ops(left + 6, top, side, gap, extras.stars, ink=ink))
+    found.ops.extend(_frame_ops(left, top - 6, width - 8, side + 12, ink))
     found.ops.append({"t": "hot", "name": "rate", "rect": (left, top - 6, width - 8, side + 12)})
 
 
@@ -412,11 +504,15 @@ def _mark(found, look, texts, word, estimate) -> bool:
     wide = estimate(word, 16, True) + 20
     whole = str(line["text"]).upper() == said
     if line.get("align") == "r":
-        left = x + w - estimate(str(line["text"]).replace("{cd}", ""), line["size"], True) - wide - 18
+        left = x + w - wide
+        if not whole:
+            left -= estimate(str(line["text"]).replace("{cd}", ""), line["size"], True) + 18
     else:
         left = x
         if not whole:
             line["rect"] = (x + wide + 10, y, max(40.0, w - wide - 10), h)
+            if "{cd}" in str(line.get("fmt", "")) and estimate(str(line["text"]), line["size"], line.get("bold", False)) > w - wide - 10:
+                line.update(fmt="{cd}", text=getattr(texts, "countdown", ""))  # beside the mark there is room for the time only
     if whole:
         found.ops.remove(line)
     found.ops.append({"t": "rect", "rect": (left, y - 3, wide, h + 6), "color": look["acc"]})
@@ -434,8 +530,17 @@ def apply(found, look, texts, options, estimate, bare=False) -> None:
         rows = list(extras.rows)
         if extras.mark and not _mark(found, look, texts, extras.mark, estimate):
             rows.insert(0, ("text", "[B]%s[/B]" % extras.mark.upper()))
-        if rows:
+        # a design with its words in one column, or one that fills the screen, has one place for all lines
+        one_place = options.design in BAND or found.height >= WHOLE or bool(found.within)
+        head = list(extras.head)
+        if one_place:
+            rows, head = head + rows, []
+        if rows and found.within:
+            _rows_within(found, look, extras, rows, estimate)
+        elif rows:
             _rows(found, look, options, extras, rows, estimate, bare)
+        if head:
+            _rows(found, look, options, extras, head, estimate, bare, on_top=True)
         if extras.stop:
             _stop_button(found, look, options, extras.stop, estimate)
         return
@@ -444,4 +549,4 @@ def apply(found, look, texts, options, estimate, bare=False) -> None:
     if extras.before and options.size == "Compact":
         _before(found, look, options, extras.before, estimate, bare)
     if extras.small_stars and options.size == "Compact":
-        _small_stars(found, options, extras, estimate)
+        _small_stars(found, options, extras, estimate, look["ink"])

@@ -136,6 +136,78 @@
           <texture border="37">$INFO[Window.Property(cv_shadow_s3)]</texture>
           <visible>!String.IsEmpty(Window.Property(cv_shadow_s3))</visible>
         </control>
+        <control type="image" id="3350">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="30">$INFO[Window.Property(cv_hard)]</texture>
+          <colordiffuse>$INFO[Window.Property(cv_hard_c)]</colordiffuse>
+          <visible>!String.IsEmpty(Window.Property(cv_hard))</visible>
+        </control>
+        <control type="image" id="3351">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="28">$INFO[Window.Property(cv_hard_c)]</texture>
+          <colordiffuse>$INFO[Window.Property(cv_hard_c_c)]</colordiffuse>
+          <visible>!String.IsEmpty(Window.Property(cv_hard_c))</visible>
+        </control>
+        <control type="image" id="3352">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="24">$INFO[Window.Property(cv_hard_m)]</texture>
+          <colordiffuse>$INFO[Window.Property(cv_hard_m_c)]</colordiffuse>
+          <visible>!String.IsEmpty(Window.Property(cv_hard_m))</visible>
+        </control>
+        <control type="image" id="3353">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="5">$INFO[Window.Property(cv_hard_h)]</texture>
+          <colordiffuse>$INFO[Window.Property(cv_hard_h_c)]</colordiffuse>
+          <visible>!String.IsEmpty(Window.Property(cv_hard_h))</visible>
+        </control>
+        <control type="image" id="3354">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="44">$INFO[Window.Property(cv_hard_i)]</texture>
+          <colordiffuse>$INFO[Window.Property(cv_hard_i_c)]</colordiffuse>
+          <visible>!String.IsEmpty(Window.Property(cv_hard_i))</visible>
+        </control>
+        <control type="image" id="3355">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="33">$INFO[Window.Property(cv_hard_j)]</texture>
+          <colordiffuse>$INFO[Window.Property(cv_hard_j_c)]</colordiffuse>
+          <visible>!String.IsEmpty(Window.Property(cv_hard_j))</visible>
+        </control>
+        <control type="image" id="3356">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="20">$INFO[Window.Property(cv_hard_k)]</texture>
+          <colordiffuse>$INFO[Window.Property(cv_hard_k_c)]</colordiffuse>
+          <visible>!String.IsEmpty(Window.Property(cv_hard_k))</visible>
+        </control>
+        <control type="image" id="3330">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture>$INFO[Window.Property(cv_art)]</texture>
+          <colordiffuse>$INFO[Window.Property(cv_art_c)]</colordiffuse>
+          <visible>!String.IsEmpty(Window.Property(cv_art))</visible>
+        </control>
         <control type="image" id="3304">
           <left>0</left>
           <top>0</top>
@@ -175,6 +247,66 @@
           <height>1</height>
           <texture border="5">$INFO[Window.Property(cv_plate_h)]</texture>
           <visible>!String.IsEmpty(Window.Property(cv_plate_h))</visible>
+        </control>
+        <control type="image" id="3338">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="44">$INFO[Window.Property(cv_plate_i)]</texture>
+          <visible>!String.IsEmpty(Window.Property(cv_plate_i))</visible>
+        </control>
+        <control type="image" id="3339">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="33">$INFO[Window.Property(cv_plate_j)]</texture>
+          <visible>!String.IsEmpty(Window.Property(cv_plate_j))</visible>
+        </control>
+        <control type="image" id="3340">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="20">$INFO[Window.Property(cv_plate_k)]</texture>
+          <visible>!String.IsEmpty(Window.Property(cv_plate_k))</visible>
+        </control>
+        <control type="image" id="3334">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="16">$INFO[Window.Property(cv_cut)]</texture>
+          <colordiffuse>$INFO[Window.Property(cv_cut_c)]</colordiffuse>
+          <visible>!String.IsEmpty(Window.Property(cv_cut))</visible>
+        </control>
+        <control type="image" id="3335">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="16">$INFO[Window.Property(cv_cut2)]</texture>
+          <colordiffuse>$INFO[Window.Property(cv_cut2_c)]</colordiffuse>
+          <visible>!String.IsEmpty(Window.Property(cv_cut2))</visible>
+        </control>
+        <control type="image" id="3336">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="16">$INFO[Window.Property(cv_cut3)]</texture>
+          <colordiffuse>$INFO[Window.Property(cv_cut3_c)]</colordiffuse>
+          <visible>!String.IsEmpty(Window.Property(cv_cut3))</visible>
+        </control>
+        <control type="image" id="3337">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="16">$INFO[Window.Property(cv_cut4)]</texture>
+          <colordiffuse>$INFO[Window.Property(cv_cut4_c)]</colordiffuse>
+          <visible>!String.IsEmpty(Window.Property(cv_cut4))</visible>
         </control>
         <control type="image" id="3384">
           <left>0</left>
@@ -325,6 +457,69 @@
           <aspectratio>scale</aspectratio>
           <visible>!String.IsEmpty(Window.Property(cv_pic_po_h))</visible>
         </control>
+        <control type="image" id="3341">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture diffuse="cv_mask_t1.png">$INFO[Window.Property(cv_pic_t1)]</texture>
+          <aspectratio>scale</aspectratio>
+          <visible>!String.IsEmpty(Window.Property(cv_pic_t1))</visible>
+        </control>
+        <control type="image" id="3342">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture diffuse="cv_mask_t2.png">$INFO[Window.Property(cv_pic_t2)]</texture>
+          <aspectratio>scale</aspectratio>
+          <visible>!String.IsEmpty(Window.Property(cv_pic_t2))</visible>
+        </control>
+        <control type="image" id="3343">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture diffuse="cv_mask_t3.png">$INFO[Window.Property(cv_pic_t3)]</texture>
+          <aspectratio>scale</aspectratio>
+          <visible>!String.IsEmpty(Window.Property(cv_pic_t3))</visible>
+        </control>
+        <control type="image" id="3345">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture diffuse="cv_mask_i.png">$INFO[Window.Property(cv_pic_i)]</texture>
+          <aspectratio>scale</aspectratio>
+          <visible>!String.IsEmpty(Window.Property(cv_pic_i))</visible>
+        </control>
+        <control type="image" id="3344">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture diffuse="cv_mask_f.png">$INFO[Window.Property(cv_pic_fold)]</texture>
+          <aspectratio>scale</aspectratio>
+          <visible>!String.IsEmpty(Window.Property(cv_pic_fold))</visible>
+        </control>
+        <control type="image" id="3331">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture>$INFO[Window.Property(cv_art2)]</texture>
+          <colordiffuse>$INFO[Window.Property(cv_art2_c)]</colordiffuse>
+          <visible>!String.IsEmpty(Window.Property(cv_art2))</visible>
+        </control>
+        <control type="image" id="3332">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture>$INFO[Window.Property(cv_art3)]</texture>
+          <colordiffuse>$INFO[Window.Property(cv_art3_c)]</colordiffuse>
+          <visible>!String.IsEmpty(Window.Property(cv_art3))</visible>
+        </control>
         <control type="image" id="3375">
           <left>0</left>
           <top>0</top>
@@ -365,6 +560,38 @@
           <height>1</height>
           <texture border="20">$INFO[Window.Property(cv_close_on)]</texture>
           <visible>!String.IsEmpty(Window.Property(cv_close_on)) + Control.HasFocus(3220)</visible>
+        </control>
+        <control type="image" id="3346">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="28">$INFO[Window.Property(cv_skip_off_b)]</texture>
+          <visible>!String.IsEmpty(Window.Property(cv_skip_off_b)) + !Control.HasFocus(3210)</visible>
+        </control>
+        <control type="image" id="3347">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="28">$INFO[Window.Property(cv_skip_on_b)]</texture>
+          <visible>!String.IsEmpty(Window.Property(cv_skip_on_b)) + Control.HasFocus(3210)</visible>
+        </control>
+        <control type="image" id="3348">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="28">$INFO[Window.Property(cv_close_off_b)]</texture>
+          <visible>!String.IsEmpty(Window.Property(cv_close_off_b)) + !Control.HasFocus(3220)</visible>
+        </control>
+        <control type="image" id="3349">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <texture border="28">$INFO[Window.Property(cv_close_on_b)]</texture>
+          <visible>!String.IsEmpty(Window.Property(cv_close_on_b)) + Control.HasFocus(3220)</visible>
         </control>
         <control type="image" id="3378">
           <left>0</left>
@@ -505,6 +732,16 @@
           <texturefocus>-</texturefocus>
           <texturenofocus>-</texturenofocus>
           <visible>!String.IsEmpty(Window.Property(cv_hot_q3))</visible>
+        </control>
+        <control type="button" id="3255">
+          <left>0</left>
+          <top>0</top>
+          <width>1</width>
+          <height>1</height>
+          <label></label>
+          <texturefocus>-</texturefocus>
+          <texturenofocus>-</texturenofocus>
+          <visible>!String.IsEmpty(Window.Property(cv_hot_q4))</visible>
         </control>
         <control type="button" id="3254">
           <left>0</left>

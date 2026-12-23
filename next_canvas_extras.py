@@ -9,7 +9,8 @@ import skip_canvas_extras
 import skippy_thumbs
 from settings_utils import get_localized, log
 
-DESIGNS = ("NLanding", "NFilm", "NLetter", "NCaption", "NSeason", "NLogo", "NCount")
+ROUND7 = ("NIsland", "NLeader", "NTicket", "NFrame", "NTitle", "NBoard", "NPage")
+DESIGNS = ("NLanding", "NFilm", "NLetter", "NCaption", "NSeason", "NLogo", "NCount") + ROUND7
 STRIP_FRAMES = 8
 LEAD_KINDS = ("recap", "intro")
 LEAD_GAP = 10.0  # how far from the start (or from the block before) a recap or intro may begin
@@ -55,9 +56,9 @@ def segments_of(path) -> list:
         return []
 
 
-def season_row(rows, next_season, next_number) -> tuple:
+def season_row(rows, next_season, next_number, playing=True) -> tuple:
     """``(season, left)``: the blocks of the next episode's season, and how many of it are still to watch from
-    the next episode on."""
+    the next episode on. ``playing`` is off for another show's episode: the one before it is not on screen then."""
     mine = sorted((r for r in rows or () if r.get("season") == next_season and (r.get("episode") or 0) > 0),
                   key=lambda r: r.get("episode"))
     out, seen = [], set()
@@ -68,7 +69,7 @@ def season_row(rows, next_season, next_number) -> tuple:
         seen.add(number)
         if number == next_number:
             state = "next"
-        elif number == next_number - 1:
+        elif playing and number == next_number - 1:
             state = "current"  # what is playing now
         else:
             state = "watched" if (row.get("playcount") or 0) > 0 else "todo"
@@ -103,6 +104,51 @@ def words(addon, texts) -> None:
     texts.back_hint = get_localized(addon, 49243, "Back cancels")
 
 
+def _part(addon, number, english) -> str:
+    """A translated line for the time left without its place for the time: the designs put that beside it."""
+    return get_localized(addon, number, english).replace("%s", "").strip()
+
+
+def _whole(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _round7(addon, texts, episode, queue=None) -> None:
+    """The words and times of the seven designs of next_canvas_round7. ``texts.seconds`` is the time left."""
+    import datetime
+
+    from next_episode_extras import _twelve_hours, clock as time_of_day
+
+    season, number = _whole(episode.get("season")), _whole(episode.get("episode"))
+    known = bool(texts.episode) and season is not None and number is not None
+    texts.season_word, texts.episode_word = get_localized(addon, 49364, "Season"), get_localized(addon, 49365, "Episode")
+    texts.season_number, texts.episode_number = (str(season), str(number)) if known else ("", "")
+    try:
+        texts.long_episode = get_localized(addon, 49369, "Season %d, episode %d") % (season, number) if known else ""
+    except TypeError:
+        texts.long_episode = texts.episode
+    texts.starts_word, texts.length_word = get_localized(addon, 49366, "Starts"), get_localized(addon, 49363, "Length")
+    texts.title_word, texts.now_word = get_localized(addon, 49367, "Title"), get_localized(addon, 49368, "Now")
+    texts.ok_plays, texts.starting_now = get_localized(addon, 49370, "OK plays it"), get_localized(addon, 49372, "Starting now")
+    texts.next_in, texts.in_word = _part(addon, 49371, "Next in %s"), _part(addon, 49373, "in %s")
+    # when each of the coming episodes would start, one after the other
+    twelve, now = _twelve_hours(), datetime.datetime.now()
+    texts.now_time = time_of_day(now, twelve)
+    if "show_end" in episode:
+        texts.starts_at, texts.board_times = "", ()  # nothing starts by itself there
+        return
+    moment, times = now + datetime.timedelta(seconds=_whole(texts.seconds) or 0), []
+    texts.starts_at = time_of_day(moment, twelve)
+    for item in queue or [episode]:
+        times.append(time_of_day(moment, twelve).split(" ")[0] if moment else "")
+        runtime = _whole(item.get("runtime"))
+        moment = moment + datetime.timedelta(seconds=runtime) if moment and runtime else None
+    texts.board_times = tuple(times)
+
+
 def _landing(addon, texts, episode) -> None:
     path = episode.get("file") or ""
     start, kinds = lead_in(segments_of(path))
@@ -133,7 +179,7 @@ def _landing(addon, texts, episode) -> None:
         texts.start_note = ""  # the episode's picture is not "its first scene"
 
 
-def sample(addon, texts, design, still) -> None:
+def sample(addon, texts, design, still, episode=None, queue=None) -> None:
     """The Studio's preview: sample values, the Studio's own picture for the frames."""
     if design not in DESIGNS:
         return
@@ -148,10 +194,13 @@ def sample(addon, texts, design, still) -> None:
     texts.season_text = get_localized(addon, 49252, "Season %d · next") % 1
     texts.left_text = get_localized(addon, 49253, "%d of %d left") % (6, 8)
     texts.episode_short = "E3"
+    if design in ROUND7:
+        texts.now_thumb = still
+        _round7(addon, texts, episode or {}, queue)
 
 
-def fill(addon, texts, design, episode) -> None:
-    """Fill the fields of ``texts`` that ``design`` shows for the next ``episode``."""
+def fill(addon, texts, design, episode, queue=None) -> None:
+    """Fill the fields of ``texts`` that ``design`` shows for the next ``episode`` (and those after it: ``queue``)."""
     if design not in DESIGNS:
         return
     episode = episode or {}
@@ -162,7 +211,12 @@ def fill(addon, texts, design, episode) -> None:
         texts.start_at, texts.strip, texts.season, texts.season_text, texts.left_text = 0.0, (), (), "", ""
         number = episode.get("episode")
         texts.episode_short = "E%s" % number if texts.episode and number is not None else ""
-        if design == "NLanding":
+        if design in ROUND7:
+            texts.now_thumb = ""
+            _round7(addon, texts, episode, queue)
+            if design == "NLeader":
+                texts.now_thumb = skip_canvas_extras._info("Player.Art(thumb)")
+        elif design == "NLanding":
             _landing(addon, texts, episode)
         elif design == "NFilm":
             path = episode.get("file") or ""
@@ -175,7 +229,7 @@ def fill(addon, texts, design, episode) -> None:
         elif design == "NSeason":
             season = episode.get("season")
             rows = _episodes(episode["tvshowid"]) if episode.get("tvshowid") else []
-            blocks, left = season_row(rows, season, number)
+            blocks, left = season_row(rows, season, number, playing="show_end" not in episode)
             texts.season = blocks or ((number or 1, "next"),)
             texts.season_text = get_localized(addon, 49252, "Season %d · next") % (season or 1)
             if blocks:

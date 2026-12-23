@@ -150,6 +150,9 @@ def _next_episode_values(monitor) -> dict:
     item = getattr(state, "next_item", None)
     if not isinstance(item, dict) or not item:
         return {}
+    prompt = getattr(state, "skin_prompt", None)
+    if isinstance(item.get("show_end"), dict) and getattr(prompt, "finished", True):
+        return {}  # the show ends here: another show's episode is an offer, not what comes next
     try:
         from next_episode_lookup import episode_label, is_movie_item
 
@@ -157,6 +160,8 @@ def _next_episode_values(monitor) -> dict:
         movie = is_movie_item(item)
     except Exception:
         label, movie = str(item.get("title") or ""), False
+    if isinstance(item.get("show_end"), dict):
+        label = prompt.label  # "Continue watching: Ripley · S01E03 · Sommerso"
     art = item.get("art") if isinstance(item.get("art"), dict) else {}
     values = {
         "NextEpisode.Label": label,
@@ -167,7 +172,6 @@ def _next_episode_values(monitor) -> dict:
         "NextEpisode.Plot": str(item.get("plot") or "").strip(),
         "NextEpisode.Thumb": str(item.get("thumb") or art.get("thumb") or item.get("thumbnail") or ""),
     }
-    prompt = getattr(state, "skin_prompt", None)
     if prompt is not None and not getattr(prompt, "finished", True):
         values.update(
             {

@@ -39,11 +39,12 @@ _DETAIL_PROPERTIES = [
     "tvshowid",
     "art",
     "plot",
+    "runtime",
 ]
 _CURRENT_PROPERTIES = ["tvshowid", "season", "episode", "file", "playcount"]
 _PLAYLIST_PROPERTIES = ["title", "showtitle", "season", "episode", "file", "art"]
 _MOVIE_CURRENT_PROPERTIES = ["setid", "year", "file", "playcount"]
-_MOVIE_SET_PROPERTIES = ["title", "sorttitle", "year", "file", "playcount", "art", "setid", "plot"]
+_MOVIE_SET_PROPERTIES = ["title", "sorttitle", "year", "file", "playcount", "art", "setid", "plot", "runtime"]
 # Wide pictures only: the popup's picture box is 16:9, a poster would be cropped.
 _THUMB_KEYS = ("thumb", "landscape", "fanart", "tvshow.landscape", "tvshow.fanart")
 # The poster and the fanart for the popup's picture choices.
@@ -234,6 +235,7 @@ def find_movie_successor(item, *, skip_watched=False, current=None) -> Optional[
         "poster": pick_thumb(row.get("art"), _POSTER_KEYS),
         "fanart": pick_thumb(row.get("art"), _FANART_KEYS),
         "plot": row.get("plot") or "",
+        "runtime": parse_int(row.get("runtime")),
     }
 
 
@@ -287,7 +289,11 @@ def find_library_successor(item, *, skip_watched=False, current=None) -> Optiona
     row = pick_next_episode(rows, current, skip_watched=skip_watched)
     if not row:
         return None
-    episode_id = _positive_int(row.get("episodeid"))
+    return library_episode(_positive_int(row.get("episodeid")), row, current["tvshowid"])
+
+
+def library_episode(episode_id, row, tvshowid) -> dict:
+    """An episode of the library (its row of ``VideoLibrary.GetEpisodes``) as the item to offer."""
     details_response = jsonrpc(
         "VideoLibrary.GetEpisodeDetails",
         {"episodeid": episode_id, "properties": _DETAIL_PROPERTIES},
@@ -306,8 +312,9 @@ def find_library_successor(item, *, skip_watched=False, current=None) -> Optiona
         "poster": pick_thumb(details.get("art"), _POSTER_KEYS),
         "fanart": pick_thumb(details.get("art"), _FANART_KEYS),
         "logo": pick_thumb(details.get("art"), _LOGO_KEYS),
-        "tvshowid": _positive_int(details.get("tvshowid")) or current["tvshowid"],
+        "tvshowid": _positive_int(details.get("tvshowid")) or tvshowid,
         "plot": details.get("plot") or "",
+        "runtime": parse_int(details.get("runtime")),
     }
 
 

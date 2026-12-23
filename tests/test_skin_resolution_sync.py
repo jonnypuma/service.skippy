@@ -2,6 +2,10 @@ import os
 import sys
 import unittest
 
+from tests.kodi_stubs import install_kodi_stubs
+
+install_kodi_stubs()
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
 import gen_skin_1080i as gen  # noqa: E402

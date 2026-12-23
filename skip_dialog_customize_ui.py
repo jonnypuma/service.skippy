@@ -117,6 +117,7 @@ ID_NATIVE_FOCUS = 4179
 ID_NATIVE_CLOSE = 4180
 ID_NATIVE_JUMP = 4181
 ID_CV_SKIP_LABEL = 4182  # what the Skip button of a drawn design says (8.36.7)
+ID_CV_SUBTITLES = 4183  # Keep clear of subtitles (8.41.0)
 NATIVE_ROW_IDS = (ID_NATIVE_TOAST, ID_NATIVE_OK, ID_NATIVE_FORMAT, ID_NATIVE_DURATION, ID_NATIVE_DUR_FORMAT,
                   ID_NATIVE_FOCUS, ID_NATIVE_CLOSE, ID_NATIVE_JUMP)
 STYLE_NAMES = (("Custom", 30147, "Custom"), ("Native", 30110, "Native"))
@@ -134,7 +135,7 @@ NATIVE_TOGGLES = (
 CANVAS_ROW_IDS = (ID_CORNERS, ID_CV_CLOSE, ID_CV_ICONS, ID_CV_KICKER, ID_CV_NESTED, ID_CV_SHADOW, ID_CV_TEXT_SIZE,
                   ID_CV_ZOOM, ID_CV_ACCENT, ID_CV_PROGRESS, ID_CV_GRADIENT, ID_CV_GRADIENT_TYPE, ID_CV_OUTLINE,
                   ID_CV_DISTANCE, ID_CV_FOCUS, ID_CV_TIME, ID_CV_BACKGROUND, ID_CV_BAR_EDGES, ID_CV_SAVED, ID_CV_SCENE,
-                  ID_CV_SKIP_LABEL)
+                  ID_CV_SKIP_LABEL, ID_CV_SUBTITLES)
 BACKGROUND_NAMES = (("None", 49052, "None"), ("Fanart", 49039, "Fanart"), ("Colour", 49228, "Dark"))
 BAR_EDGE_NAMES = (("Straight", 49231, "Straight"), ("Rounded", 49076, "Rounded"))
 SKIP_LABEL_NAMES = (("Auto", 49224, "Auto"), ("Skip", 40000, "Skip"), ("SkipType", 30111, "Skip + Type"))
@@ -428,6 +429,7 @@ DRAFT_BOOL_KEYS = (
     "skip_canvas_time",
     "skip_canvas_saved",
     "skip_canvas_scene",
+    "skip_canvas_subtitles",
     "native_use_toast",
     "native_toast_show_ok",
     "native_show_duration",
@@ -535,6 +537,7 @@ _BOOL_DEFAULTS = {
     "skip_canvas_time": True,
     "skip_canvas_saved": False,
     "skip_canvas_scene": False,
+    "skip_canvas_subtitles": False,
     "native_use_toast": True,
     "native_toast_show_ok": True,
     "native_show_duration": True,
@@ -1282,6 +1285,8 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
                       _yes_no(addon, d.get("skip_canvas_saved", False)))
         self._set_row(ID_CV_SCENE, get_localized(addon, 49289, "Scene after the credits"),
                       _yes_no(addon, d.get("skip_canvas_scene", False)))
+        self._set_row(ID_CV_SUBTITLES, get_localized(addon, 49209, "Keep clear of subtitles"),
+                      _yes_no(addon, d.get("skip_canvas_subtitles", False)))
         self._set_row(ID_CV_DISTANCE, get_localized(addon, 49129, "Distance from the edge"),
                       "%d px" % canvas_distance(d.get("skip_canvas_distance")))
         self._set_row(ID_CV_GRADIENT, get_localized(addon, 49116, "Overlay gradient"),
@@ -1469,8 +1474,8 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
                                    ID_NATIVE_FOCUS: ("native_default_focus", NATIVE_FOCUS_NAMES, "Skip")}[control_id]
             values = tuple(row[0] for row in names)
             d[key] = _cycle(values, skip_layouts.normalize_choice(d.get(key), values, default), delta)
-        elif control_id in (ID_CV_SAVED, ID_CV_SCENE):
-            key = "skip_canvas_saved" if control_id == ID_CV_SAVED else "skip_canvas_scene"
+        elif control_id in (ID_CV_SAVED, ID_CV_SCENE, ID_CV_SUBTITLES):
+            key = {ID_CV_SAVED: "skip_canvas_saved", ID_CV_SCENE: "skip_canvas_scene"}.get(control_id, "skip_canvas_subtitles")
             d[key] = not d.get(key, False)
         elif control_id == ID_CV_DISTANCE:
             value = canvas_distance(d.get("skip_canvas_distance")) + DISTANCE_STEP * delta
@@ -1756,7 +1761,7 @@ def preview_parts(addon, draft, layout, skip_overlapping, preview_type=None, win
     if settings.get_bool("skip_canvas_time", True):
         duration = cvd.short_clock(skip_duration_for_playhead(MOCK_PLAYHEAD, segment, settings) or "")
     options = cvd.options_from(settings.get_text, settings.get_bool, layout, code, position,
-                               layout_accent(addon, code, segment, settings=settings))
+                               layout_accent(addon, code, segment, settings=settings), preview=True)
     texts = cvd.texts_from(found, countdown_mmss(MOCK_INTRO_END - MOCK_PLAYHEAD), nested, duration, percent or 0.0)
     # the further designs in the preview: the Studio's own picture stands in for frames and logo-less shows
     skip_canvas_extras.words(addon, texts)

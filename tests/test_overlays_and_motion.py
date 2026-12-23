@@ -79,7 +79,7 @@ class OverlayTests(unittest.TestCase):
 
 class MotionTests(unittest.TestCase):
     def test_choices_and_defaults(self):
-        self.assertEqual(sl.normalize_appear(None), "Fade")
+        self.assertEqual(sl.normalize_appear(None), "Auto")  # the design's own way
         self.assertEqual(sl.normalize_appear("slide"), "Slide")
         self.assertEqual(sl.normalize_leave("nonsense"), "Fade")
         self.assertEqual(sl.normalize_overlay("round fade"), "RoundFade")

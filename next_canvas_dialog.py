@@ -13,12 +13,11 @@ import os
 import threading
 import types
 
-import xbmc
-
 import next_canvas as nc
 import next_canvas_extras
 import next_episode_extras as extras_of
 import next_episode_dialog as base
+import next_episode_show_end as show_end
 import next_layouts as nl
 import skip_canvas as cv
 import skip_canvas_dialog as scd
@@ -37,6 +36,7 @@ _TWINS = {
     sl.KEY_OVERLAY: "overlay", scd.KEY_GRADIENT_ON: "overlay_gradient", scd.KEY_GRADIENT: "gradient",
     sl.KEY_APPEAR: "appear", sl.KEY_LEAVE: "leave", sl.KEY_PULSE: "pulse", scd.KEY_TEXT_SHADOW: "text_shadow",
     scd.KEY_TEXT_OUTLINE: "outline", scd.KEY_TEXT_SIZE: "text_size", scd.KEY_KICKER: "kicker",
+    scd.KEY_SUBTITLES: "subtitles",
 }
 
 
@@ -82,7 +82,7 @@ def options_for(addon, draft, design) -> cv.Options:
     elif _yes(get("same_look")):
         # Same look as the skip dialog: whatever look that one has now
         look = (addon_get_setting_text(addon, sl.KEY_LOOK, "") if addon else "") or look
-    options = scd.options_from(get_text, get_bool, layout, look, draft.get(KEY_POSITION))
+    options = scd.options_from(get_text, get_bool, layout, look, draft.get(KEY_POSITION), preview=bool(draft.get("_preview")))
     picture = picture_choice(get("picture"))
     if nl.normalize_layout(draft.get(nl.KEY_LAYOUT)) == "Poster" and picture != "Off":
         picture = "Poster"  # the Poster card is the Card with the show's poster
@@ -91,7 +91,7 @@ def options_for(addon, draft, design) -> cv.Options:
     except (TypeError, ValueError):
         speed = 0
     return cv.dataclasses.replace(
-        options, size=nc.form(get("form")), plot=_yes(get("plot")), picture=picture,
+        options, size=nc.form(get("form")), falling=True, plot=_yes(get("plot")), picture=picture,
         fallback=sl.normalize_choice(get("fallback"), ("Fanart", "Poster", "Nothing"), "Fanart"),
         fill_on=sl.normalize_choice(get("fill_on"), ("Button", "Card", "Picture"), "Button"),
         caps=sl.normalize_choice(get("caps"), ("Look", "On", "Off"), "Look"),
@@ -101,19 +101,10 @@ def options_for(addon, draft, design) -> cv.Options:
         art_edges=sl.normalize_choice(get("art_edges"), cv.ART_EDGES, "Look"),
         bar_edges=sl.normalize_choice(get("bar_edges"), cv.BAR_EDGES, "Straight"),
         # Takeover + video: what is playing small at the top right (the whole-screen form only)
-        video=nl.normalize_layout(draft.get(nl.KEY_LAYOUT)) == nl.LAYOUT_TAKE_VIDEO and nc.form(get("form")) == "Full",
-        rise=SUBTITLE_RISE if _yes(get("subtitles")) and (draft.get("_preview") or subtitles_showing()) else 0.0)
+        video=nl.normalize_layout(draft.get(nl.KEY_LAYOUT)) == nl.LAYOUT_TAKE_VIDEO and nc.form(get("form")) == "Full")
 
 
 PICTURES = ("Episode", "Poster", "Both", "Fanart", "Off")
-SUBTITLE_RISE = 150.0  # how much higher a popup at the bottom stands while subtitles are shown
-
-
-def subtitles_showing() -> bool:
-    try:
-        return bool(xbmc.getCondVisibility("VideoPlayer.HasSubtitles + VideoPlayer.SubtitlesEnabled"))
-    except Exception:
-        return False
 
 
 def picture_choice(stored) -> str:
@@ -178,15 +169,31 @@ def queue_row(addon, episode) -> tuple:
             episode.get("thumb") or episode.get("fanart") or episode.get("poster") or "")
 
 
+def sample_queue(addon, episode, design, options):
+    """The episodes a Studio preview shows: its one sample, numbered on."""
+    count = queue_length(design, options)
+    if not count:
+        return None
+    word = get_localized(addon, 49365, "Episode")
+    number = parse_int(episode.get("episode")) or 1
+    return [episode] + [dict(episode, episode=number + step, title="%s %d" % (word, number + step)) for step in range(1, count)]
+
+
 def tick(canvas, shown, secs) -> None:
     """Write the time left wherever a design shows it (the popup every second, the Studio's preview as it plays)."""
     canvas.set_text("countdown", shown)
     canvas.set_text("skip_time", shown)
     canvas.set_text("secs_digits", str(secs))  # Big count: the seconds in large figures
+    over = int(secs) <= 0
     # every line that has the time left in it is written again from its template
     for key, (_control, op) in list(canvas.by_key.items()):
         if op and op.get("fmt") and not str(key).startswith("shade:"):
-            canvas.set_text(key, op["fmt"].format(cd=shown, secs=secs))
+            canvas.set_text(key, op["at_end"] if over and op.get("at_end") else op["fmt"].format(cd=shown, secs=secs))
+    canvas.set_left(secs)
+
+
+# how many of the coming episodes a design shows
+QUEUES = {"NQueue": 3, "NBoard": 4, "NLeader": 2}
 
 
 # What was made ready ahead of time for an episode: {"key": its file or title, "queue": [...]}
@@ -235,18 +242,21 @@ def preload(addon, episode) -> dict:
     design = nc.design_for(draft.get(nl.KEY_LAYOUT))
     draw.read_fonts()
     queue = []
-    if design == "NQueue":
+    options = options_for(addon, draft, design)
+    if queue_length(design, options):
         try:
             from next_episode_lookup import find_queue
 
-            queue = find_queue(episode, 3) or []
+            queue = find_queue(episode, queue_length(design, options)) or []
         except Exception:
             queue = []
     _READY.clear()
     _READY.update(key=_episode_key(episode), queue=queue)
-    options = options_for(addon, draft, design)
     texts = texts_for(addon, episode, "0:45", 45, 100.0, queue=queue or None)
-    next_canvas_extras.fill(addon, texts, design, episode)  # (frames of the video are cut here, ahead of time)
+    if show_end.is_show_end(episode):
+        design, options = show_end.design_for(design, options, episode)
+        show_end.word(addon, texts, episode, design)
+    next_canvas_extras.fill(addon, texts, design, episode, queue)  # (frames of the video are cut here, ahead of time)
     nc.draw(options, texts)
     pictures = [episode.get(name) for name in ("thumb", "fanart", "poster", "logo")]
     pictures += [item.get("thumb") or item.get("fanart") for item in queue]
@@ -256,12 +266,17 @@ def preload(addon, episode) -> dict:
     return done
 
 
+def queue_length(design, options) -> int:
+    """How many of the coming episodes this design shows in this size (0: only the next one)."""
+    return QUEUES.get(design, 0) if design == "NQueue" or options.size == "Full" else 0
+
+
 def clock(seconds) -> str:
     seconds = max(0, int(round(float(seconds))))
     return "%d:%02d" % (seconds // 60, seconds % 60)
 
 
-class NextCanvasDialog(base.NextEpisodeDialog):
+class NextCanvasDialog(scd.Shrinks, base.NextEpisodeDialog):
     def __init__(self, *args, **kwargs):
         self._nc_design = kwargs.pop("design")
         # The flag is off when the window opens (Kodi does not undo an animation whose condition already held then:
@@ -282,18 +297,27 @@ class NextCanvasDialog(base.NextEpisodeDialog):
         """The options and the texts of the popup as it is now, drawn."""
         left = seconds_left(head, self.total)
         options = options_for(self.addon, self.draft, self._nc_design)
-        if self._nc_design == "NQueue" and not self._nc_queue:
-            self._nc_queue = self._find_queue()
+        ending = show_end.is_show_end(self.next_episode)  # the last episode of a show: other words, and the stars
+        if ending:
+            self._nc_design, options = show_end.design_for(self._nc_design, options, self.next_episode)
+        if queue_length(self._nc_design, options) and not self._nc_queue:
+            self._nc_queue = self._find_queue(queue_length(self._nc_design, options))
         texts = texts_for(self.addon, self.next_episode, clock(left), max(0, int(round(float(left)))),
                           self._bar_percent(head) or 0.0, self.still_watching, queue=self._nc_queue)
         if not _yes(reader(self.addon, self.draft)("logo")):
             texts.logo = ""
-        next_canvas_extras.fill(self.addon, texts, self._nc_design, self.next_episode)
+        if ending:
+            show_end.word(self.addon, texts, self.next_episode, self._nc_design, self.timed)
+        next_canvas_extras.fill(self.addon, texts, self._nc_design, self.next_episode, self._nc_queue)
         if self.still_watching:
             texts.play_word, texts.play_from, texts.start_at = texts.play, "", 0.0
+            if self._nc_design in next_canvas_extras.ROUND7:
+                # the question stands where these designs say what comes and when
+                texts.up_in = texts.long_episode = texts.show = texts.up_next
         if self._nc_facts is None:
             wanted = extras_of.wanted_from(reader(self.addon, self.draft))
-            self._nc_facts = extras_of.sample(wanted) if getattr(self, "preview", False) \
+            # the preview of a show's end has a real episode to tell about; the Studio's has none
+            self._nc_facts = extras_of.sample(wanted) if getattr(self, "preview", False) and not ending \
                 else extras_of.read(self.next_episode, wanted)
         self._nc_facts["size"] = options.size
         extras_of.apply(self.addon, texts, self._nc_design, self._nc_facts, self.next_episode,
@@ -304,8 +328,22 @@ class NextCanvasDialog(base.NextEpisodeDialog):
             self.next_episode["start_at"] = texts.start_at
         else:
             self.next_episode.pop("start_at", None)
+        self._nc_drawn = (options, texts)
         self._canvas.draw(options, texts, build=nc.draw)
         return options
+
+    def _draw_form(self, small):
+        """The Island in its small form, or open again, with the time as it is now."""
+        options, texts = self._nc_drawn
+        head = self._head()
+        left = seconds_left(head, self.total)
+        texts = cv.dataclasses.replace(texts, countdown=clock(left), seconds=str(max(0, int(round(float(left))))),
+                                       percent=self._bar_percent(head) or 0.0)
+        if small:
+            options, texts.extras = cv.dataclasses.replace(options, size="Minimal"), None
+        self._canvas.draw(options, texts, build=nc.draw)
+        self._nc_last = self._nc_shown = None
+        self._wire_focus()
 
     def onInit(self):
         draw.conceal()  # as early as can be: Kodi takes a frame or two to act on it
@@ -320,6 +358,8 @@ class NextCanvasDialog(base.NextEpisodeDialog):
             self._canvas = draw.Canvas(self, folder, media)
             self.next_episode.pop("last_one", None)
             options = self._build(head)
+            if not self.still_watching and not show_end.is_show_end(self.next_episode):
+                self._form_start(options)  # (a question stays open)
             self._wire_focus()
         except Exception as exc:
             log("Next episode popup (drawn): set-up failed: %s" % exc)
@@ -347,8 +387,8 @@ class NextCanvasDialog(base.NextEpisodeDialog):
         self._start_progress_driver()
         threading.Thread(target=self._watch, daemon=True).start()
 
-    def _find_queue(self) -> list:
-        """The next episode and the two after it (the preview shows three of its one)."""
+    def _find_queue(self, count=3) -> list:
+        """The next episode and those after it (the preview shows its one so many times)."""
         from next_episode_lookup import find_queue
 
         if _READY.get("key") == _episode_key(self.next_episode) and _READY.get("queue"):
@@ -356,19 +396,40 @@ class NextCanvasDialog(base.NextEpisodeDialog):
             queue[0] = self.next_episode  # (the popup rewrites this one in place when a later card is chosen)
         else:
             try:
-                queue = find_queue(self.next_episode, 3)
+                queue = find_queue(self.next_episode, count)
             except Exception:
                 queue = []
         queue = queue or [self.next_episode]
         if len(queue) == 1 and getattr(self, "preview", False):
-            queue = queue * 3
+            queue = queue * count
         return queue
+
+    def _wire_board(self, rate):
+        """Departure board: the rows stand under each other, Stop after next under them, the stars over them."""
+        ops = {op["name"]: op for op in self._canvas.drawing.ops if op["t"] == "hot"}
+        names = ["skip"] + sorted(name for name in ops if name.startswith("q"))
+        if any(op["t"] == "button" and op["which"] == "last" for op in self._canvas.drawing.ops):
+            names.append("last")
+        if rate is not None:
+            names.insert(0, "rate")
+        ids = [cv.HOT_IDS[name] if name in cv.HOT_IDS else cv.BUTTON_IDS[name] for name in names]
+        self._nc_names = dict(zip(ids, names))
+        controls = [self.getControl(cid) for cid in ids]
+        for index, control in enumerate(controls):
+            up, down = controls[max(0, index - 1)], controls[min(len(controls) - 1, index + 1)]
+            if names[index] == "skip" and self._nc_hiding():
+                up = control  # Up shows what Spoiler-safe hides (onAction)
+            control.setNavigation(up, down, control, control)
+        self._canvas.set_card(self._nc_card)
 
     def _wire_focus(self):
         """Where Left, Right, Up and Down go: along the cards, along the buttons, and between the two rows."""
         drawing = self._canvas.drawing
         cards = sorted((op for op in drawing.ops if op["t"] == "hot" and op["name"] != "rate"), key=lambda op: op["rect"][0])
         rate = next((op for op in drawing.ops if op["t"] == "hot" and op["name"] == "rate"), None)
+        if self._nc_design == "NBoard" and cards:
+            self._wire_board(rate)
+            return
         buttons = sorted((op for op in drawing.ops if op["t"] == "button"),
                          key=lambda op: (round(op["rect"][1]), op["rect"][0]))
         card_ids = [cv.HOT_IDS[op["name"]] for op in cards]
@@ -436,7 +497,7 @@ class NextCanvasDialog(base.NextEpisodeDialog):
     # ----------------------------------------------------------------- progress
     def _set_bar_percent(self, pct):
         canvas = self._canvas
-        if canvas is None:
+        if canvas is None or self._form_busy:
             return
         key = int(round(float(pct) * 10))
         if key != self._nc_last:
@@ -460,8 +521,9 @@ class NextCanvasDialog(base.NextEpisodeDialog):
 
     def _update_countdown(self, head, bar=True):
         canvas = self._canvas
-        if canvas is None:
+        if canvas is None or self._form_busy:
             return
+        self._form_tick()
         try:
             left = seconds_left(head, self.total)
             shown, secs = clock(left), str(max(0, int(round(float(left)))))  # the same second in both
@@ -483,8 +545,10 @@ class NextCanvasDialog(base.NextEpisodeDialog):
         if canvas is not None and not getattr(self, "_left", False):
             self._left = True
             try:
-                self.setProperty("skippy_dialog_out", "true")
-                xbmc.sleep(int(canvas.leave_ms) + 30)
+                taken = self.result is True or self.result == base.TIMED_OUT
+                if taken and canvas.ends_apart:
+                    tick(canvas, clock(0), "0")  # "Starting now"
+                scd.leave(self, canvas, taken)
             except Exception:
                 pass
         draw.reveal()  # never leave the flag behind
@@ -514,6 +578,8 @@ class NextCanvasDialog(base.NextEpisodeDialog):
             aid, focus = action.getId(), self.getFocusId()
         except Exception:
             aid, focus = 0, 0
+        if self._form_key(aid):
+            return
         # Left, Right on the stars; the Left that only brought the focus there changes nothing
         if focus == self._nc_was == cv.HOT_IDS["rate"] and aid in (1, 2) and self._canvas is not None:
             self._nc_stars = max(0, min(5, self._nc_stars + (1 if aid == 2 else -1)))
@@ -533,15 +599,17 @@ class NextCanvasDialog(base.NextEpisodeDialog):
 
     def _follow_focus(self):
         canvas = self._canvas
-        if canvas is None or getattr(self, "_closing", False):
+        if canvas is None or self._form_busy or getattr(self, "_closing", False):
             return
         try:
             name = self._nc_names.get(self.getFocusId()) or ("close" if self.getFocusId() == cv.ID_CLOSE else "skip")
             canvas.set_focus(name)
             if name.startswith("q") and int(name[1:]) - 1 != self._nc_card:
                 self._choose_card(int(name[1:]) - 1)
-                # Up from the buttons comes back to this card
-                self._wire_focus()
+                if self._nc_design != "NBoard":
+                    self._wire_focus()  # Up from the buttons comes back to this card
+            elif self._nc_design == "NBoard" and name in ("skip", "last") and self._nc_card:
+                self._choose_card(0)  # the first row; Stop after next, under the rows, is about it as well
         except Exception:
             pass
 
@@ -564,7 +632,7 @@ class NextCanvasDialog(base.NextEpisodeDialog):
             self._play_card(int(name[1:]) - 1)
         elif cid == cv.ID_SKIP:
             self._play_card(self._nc_card)
-        elif cid == cv.ID_MORE and not self._nc_queue:
+        elif cid == cv.ID_MORE and self._nc_design != "NQueue":
             # Watch credits: the popup goes, the next episode starts when the credits have run
             from next_episode_state import AFTER_CREDITS
 

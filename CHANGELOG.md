@@ -1,5 +1,78 @@
 # Changelog
 
+## [8.42.0] - 2026-12-23
+
+### Added
+
+- **Seven new designs**, each in Full, Compact and Minimal, in all 20 looks, with presets for the Studios' walls:
+  - **Island** (skip dialog and Up Next): a capsule at the top of the screen that opens from a dot. After eight seconds without a key it goes small, with a ring for the time; any key opens it again. After a skip it says what was skipped and offers **Undo** for six seconds, in place of the message (while messages about skipped segments are on).
+  - **Film leader** (both): the count of an old film's leader, with its sweeping hand. In Up Next the full form is a strip of film: this episode, the leader, the next one.
+  - **Ticket** (both): the perforation tears as the time runs; the stub is the button and comes off when you press it.
+  - **Frame** (both): a thin line round the whole picture that empties clockwise as the time runs, red and thicker in the last five seconds.
+  - **Title card** (Up Next): the episode's title in very large letters that light up one after the other.
+  - **Departure board** (Up Next): the next four episodes as rows of flaps, with the time each would start. Up and Down choose a row.
+  - **Page corner** (Up Next): the corner of the picture lifts like a page and shows the next episode; it turns over when the episode starts.
+- **Appears** has the choice **Auto**, the new default: the design's own way of coming on screen. The older designs fade in as before.
+
+### Changed
+
+- Up Next Studio: Position, Distance, Size on screen and Keep clear of subtitles are dimmed for a design that has a place of its own.
+- The rating stars and the season's blocks take the colour of the text, so they can be seen on a light card.
+
+### Fixed
+
+- The **Brutal** look's hard shadow has the shape and the height of its card. Under a low card it hung far below it, and under a rounded card it was square.
+
+## [8.41.0] - 2026-12-23
+
+### Added
+
+- **Keep clear of subtitles for the skip dialogs** (Studio, Layout tab, off by default), as Up Next has it: while the video's subtitles are switched on, a dialog at the bottom of the screen stands higher and leaves them free. It works in every drawn design; the row is dimmed, with the reason, where the dialog is not at the bottom.
+
+### Changed
+
+- Keep clear of subtitles leaves the same room under every design, two lines of subtitles, in Up Next too. Before, a popup went up by a fixed 150 pixels: Corner slab, which sits on the edge of the screen, still touched the upper line, and the Side rail went up although it was clear of them. The shade behind a raised dialog goes with it and ends where the dialog ends, so it no longer darkens the subtitles.
+- The Up Next Studio explains the row, and dims it for a popup at the top of the screen.
+
+## [8.40.0] - 2026-12-22
+
+### Added
+
+- **A popup after a show's last episode.** Nothing appeared there before. Now it says **You've finished …** (or that you are up to date with a show that goes on, or that it was the last episode in your library), lets you rate a show that has ended with the five stars, and offers the next episode of another show you are in the middle of: the one you watched last. Nothing starts by itself, whatever is set for autoplay. Without another show in progress it has only **Close**. It works in every Up Next design; in the toast and in a skin's own popup without the stars.
+- New settings in **Next episode**: **After a show's last episode** (default On) and a button that previews it.
+
+### Fixed
+
+- Up Next never showed the episode's length ("S1 E3 · 49 min") for library episodes and films of a collection, though its designs have a place for it.
+- Big count cut a long title at the left.
+
+## [8.39.0] - 2026-12-22
+
+### Added
+
+- **The segment editor offers a nearby cut after you set a time.** Set a start or end as before (Start = now, End = now, a new segment, a typed time, a mark, a split). Skippy then looks a few seconds round it for a black picture or a quiet moment where the picture changes, while you carry on. Only when there is a better place does it ask: how far away it is, a picture from just before the cut, the cut on the timeline, and **Move to** or **Keep**. Back keeps your time, Undo takes a move back, and nothing moves without your OK. In all three layouts. New setting **Offer to move a time to a nearby cut** (Editor, default On).
+- It needs ffmpeg. CoreELEC and LibreELEC have it as the add-on **FFmpeg Tools** in their own repository; elsewhere an ffmpeg on the path is used. Without it the editor says so once per Kodi start. It reads the video's file (network shares through Kodi's own file access), so streams, plugin items and disc images are left alone.
+
+### Fixed
+
+- In the Classic layout the open editor wrote "Non-Existent Control 5099" to Kodi's log twice a second.
+
+## [8.38.0] - 2026-12-21
+
+### Added
+
+- **Title rules: always skip, ask or never skip, per show or film.** Title autoskip could only remember "skip automatically". The window behind **Manage title rules** now sets each segment type of a title to **Skip automatically**, **Ask**, **Never skip** or back to what Segment types says, for example to keep the intro of one show. The show or film that is playing is the first row, so a rule can be added without waiting for the question.
+- **AniSkip as a source for anime** (Segment sources, TV episodes: **Also look on AniSkip (anime)**, default Off, dimmed while online segment lookup is off). It fills in openings (Intro), endings (Credits) and recaps that TheIntroDB and IntroDB.app do not have; where they overlap, those two win. AniSkip counts episodes by MyAnimeList entry, so Skippy looks the show up on arm.haglund.dev and, for seasons that are split or numbered differently, on api.ani.zip. Without a sure match it uses nothing. A show that is not anime costs one short request per Kodi session.
+
+### Changed
+
+- **A title rule now beats the general setting whatever that is.** Until now a saved "skip automatically" only counted for types set to Ask, and only while **Ask to auto-skip per show or movie** was on. That option now only turns the question on or off. If you have old saved titles, look through **Manage title rules** once.
+- Binge mode leaves a type alone that is set to Ask or Never skip for the title.
+
+### Fixed
+
+- **Chapter names kept their words but lost their capitals** when Skippy wrote a chapter file ("Chapter 2" became "chapter 2"), for embedded chapters and when an existing chapter file was updated. Names of known types are still written as the type (Intro, Credits).
+
 ## [8.37.0] - 2026-12-15
 
 ### Added

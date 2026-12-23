@@ -192,11 +192,14 @@ def look_properties(draft, addon, bar_h_px, fallback_text_color):
 
 def popup_texts(addon, caps_on, next_episode, *, still_watching=False) -> dict:
     """Heading, episode line and the two button labels, already upper-cased when the look says so."""
+    import next_episode_show_end as show_end
     from next_episode_lookup import episode_label, is_movie_item
 
     def caps(text):
         return apply_skip_dialog_caps(text, bool(caps_on))
 
+    if show_end.is_show_end(next_episode):
+        return {name: caps(text) for name, text in show_end.lines(addon, next_episode).items()}
     if still_watching:
         heading = get_localized(addon, 47070, "Still watching?")
         play = get_localized(addon, 47071, "Continue")

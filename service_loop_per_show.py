@@ -7,9 +7,13 @@ from typing import Any
 
 import xbmcgui
 
+from binge_mode import apply_binge_mode
 from per_show_overrides import (
+    MODE_ASK,
     MODE_AUTO,
     MODE_DECLINED,
+    MODE_NEVER,
+    RULE_MODES,
     lookup_override,
     note_skip_by_hand,
     offer_after,
@@ -64,20 +68,25 @@ def playback_override_identity(monitor, video_path):
     return key, title
 
 
-def apply_per_show_override(monitor, addon, video_path, segment_label, behavior):
-    """Upgrade ``ask`` to ``auto`` when this title has a saved autoskip override."""
-    if behavior != "ask" or not per_show_override_enabled(addon):
-        return behavior
+def title_rule(monitor, video_path, segment_label):
+    """The rule saved for this title + segment type (auto, ask or never), or None."""
     key, _title = playback_override_identity(monitor, video_path)
-    if not key:
+    mode = lookup_override(key, segment_label) if key else None
+    return mode if mode in RULE_MODES else None
+
+
+def behavior_for_title(monitor, addon, video_path, playback_type, segment_label, behavior):
+    """Skip behavior once the title's own rule and binge mode have had their say.
+
+    A saved rule beats the general setting. Binge mode only works on what is skipped
+    automatically or by default: "ask" and "never" for this title stay as they are.
+    """
+    rule = title_rule(monitor, video_path, segment_label)
+    if rule:
+        behavior = rule
+    if rule in (MODE_ASK, MODE_NEVER):
         return behavior
-    if lookup_override(key, segment_label) != MODE_AUTO:
-        return behavior
-    log(
-        "⚡ Per-show override: '%s' set to auto-skip for %s"
-        % (normalize_label(segment_label), key)
-    )
-    return "auto"
+    return apply_binge_mode(monitor, addon, playback_type, segment_label, behavior)
 
 
 def _override_prompt_texts(addon, segment_label, title):

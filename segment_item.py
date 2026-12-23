@@ -62,6 +62,13 @@ def segments_active_for_playback(segments, current_time, tol=None):
     return [loose[0]]
 
 
+def written_name(segment):
+    """The segment's own spelling ("Chapter 2"), unless its label was changed since."""
+    label = segment.segment_type_label
+    raw = getattr(segment, "raw_label", "")
+    return raw if isinstance(raw, str) and raw and normalize_label(raw) == label else label
+
+
 class SegmentItem:
     def __init__(self, start_seconds, end_seconds, label="segment", source="edl", action_type=None, timeout=5.0, allow_input=True, next_segment_start=None, next_segment_info=None):
         if end_seconds < start_seconds:
@@ -70,6 +77,8 @@ class SegmentItem:
         self.start_seconds = start_seconds
         self.end_seconds = end_seconds
         self.source = source
+        # the name as it was written in the file ("Chapter 2"); the label is for matching only
+        self.raw_label = str(label or "").strip()
         self.segment_type_label = normalize_label(label)
         self.action_type = normalize_label(action_type) if action_type else None
         self.timeout = timeout

@@ -135,7 +135,7 @@ def _rows_from_mkvextract(video_path):
         return []
     return [
         {
-            "name": getattr(item, "segment_type_label", "") or "",
+            "name": getattr(item, "raw_label", "") or getattr(item, "segment_type_label", "") or "",
             "start": float(item.start_seconds),
             "end": float(item.end_seconds),
         }
@@ -206,7 +206,7 @@ def _segments_from_rows(rows, segment_player):
         if type_row:
             stored = type_row["id"]
         else:
-            stored = label
+            stored = str(name).strip()  # SegmentItem keeps the spelling beside its label
             _log_detail(
                 "Embedded chapter '%s' (label='%s') is not a known type — keeping as Never"
                 % (name, label)

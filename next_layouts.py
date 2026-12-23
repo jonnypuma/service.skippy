@@ -45,10 +45,18 @@ LAYOUT_NAMES = (
     ("SeasonMap", "Season map"),
     ("Logo", "Logo card"),
     ("BigCount", "Big count"),
+    ("Island", "Island"),  # next_canvas_round7, as the six below
+    ("Leader", "Film leader"),
+    ("Ticket", "Ticket"),
+    ("Frame", "Frame"),
+    ("TitleCard", "Title card"),  # the next title, lit letter by letter
+    ("Board", "Departure board"),  # the coming episodes on a station board
+    ("Page", "Page corner"),  # the corner of the picture lifts, the next episode lies under it
 )
 # the layouts Skippy draws itself: every one but the popup of earlier versions
 DRAWN_LAYOUTS = ("CardA", "Slab", "Ring", "Band", "Float", "Takeover", LAYOUT_TAKE_VIDEO, "Queue", "Rail", "Poster",
-                 "Landing", "Filmstrip", "Letterbox", "Caption", "SeasonMap", "Logo", "BigCount")
+                 "Landing", "Filmstrip", "Letterbox", "Caption", "SeasonMap", "Logo", "BigCount",
+                 "Island", "Leader", "Ticket", "Frame", "TitleCard", "Board", "Page")
 LAYOUTS = tuple(stored for stored, _name in LAYOUT_NAMES)
 NEW_LAYOUTS = LAYOUTS[1:]
 # What a new installation shows: the drawn Card in Fused Glass Dark (the user's choice, 2026-11-19).

@@ -63,6 +63,8 @@ ART_EDGES = (("Look", 49020, "Look"), ("Straight", 49231, "Straight"), ("Rounded
 BAR_EDGES = (("Straight", 49231, "Straight"), ("Rounded", 49076, "Rounded"))
 ABOUT_BACKGROUND = (49232, "What fills the whole screen behind the dialog: nothing (the video stays seen), the fanart "
                            "of the show under a dark shade, or a plain colour of the look.")
+ABOUT_SUBTITLES = (49359, "While subtitles are switched on, a dialog at the bottom of the screen stands higher, so that it does "
+                          "not cover them. It looks once, when the dialog opens. The preview always shows the raised place.")
 ABOUT_BAR_EDGES = (49233, "The ends of the progress line: straight, or rounded.")
 ABOUT_ART_EDGES = (49234, "The corners of the pictures in the popup: as the look has them, straight, or rounded.")
 # Skippy's own popup, or Kodi's small notification (then nothing of the look applies)
@@ -93,7 +95,7 @@ TAB_ROWS = (
         row(P + "place", "pos", (49151, "Position")),
         row(P + "distance", "slider", (49129, "Distance from the edge"), low=0, high=160),
         row(P + "zoom", "seg", (49099, "Size on screen"), ZOOMS),
-        row(P + "subtitles", "toggle", (49209, "Keep clear of subtitles")),
+        row(P + "subtitles", "toggle", (49209, "Keep clear of subtitles"), about=ABOUT_SUBTITLES),
     ),
     # Picture
     (
@@ -169,6 +171,8 @@ WHY = {
     "drawn": (49158, "For the drawn designs: choose a Design other than Card to use it."),
     "soon": (49160, "Not built for the drawn designs yet."),
     "other": (49163, "Not used with the choices made on this screen."),
+    "design": (49310, "Not used by this design: whatever you choose here, it looks the same."),
+    "bottom": (49360, "Applies to a dialog at the bottom of the screen: see Position."),
 }
 
 
@@ -237,6 +241,15 @@ def why(draft, item) -> str:
         return "other"  # only a fill has a place to show on
     if item.key == P + "overlay_gradient" and str(draft.get(P + "overlay")) in ("", sl.OVERLAY_AUTO, "None"):
         return "other"
+    if drawn and item.key in (P + "place", P + "distance", P + "zoom", P + "subtitles"):
+        rule = cv.rule_of(nc.design_for(draft.get(app.KEY_LAYOUT)), nc.form(draft.get(P + "form")))
+        # a design with a place of its own (Island, Page corner), one on the screen's edge, one that fills the screen
+        name = item.key[len(P):]
+        if name in rule or (name == "distance" and rule.get("flush")) or (name == "subtitles" and rule.get("fixed")):
+            return "design"
+    if item.key == P + "subtitles" and not cv.stands_low(
+            nc.design_for(draft.get(app.KEY_LAYOUT)), nc.form(draft.get(P + "form")), place_of(draft)):
+        return "bottom"
     if item.key == "next_episode_still_watching_after" and not yes(draft.get("next_episode_still_watching")):
         return "other"
     if item.key == app.KEY_FOCUS and drawn and not yes(draft.get(P + "close")):

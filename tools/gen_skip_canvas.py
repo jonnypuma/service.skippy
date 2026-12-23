@@ -25,6 +25,7 @@ for _path in (ROOT, TOOLS):
         sys.path.insert(0, _path)
 
 import gen_skin_1080i as gen  # noqa: E402
+import gen_canvas_round7 as round7  # noqa: E402
 import gen_skip_layouts as old  # noqa: E402  (rich(): gradients, bevels, frames)
 import skip_canvas as cv  # noqa: E402
 import skip_canvas_looks as looks  # noqa: E402
@@ -80,11 +81,20 @@ def look_pictures(code, key, look) -> dict:
                                        look["btn_stroke"], look.get("foc_grad"), bool(look.get("foc_grad")),
                                        bar=look["foc_bar"], scale=scale)
         # the plate as a pill, for the small forms of the round looks (one picture per height)
-        for slot, part in (("plate_c", "platec"), ("plate_m", "platem")):
+        # (the last three are the Island's: a pill or the look's own card, so only the round looks have them)
+        for slot, part in (("plate_c", "platec"), ("plate_m", "platem")) + (
+                (("plate_i", "platei"), ("plate_j", "platej"), ("plate_k", "platek")) if look["rb"] > 100 else ()):
             b_pill = cv.BORDERS[folder][slot]
             out[name % part] = _shape(2 * b_pill + 8, min(b_pill, cv.PILL_HEIGHTS[slot] / 2.0 * scale), look.get("plate"),
                                       look["plate_edge"], look["plate_stroke"], look.get("plate_grad"),
                                       look.get("plate_bevel"), scale=scale)
+        if look["rb"] > 100:
+            # a pill higher than 66 has a border of its own: the usual one is no half round there
+            tall = cv.BORDERS[folder]["tall"]
+            for part, own, grad, edge, stroke in (("pillb", "btn", "btn_grad", look["btn_edge"], look["btn_stroke"]),
+                                                  ("pillfocb", "foc", "foc_grad", look["foc_edge"], look["btn_stroke"])):
+                out[name % part] = _shape(2 * tall + 8, tall, look.get(own), edge, stroke, look.get(grad), bool(look.get(grad)), scale=scale)
+            out[name % "pillfoclb"] = _shape(2 * tall + 8, tall, looks.NONE, (255, 255, 255, 255), 3, scale=scale)
         # tiles (Split): the focus colour and the card's own fill at the card's corner, in the button slots
         out[name % "tile"] = _shape(2 * b_box + 8, radius(look["r"], b_box), look.get("foc"), look["foc_edge"],
                                     look["btn_stroke"], look.get("foc_grad"), bool(look.get("foc_grad")), scale=scale)
@@ -260,6 +270,7 @@ def numerals() -> dict:
 def pictures() -> dict:
     out = icons()
     out.update(numerals())
+    out.update(round7.pictures())
     out["cv_clear.png"] = Image.new("RGBA", (8, 8), (255, 255, 255, 0))
     # masks for a picture of the library: a 16:9 picture with the inner corner of a card (16 of 320 wide),
     # and a small tile with round ends (107 x 60)
@@ -341,6 +352,17 @@ def pictures() -> dict:
     out["cv_ov_glow_tl.png"] = corner.transpose(Image.FLIP_LEFT_RIGHT).transpose(Image.FLIP_TOP_BOTTOM)
     out["cv_ov_glow_bc.png"] = centre
     out["cv_ov_glow_tc.png"] = centre.transpose(Image.FLIP_TOP_BOTTOM)
+    # the shade of a dialog that stands higher for the subtitles: it goes with the dialog and is gone before the lines
+    def soft(v):
+        return (v / 0.45) ** 1.3 if v < 0.45 else 1.0 if v < 0.76 else ((1.0 - v) / 0.24) ** 1.2
+
+    def swell(u):
+        return min(1.0, u / 0.6) ** 1.2
+
+    out["cv_ov_mid.png"] = ramp(8, 160, lambda u, v: soft(v))
+    out["cv_ov_mid_r.png"] = ramp(160, 160, lambda u, v: soft(v) * swell(u))
+    out["cv_ov_mid_l.png"] = out["cv_ov_mid_r.png"].transpose(Image.FLIP_LEFT_RIGHT)
+    out["cv_ov_mid_c.png"] = ramp(240, 160, lambda u, v: soft(v) * swell(2 * min(u, 1.0 - u)))
     for folder, scale in FOLDERS:
         b_box = cv.BORDERS[folder]["box"]
         out["cv_ghost_%s.png" % folder] = old.rich(2 * b_box + 8, 2 * b_box + 8, b_box, fill=(0, 0, 0, 135))
@@ -382,7 +404,7 @@ def slots_xml(folder, offset=0, indent="      ") -> str:
         text = '%s<control type="image" id="%d">\n' % (indent, cid)
         text += "%s  <left>0</left>\n%s  <top>0</top>\n%s  <width>1</width>\n%s  <height>1</height>\n" % ((indent,) * 4)
         text += '%s  <texture%s>$INFO[Window.Property(%s)]</texture>\n' % (indent, ' border="%s"' % border if border else "", prop)
-        if slot.startswith("overlay") or slot in ("outline", "fill_c", "back_shade"):
+        if slot.startswith(("overlay", "art", "cut", "hard")) or slot in ("outline", "fill_c", "back_shade"):
             text += "%s  <colordiffuse>$INFO[Window.Property(%s_c)]</colordiffuse>\n" % (indent, prop)
         text += "%s  <visible>%s</visible>\n%s</control>\n" % (indent, cond + visible, indent)
         return text
@@ -423,11 +445,16 @@ def slots_xml(folder, offset=0, indent="      ") -> str:
     out += picture("shadow_s", borders["shadow_s"])
     out += picture("shadow_s2", borders["shadow_s"])
     out += picture("shadow_s3", borders["shadow_s"])
+    for part in ("", "_c", "_m", "_h", "_i", "_j", "_k"):
+        out += picture("hard" + part, borders["plate" + part])  # Brutal: the card's own shape in black
+    out += picture("art", 0)  # a film strip, the open corner of a page
     out += picture("plate", borders["plate"])
     out += picture("plate2", borders["plate"])
     out += picture("plate_c", borders["plate_c"])
     out += picture("plate_m", borders["plate_m"])
     out += picture("plate_h", borders["plate_h"])
+    for slot in ("plate_i", "plate_j", "plate_k", "cut", "cut2", "cut3", "cut4"):  # the Island; the parts of a ticket or a board
+        out += picture(slot, borders["cut" if slot.startswith("cut") else slot])
     # on the card, under its words: a fill that grows across it, or the show's fanart
     out += picture("fill_c", borders["fill_c"])
     out += photo("pic_card", "cv_mask_c.png", level=indent)
@@ -446,11 +473,17 @@ def slots_xml(folder, offset=0, indent="      ") -> str:
     out += photo("pic3_h", level=indent)
     out += photo("pic_po", "cv_mask_p.png", level=indent)
     out += photo("pic_po_h", level=indent)
+    for slot, mask in (("pic_t1", "t1"), ("pic_t2", "t2"), ("pic_t3", "t3"), ("pic_i", "i"), ("pic_fold", "fe" if offset else "f")):
+        out += photo(slot, "cv_mask_%s.png" % mask, level=indent)
+    out += picture("art2", 0)  # the fold of a page, over what is under it
+    out += picture("art3", 0)
     out += photo("logo", aspect="keep", level=indent)
     if offset:
         # a preview copy shows Skip with the focus and Close without it
         out += picture("skip_on", borders["box"])
         out += picture("close_off", borders["box"])
+        out += picture("skip_on_b", borders["tall"])
+        out += picture("close_off_b", borders["tall"])
         out += picture("more_off", borders["box"])
         out += picture("last_off", borders["box"])
         out += picture("fill_v", borders["fill_v"])
@@ -462,6 +495,9 @@ def slots_xml(folder, offset=0, indent="      ") -> str:
     out += picture("skip_on", borders["box"], " + Control.HasFocus(%d)" % skip)
     out += picture("close_off", borders["box"], " + !Control.HasFocus(%d)" % close)
     out += picture("close_on", borders["box"], " + Control.HasFocus(%d)" % close)
+    for name, cid in (("skip", skip), ("close", close)):
+        out += picture(name + "_off_b", borders["tall"], " + !Control.HasFocus(%d)" % cid)
+        out += picture(name + "_on_b", borders["tall"], " + Control.HasFocus(%d)" % cid)
     more = cv.ID_MORE + offset
     out += picture("more_off", borders["box"], " + !Control.HasFocus(%d)" % more)
     out += picture("more_on", borders["box"], " + Control.HasFocus(%d)" % more)

@@ -226,11 +226,14 @@ def render_canvas(name, code) -> Image.Image:
                     out.paste(source.crop((sx0, sy0, sx1, sy1)).resize((dx1 - dx0, dy1 - dy0), Image.BILINEAR), (dx0, dy0))
         return out
 
-    def put(picture_name, rect, border):
+    def put(picture_name, rect, border, black=False):
         x, y, w, h = [int(round(v)) for v in rect]
         if w > 0 and h > 0 and picture_name in _CANVAS_PICTURES:
             layer = Image.new("RGBA", big.size, (0, 0, 0, 0))
-            layer.paste(nine_of(picture_name, w, h, border), (x, y))
+            made = nine_of(picture_name, w, h, border)
+            if black:
+                made = Image.merge("RGBA", [Image.new("L", made.size, 0)] * 3 + [made.getchannel("A")])
+            layer.paste(made, (x, y))
             big.alpha_composite(layer)
 
     borders = cv.BORDERS["1080"]
@@ -244,6 +247,9 @@ def render_canvas(name, code) -> Image.Image:
                     borders["shadow_s" if small else "shadow"])
             elif op.get("tex") == "glow":
                 put("cv_glow_%s_1080.png" % code, rect, borders["shadow"])
+            elif slot.startswith("hard"):
+                part = {"hard": "plate", "hard_h": "plate"}.get(slot, "plate" + slot[5:])
+                put(cv.picture(code, drawing.corners, part, "1080"), rect, borders["plate" + slot[4:]], black=True)
             elif op.get("tex"):
                 put(op["tex"], rect, 0)
             else:

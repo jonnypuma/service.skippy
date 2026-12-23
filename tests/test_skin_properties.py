@@ -179,7 +179,7 @@ class SkipLoopTests(_Catalog):
         monitor = SimpleNamespace()
         intro = SegmentItem(0.0, 60.0, "intro")
         with patch("segment_types.get_user_skip_mode", return_value="ask") as catalog, \
-                patch("service_loop_skip.apply_per_show_override", side_effect=lambda *a: a[-1]), \
+                patch("service_loop_per_show.title_rule", return_value=None), \
                 patch("service_loop_skip.is_skip_enabled", return_value=True):
             mode_for = mod.skin_mode_for(monitor, _addon(), "/v.mkv", "episode")
             self.assertEqual(mode_for(intro), "ask")
@@ -191,7 +191,7 @@ class SkipLoopTests(_Catalog):
             mod.skin_mode_for(monitor, _addon(), "/w.mkv", "episode")(intro)
             self.assertEqual(catalog.call_count, 2)
         with patch("segment_types.get_user_skip_mode", return_value="auto"), \
-                patch("service_loop_skip.apply_per_show_override", side_effect=lambda *a: a[-1]), \
+                patch("service_loop_per_show.title_rule", return_value=None), \
                 patch("service_loop_skip.is_skip_enabled", return_value=False):
             off = mod.skin_mode_for(SimpleNamespace(), _addon(), "/v.mkv", "movie")
             self.assertEqual(off(intro), "never")

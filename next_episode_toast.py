@@ -8,6 +8,7 @@ import types
 
 import xbmcgui
 
+import next_episode_show_end as show_end
 from next_episode_lookup import episode_label, is_movie_item
 from next_episode_state import END_CLOSE, END_PLAY, TIMED_OUT
 from skip_dialog_native import (
@@ -21,8 +22,16 @@ from skip_dialog_native import (
 from settings_utils import get_localized, log
 
 
+SHOW_END_TOAST_MS = 8000
+
+
 def build_toast_texts(addon, next_episode, still_watching=False):
     """Return ``(heading, body)``; the body is never shortened (Kodi scrolls long text)."""
+    if show_end.is_show_end(next_episode):
+        found = show_end.lines(addon, next_episode)
+        if not found["label"]:
+            return found["heading"], next_episode["show_end"]["show"]
+        return found["heading"], "%s \u00b7 %s" % (found["label"], get_localized(addon, 47021, "Press OK to play"))
     if still_watching:
         heading = get_localized(addon, 47070, "Still watching?")
         press = get_localized(addon, 47073, "Press OK to continue")
@@ -58,6 +67,10 @@ def show_next_episode_toast(
     """
     heading, body = build_toast_texts(addon, next_episode, still_watching)
     icon = addon.getAddonInfo("icon") or ""
+    if show_end.is_show_end(next_episode) and not show_end.has_offer(next_episode):
+        # nothing to answer: a toast that says it, and no key catcher over the end of the episode
+        xbmcgui.Dialog().notification(heading, body, icon, SHOW_END_TOAST_MS, False)
+        return False
 
     def post(ms):
         try:

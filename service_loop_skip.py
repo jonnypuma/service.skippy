@@ -10,13 +10,13 @@ from typing import Any
 import xbmc
 import xbmcgui
 
-from binge_mode import apply_binge_mode, binge_position
+from binge_mode import binge_position
 from playback_identity import monitor_title_identity
 from segment_item import segments_active_for_playback
 from segment_editor_utils import get_home_window
 from segment_relations import segment_id
 from service_loop_per_show import (
-    apply_per_show_override,
+    behavior_for_title,
     maybe_prompt_per_show_override,
 )
 from skippy_stats import record_skip
@@ -67,8 +67,9 @@ def _player_time_or(ctx, fallback):
         return float(fallback)
 
 
-def _record_skip_stats(segment, position_before, jump_to, monitor=None, video="", playback_type="") -> None:
-    """Count the skip and the playback time it actually saved, also per show or film."""
+def _record_skip_stats(segment, position_before, jump_to, monitor=None, video="", playback_type="") -> tuple:
+    """Count the skip and the playback time it actually saved, also per show or film. Returns what was counted
+    (``skippy_stats.take_back_skip`` takes it out again)."""
     try:
         saved = max(0.0, float(jump_to) - float(position_before))
     except (TypeError, ValueError):
@@ -87,8 +88,9 @@ def _record_skip_stats(segment, position_before, jump_to, monitor=None, video=""
         season = str(xbmc.getInfoLabel("VideoPlayer.Season") or "")
     except Exception:
         season = ""
-    record_skip(getattr(segment, "segment_type_label", ""), saved, title=title,
-                season=season if season.isdigit() else None)
+    counted = (getattr(segment, "segment_type_label", ""), saved, title, season if season.isdigit() else None)
+    record_skip(counted[0], counted[1], title=counted[2], season=counted[3])
+    return counted
 
 
 def _resolved_seek_land(jump_to, actual_time) -> float:
@@ -278,15 +280,13 @@ def process_segment_skips(
                 segment.end_seconds,
             ),
         )
-        behavior = apply_per_show_override(
+        behavior = behavior_for_title(
             monitor,
             addon,
             video,
+            playback_type,
             segment.segment_type_label,
             get_user_skip_mode(segment.segment_type_label),
-        )
-        behavior = apply_binge_mode(
-            monitor, addon, playback_type, segment.segment_type_label, behavior
         )
         ctx.log_if_changed(
             "behavior_%s" % (seg_id,),
@@ -383,6 +383,11 @@ def process_segment_skips(
         if isinstance(pending, tuple) and len(pending) >= 2:
             monitor.pending_per_show_override = None
             maybe_prompt_per_show_override(ctx, addon, pending[0], pending[1])
+        undo = getattr(monitor, "pending_undo", None)
+        if isinstance(undo, tuple):  # after that question, so the two are not on screen together
+            monitor.pending_undo = None
+            if not _offer_undo(ctx, addon, *undo):
+                _maybe_show_skip_toast(ctx, addon, undo[0], "confirmed")
 
 
 # next_segment_start is assigned from start_seconds in-process; allow a tiny
@@ -480,8 +485,7 @@ def skin_mode_for(monitor, addon, video, playback_type):
         sid = segment_id(segment)
         if sid not in cache:
             label = segment.segment_type_label
-            mode = apply_per_show_override(monitor, addon, video, label, catalog_mode(label))
-            mode = apply_binge_mode(monitor, addon, playback_type, label, mode)
+            mode = behavior_for_title(monitor, addon, video, playback_type, label, catalog_mode(label))
             if mode != "never" and not is_skip_enabled(playback_type):
                 mode = "never"
             cache[sid] = mode
@@ -592,6 +596,7 @@ def _handle_ask_skip(
         return None
 
     monitor.skip_dialog_modal_active = True
+    monitor.pending_undo = None  # another question: the skip before it is past
     stamp_ask_opened(monitor, seg_id)
     try:
         debounce_ms = addon_get_int(addon, "ask_dialog_debounce_ms", 0, minimum=0, maximum=500)
@@ -702,7 +707,7 @@ def _handle_ask_skip(
             land = float(jump_to)
             monitor.last_time = land
             mark_last_skipped_segment(monitor, segment, seg_id)
-            _record_skip_stats(
+            counted = _record_skip_stats(
                 segment,
                 position_before,
                 _resolved_seek_land(jump_to, actual_time),
@@ -710,7 +715,10 @@ def _handle_ask_skip(
                 video,
                 playback_type,
             )
-            _maybe_show_skip_toast(ctx, addon, segment, "confirmed")
+            if _has_undo(addon):
+                monitor.pending_undo = (segment, seg_id, position_before, counted)
+            else:
+                _maybe_show_skip_toast(ctx, addon, segment, "confirmed")
             log("🚀 Jumped to %s" % jump_to)
             monitor.pending_per_show_override = (segment, video)
             return land
@@ -735,6 +743,45 @@ def _handle_ask_skip(
     finally:
         monitor.skip_dialog_modal_active = False
     return None
+
+
+def _undo_skip(ctx: Any, addon, seg_id, back_to, counted) -> None:
+    """Back to where Skip was pressed. The segment counts as declined, so it is not asked about again."""
+    from skippy_stats import take_back_skip
+
+    monitor = ctx.monitor
+    monitor.prompted.add(seg_id)
+    monitor.recently_dismissed.add(seg_id)
+    monitor.skipped_to_nested_segment.pop(seg_id, None)
+    clear_last_skipped_segment(monitor)
+    mark_skippy_skipping(monitor, addon)  # (the jump back is no rewind of the viewer's)
+    monitor.last_time = float(back_to)
+    ctx.player.seekTime(float(back_to))
+    take_back_skip(counted[0], counted[1], title=counted[2], season=counted[3])
+
+
+def _has_undo(addon) -> bool:
+    """Whether the design of the skip dialog says what was skipped by itself, with Undo (the Island)."""
+    try:
+        import skip_undo
+
+        return not is_native_skip_dialog(addon) and skip_undo.wanted(addon)
+    except Exception:
+        return False
+
+
+def _offer_undo(ctx: Any, addon, segment, seg_id, back_to, counted) -> bool:
+    """The Island says what was skipped and offers Undo, in place of the message. False when it could not."""
+    try:
+        import skip_undo
+
+        return skip_undo.show(
+            ctx, addon, format_segment_label_for_ui(segment.segment_type_label),
+            ctx.skip_dialog_layout_suffix(addon, "skip_dialog_position"), None,
+            lambda: _undo_skip(ctx, addon, seg_id, back_to, counted))
+    except Exception as exc:
+        log("⚠️ Undo after the skip could not be offered: %s" % exc)
+        return False
 
 
 def _maybe_show_skip_toast(ctx: Any, addon, segment, reason: str) -> None:

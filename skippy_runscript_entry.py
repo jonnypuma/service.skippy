@@ -104,6 +104,11 @@ def main():
 
             show_manage_title_autoskip_modal()
             return
+        if command == "show_end_preview":
+            from next_episode_dialog import show_end_preview
+
+            show_end_preview(_addon())
+            return
         if command == "manage_next_episode_shows":
             from next_episode_shows_ui import show_manage_next_episode_shows_modal
 

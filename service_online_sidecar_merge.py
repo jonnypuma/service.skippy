@@ -13,7 +13,7 @@ from segment_editor_parser import (
     dedupe_overlapping_same_label_segments,
     seconds_to_hms,
 )
-from segment_item import SegmentItem
+from segment_item import SegmentItem, written_name
 from service_online_policy import (
     _SAVE_CHAPTERS_UPDATE_ALL_ASK,
     _SAVE_CHAPTERS_UPDATE_ALL_SILENT,
@@ -112,7 +112,7 @@ def _segment_item_with_times(base, start, end):
     return SegmentItem(
         float(start),
         float(end),
-        base.segment_type_label,
+        written_name(base),
         source=base.source,
         action_type=base.action_type,
         timeout=base.timeout,
@@ -128,6 +128,8 @@ def _source_display_name(source: str | None) -> str:
         return "TheIntroDB.org"
     if s == "introdb":
         return "IntroDB.app"
+    if s == "aniskip":
+        return "AniSkip"
     return source or "online"
 
 

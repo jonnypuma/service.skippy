@@ -13,10 +13,12 @@ import hashlib
 from io import BytesIO
 
 import canvas_extras
+import next_episode_show_end as show_end
 from settings_utils import get_localized, log
 
 NAMES = ("bedtime", "season", "rate", "spoiler", "mark")
 SQUARE_DESIGNS = ("NRail",)
+RATED = {"episode": "Episode", "movie": "Movie", "tvshow": "TVShow"}  # what stars can be given to
 
 
 def _rpc(method, params) -> dict:
@@ -45,12 +47,12 @@ def length(addon, seconds) -> str:
     return get_localized(addon, 49270, "%d h %d min") % (minutes // 60, minutes % 60)
 
 
-def season_facts(rows, season, number) -> dict:
+def season_facts(rows, season, number, playing=True) -> dict:
     """``blocks`` of the season, the episodes still to watch from the next one on (``left``, ``seconds``) and
     whether the next one closes the season."""
     from next_canvas_extras import season_row
 
-    blocks, left = season_row(rows, season, number)
+    blocks, left = season_row(rows, season, number, playing)
     mine = [r for r in rows or () if r.get("season") == season]
     known = [r.get("runtime") or 0 for r in mine if r.get("runtime")]
     usual = sum(known) / float(len(known)) if known else 0.0
@@ -74,6 +76,8 @@ def _current() -> dict:
         kind = xbmc.getInfoLabel("VideoPlayer.DBTYPE")
         number = xbmc.getInfoLabel("VideoPlayer.DBID")
         player = xbmc.Player()
+        if not player.isPlaying():  # a preview from the settings
+            return {"remaining": 0.0, "type": "", "id": 0, "title": ""}
         found = {"remaining": max(0.0, player.getTotalTime() - player.getTime()), "type": kind,
                  "id": int(number) if str(number).isdigit() else 0, "title": xbmc.getInfoLabel("VideoPlayer.Title")}
     except Exception:
@@ -105,7 +109,8 @@ def read(episode, wanted) -> dict:
         if episode.get("tvshowid") and facts["wanted"] & {"season", "mark"}:
             rows = _rpc("VideoLibrary.GetEpisodes", {"tvshowid": episode["tvshowid"],
                         "properties": ["season", "episode", "playcount", "runtime"]}).get("episodes") or []
-            facts["season"] = season_facts(rows, episode.get("season"), episode.get("episode"))
+            facts["season"] = season_facts(rows, episode.get("season"), episode.get("episode"),
+                                           playing=not show_end.is_show_end(episode))
             if "mark" in facts["wanted"] and facts["season"]["last"] and not facts["season"]["later_season"]:
                 show = _rpc("VideoLibrary.GetTVShowDetails",
                             {"tvshowid": episode["tvshowid"], "properties": ["status"]}).get("tvshowdetails") or {}
@@ -199,8 +204,11 @@ def apply(addon, texts, design, facts, episode, revealed=False, still_watching=F
     """Word the switched-on extras into ``texts`` (a ``next_canvas.Texts``)."""
     episode = episode or {}
     wanted = set(facts.get("wanted") or ())
+    ending = show_end.is_show_end(episode)  # the end of a show is told, and rated, whatever is switched on
+    if ending and not show_end.has_offer(episode):
+        wanted &= {"rate"}  # nothing comes next to tell about
     texts.extras = None
-    if not wanted or still_watching:
+    if (not wanted and not ending) or still_watching:
         return
     try:
         extras = canvas_extras.Extras()
@@ -232,7 +240,15 @@ def apply(addon, texts, design, facts, episode, revealed=False, still_watching=F
             rows.append(("season", tuple(state for _n, state in season["blocks"]), words))
             suffix.append(get_localized(addon, 49261, "%d left") % left)
             extras.short = extras.short or suffix[-1]
-        if "rate" in wanted and (current.get("id") or current.get("sample")) and current.get("type") in ("episode", "movie"):
+        told = show_end.rows(addon, episode) if ending else ()
+        if ending and show_end.has_offer(episode):
+            extras.head = told  # over the other show
+        else:
+            rows.extend(told)  # the design itself names the show
+        if any(row[0] == "stars" for row in told):
+            facts["rated"] = facts.get("rated") or show_end.rated(episode)
+            extras.stars = int(round((facts["rated"].get("userrating") or 0) / 2.0))
+        elif "rate" in wanted and (current.get("id") or current.get("sample")) and current.get("type") in ("episode", "movie"):
             what = " · ".join(part for part in (current.get("code"), current.get("title")) if part)
             extras.stars = int(round((current.get("userrating") or 0) / 2.0))
             rows.append(("stars", get_localized(addon, 49256, "How was %s?") % what, get_localized(addon, 49255, "Up to rate")))
@@ -267,16 +283,16 @@ def texts_size_is_small(facts) -> bool:
 
 
 def save_rating(facts, stars) -> bool:
-    """Give what was just watched ``stars`` out of five in the library."""
-    current = facts.get("current") or {}
+    """Give what was just watched (the whole show at its end) ``stars`` out of five in the library."""
+    current = facts.get("rated") or facts.get("current") or {}
     kind, number = current.get("type"), current.get("id")
-    if kind not in ("episode", "movie") or not number:
+    if kind not in RATED or not number:
         return False
     try:
         from remote_http import jsonrpc
 
         value = max(0, min(5, int(stars))) * 2
-        response = jsonrpc("VideoLibrary.Set%sDetails" % kind.capitalize(), {kind + "id": number, "userrating": value})
+        response = jsonrpc("VideoLibrary.Set%sDetails" % RATED[kind], {kind + "id": number, "userrating": value})
         current["userrating"] = value
         log("Up Next: rated %s %s %d of 10" % (kind, number, value))
         return bool(response) and not response.get("error")

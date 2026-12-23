@@ -20,6 +20,7 @@ import canvas_extras
 import skip_canvas as cv
 import skip_canvas_ideas as cv_ideas
 import skip_canvas_looks as looks
+import skip_canvas_round7 as cv7
 
 # Estuary's sizes, for a skin whose font file cannot be read: name -> (size, heavy)
 _FALLBACK_FONTS = {"font10": (20.0, False), "font12": (25.0, False), "font13": (30.0, False), "font14": (32.0, False),
@@ -288,6 +289,11 @@ class Canvas:
         self.jobs = None  # while a drawing is made: the places to set at its end
         self.tinted = False  # a drawing has coloured the plate of the button in focus (Focus style)
         self.by_key = {}
+        self.live = []  # (control, op): parts that follow the time left (``_live``)
+        self.moved = set()  # slots of the skin file that were given a motion of their own
+        self.step = -1  # how far the time is, in whole steps (a window property the tilting parts wait for)
+        self.left_s = None  # seconds left, as last told by the dialog
+        self.elapsed = 0.0  # the share of the time that has run
         self.look = None
         self.options = None
         self.drawing = None
@@ -305,9 +311,11 @@ class Canvas:
     def _path(self, name) -> str:
         return os.path.join(self.media, name)
 
-    def _zoom(self, control, anchor=None, percent=100.0, extra=()):
-        """The control's own zoom (a font to its size, around ``anchor``) and the stage's, as one."""
-        anims = list(extra)
+    def _zoom(self, control, anchor=None, percent=100.0, extra=(), op=None):
+        """The control's own zoom (a font to its size, around ``anchor``) and the stage's, as one. ``op`` brings the
+        motion of the part itself (the stub of a ticket tilts), which comes first in the list: Kodi applies the last
+        animation of a control first, so the part is sized and then tilted."""
+        anims = list(extra) + (self._own_motion(op, True) if op else [])
         z = percent / 100.0
         if self.stage:
             left, top, stage_zoom = self.stage
@@ -326,6 +334,53 @@ class Canvas:
         anims.extend(self.moves)
         if anims:
             self.pending_anims.append((control, anims))
+
+    def _own_motion(self, op, made) -> list:
+        """The motion a part has besides the dialog's: ``tilt`` (degrees it leans over its ``pivot`` as the time runs),
+        ``grow`` (percent it grows around it), ``fly`` (how it goes when the answer is Skip or Play: ``(right, down,
+        degrees, percent)``) and ``quick`` (gone at once then). ``made``: a control made here, placed on the window
+        itself; a slot of the skin file has its place in the group."""
+        if not op.get("pivot") and not op.get("quick"):
+            return []
+        left, top, zoom = (self.stage or (0.0, 0.0, 100.0)) if made else (0.0, 0.0, 100.0)
+        s = zoom / 100.0
+        px, py = op.get("pivot") or (0.0, 0.0)
+        cx, cy = left + s * px * self.unit, top + s * py * self.unit
+        out = []
+        steps = float(cv.STEPS)
+        done = self.condition("done")
+        for index in range(1, cv.STEPS + 1):
+            when = "Integer.IsGreaterOrEqual(Window.Property(%s_step),%d)" % (self.prefix, index)
+            if op.get("tilt"):
+                out.append(("conditional", "effect=rotate start=0 end=%.2f center=%.1f,%.1f time=500 tween=sine easing=inout condition=%s"
+                            % (-op["tilt"] / steps, cx, cy, when)))
+            if op.get("grow"):
+                out.append(("conditional", "effect=zoom start=100 end=%.2f center=%.1f,%.1f time=900 tween=sine easing=inout condition=%s"
+                            % (100.0 * (1.0 + op["grow"] / 100.0) ** (1.0 / steps), cx, cy, when)))
+        if op.get("fly"):
+            right, down, turn, size = op["fly"]
+            if self.offset and op.get("inside"):
+                size = min(size, op["inside"])
+            time_ms = cv.DONE_MS
+            if right or down:
+                out.insert(0, ("conditional", "effect=slide start=0,0 end=%d,%d time=%d tween=cubic easing=out condition=%s"
+                               % (round(right * self.unit * s), round(down * self.unit * s), time_ms, done)))
+            if turn:
+                out.append(("conditional", "effect=rotate start=0 end=%.1f center=%.1f,%.1f time=%d tween=cubic easing=out condition=%s"
+                            % (-turn, cx, cy, time_ms, done)))
+            if size != 100:
+                out.append(("conditional", "effect=zoom start=100 end=%d center=%.1f,%.1f time=%d tween=cubic easing=in condition=%s"
+                            % (size, cx, cy, time_ms, done)))
+        if op.get("quick"):
+            out.append(("conditional", "effect=fade start=100 end=0 time=120 condition=%s" % done))
+        return out
+
+    @staticmethod
+    def _to_the_corner(op) -> tuple:
+        """The rect of what lies under a page corner, up to the corner of the screen: a preview cannot cut off the rest."""
+        x, y, _w, _h = op["rect"]
+        px, py = op["pivot"]
+        return (x, y, px - x, py - y)
 
     def _flush(self):
         """Put what was made on the window in one call (every call into Kodi waits for a frame on a slow
@@ -416,6 +471,13 @@ class Canvas:
         return op.get("color") or self.look["ink"]
 
     # --------------------------------------------------------------------- draw
+    @property
+    def ends_apart(self) -> bool:
+        """Whether the drawing does something of its own when the answer is Skip or Play: a stub tears off, a page
+        turns, a board says Now."""
+        ops = self.drawing.ops if self.drawing else ()
+        return any(op.get("fly") or op.get("quick") or op.get("at_end") for op in ops)
+
     def clear(self):
         if self.made:
             try:
@@ -427,7 +489,16 @@ class Canvas:
                     except Exception:
                         pass
         self.made, self.by_key = [], {}
+        self.live = []
         self.digit_places = {}
+        for slot in self.moved:
+            try:
+                self.window.getControl(cv.SLOT_IDS[slot] + self.offset).setAnimations(
+                    [("conditional", "effect=fade start=100 end=100 time=0 condition=true")])
+            except Exception:
+                pass
+        self.moved = set()
+        self.step = -1
         # Only what an earlier drawing set: on a window that was just opened there is nothing to clear, and
         # every call into Kodi costs a slow box time before the dialog shows.
         for name in self.used:
@@ -450,6 +521,11 @@ class Canvas:
             return [], []
         cx = (drawing.left + drawing.width / 2.0) * self.unit
         cy = (drawing.top + drawing.height / 2.0) * self.unit
+        way = cv.appear_of(options)
+        if way == "Lift":  # out of the corner of the screen
+            cx, cy = cv.SCREEN_W * self.unit, cv.SCREEN_H * self.unit
+        elif way == "Grow" and drawing.top + drawing.height / 2.0 < cv.SCREEN_H / 2.0:
+            cy = (drawing.top + min(30.0, drawing.height / 2.0)) * self.unit
         from_right = drawing.left + drawing.width / 2.0 >= cv.SCREEN_W / 2.0
         shown, leaving, beating = self.condition("ready"), self.condition("out"), self.condition("pulse")
         # the group lives in the screen's own units (the Studio zooms the group it sits in) ...
@@ -518,7 +594,8 @@ class Canvas:
         except Exception:
             pass
         self.look = cv.adjusted(looks.look(options.look, drawing.corners), options)
-        if cv.rule_of(options.design, options.size).get("bare"):
+        rule = cv.rule_of(options.design, options.size)
+        if rule.get("bare") and not rule.get("plated"):
             self.look = cv.bare_look(self.look, drawing.corners)  # as the design was built
         code, corners = options.look, drawing.corners
         button_code = self.look.get("button_code", code)  # a light-card look on the video borrows its buttons
@@ -528,11 +605,20 @@ class Canvas:
             "plate_c": cv.picture(code, corners, "platec", self.folder),
             "plate_m": cv.picture(code, corners, "platem", self.folder),
             "plate_h": cv.picture(code, corners, "plate", self.folder),
+            "plate_i": cv.picture(code, corners, "platei", self.folder),
+            "plate_j": cv.picture(code, corners, "platej", self.folder),
+            "plate_k": cv.picture(code, corners, "platek", self.folder),
             "box2": cv.picture(code, corners, "box", self.folder), "box3": cv.picture(code, corners, "box", self.folder),
             "outline": cv.picture(code, corners, "outl", self.folder),
         }
+        for slot in cv.SLOT_IDS:
+            if slot.startswith("hard"):  # the card's own shape, drawn in black
+                slot_pictures[slot] = slot_pictures["plate" + slot[4:]]
+        zoomed_stage = self.stage
         for op in drawing.ops:
             kind = op["t"]
+            # what has its place on the screen (the line round the picture) is not zoomed with the dialog
+            self.stage = self.base_stage if op.get("abs") else zoomed_stage
             if kind == "slot":
                 name = op.get("tex") or slot_pictures.get(op["slot"], "")
                 if name == "shadow":
@@ -546,7 +632,12 @@ class Canvas:
                     name = "cv_ov_%s_%s.png" % (name, self.folder)
                 elif op["slot"] == "overlay" and name:
                     name = "cv_ov_%s.png" % name
-                self._slot(op["slot"], name, op["rect"])
+                elif op["slot"].startswith("cut") and name:
+                    name = "%s_%s.png" % (name, self.folder)  # nine-slice: one picture per skin folder
+                rect = op["rect"]
+                if self.offset and name == "cv_mask_f.png":
+                    name, rect = "cv_mask_fe.png", self._to_the_corner(op)
+                self._slot(op["slot"], name, rect, op)
                 if op["slot"].startswith("plate"):
                     # Card opacity: the look's panel at 95 % and up, more see-through below (8.36.3)
                     share = min(1.0, max(0, getattr(options, "plate_opacity", 95)) / 95.0)
@@ -559,19 +650,22 @@ class Canvas:
                     self.window.setProperty(cv.slot_property(op["slot"], self.offset) + "_c", looks.argb(op["color"])[2:])
             elif kind == "button":
                 pill = op.get("pill")
+                # a pill higher than the others has pictures and slots of its own (a border cannot be stretched)
+                tall = "b" if pill and op["rect"][3] > 66 and self.look["rb"] > 100 and op["which"] in ("skip", "close") else ""
+                end = "_b" if tall else ""
                 off = cv.picture(button_code, corners, op.get("off") if op.get("off") in ("tile", "ptile") else
-                                 ("pill" if pill else "btn"), self.folder)
-                on = cv.picture(button_code, corners, op.get("on") or ("pillfoc" if pill else "foc"), self.folder)
+                                 ("pill" + tall if pill else "btn"), self.folder)
+                on = cv.picture(button_code, corners, op.get("on") or ("pillfoc" + tall if pill else "foc"), self.folder)
                 which = op["which"]
                 style = getattr(options, "focus_style", "Look")
                 if style == "Outline" and not op.get("on"):
-                    on = cv.picture(button_code, corners, "pillfocl" if pill else "focl", self.folder)
+                    on = cv.picture(button_code, corners, "pillfocl" + tall if pill else "focl", self.folder)
                 if style != "Look" or self.tinted:
                     # Focus style: the plate of the button in focus in the accent colour, or as a line in the
                     # ink of the look. Set back to plain when a drawing before this one had coloured it.
                     tint = {"Accent": options.accent or self.look["acc"], "Outline": self.look["ink"]}.get(style, (255, 255, 255, 255))
                     try:
-                        self.window.getControl(cv.SLOT_IDS[which + "_on"] + self.offset).setColorDiffuse(looks.argb(tint))
+                        self.window.getControl(cv.SLOT_IDS[which + "_on" + end] + self.offset).setColorDiffuse(looks.argb(tint))
                         self.tinted = style != "Look"
                     except Exception:
                         pass
@@ -586,10 +680,10 @@ class Canvas:
                     off = "cv_ghost_%s.png" % self.folder  # a dark pill on the bare video
                 if self.offset:
                     # a preview copy: Skip has the focus, Close has not
-                    self._slot(which + ("_on" if which == focused else "_off"), on if which == focused else off, op["rect"])
+                    self._slot(which + ("_on" if which == focused else "_off") + end, on if which == focused else off, op["rect"], op)
                 else:
-                    self._slot(which + "_off", off, op["rect"])
-                    self._slot(which + "_on", on, op["rect"])
+                    self._slot(which + "_off" + end, off, op["rect"], op)
+                    self._slot(which + "_on" + end, on, op["rect"], op)
                     self._place(cv.BUTTON_IDS.get(which, cv.ID_CLOSE), op["rect"])
                     if which in ("more", "last"):
                         self.window.setProperty("cv_hot_" + which, "1")
@@ -609,11 +703,13 @@ class Canvas:
                         under = xbmcgui.ControlImage(left + dx, top + dy + PARK, width, height, self._path(name),
                                                      colorDiffuse=looks.argb((0, 0, 0, int(235 * OUTLINE[strength][0]))))
                         self._add(under, at=(left + dx, top + dy))
-                        self._zoom(under)
+                        self._zoom(under, op=op)  # it leans and flies with its picture
                 control = xbmcgui.ControlImage(left, top + PARK, width, height, self._path(name),
                                                colorDiffuse=looks.argb(self._ink(op)))
                 self._add(control, op.get("key"), op, at=(left, top))
-                self._zoom(control)
+                self._zoom(control, op=op)
+                if op.get("live"):
+                    self.live.append((control, op))
                 if op.get("hidden"):
                     control.setVisible(False)  # the focus around the stars: shown when they have it
             elif kind == "fillslot":
@@ -636,13 +732,15 @@ class Canvas:
                 # a picture of the library: a slot of the skin file, which cuts its corners
                 shape = op.get("shape", "r")
                 slot = {"back": "back", "logo": "logo", "s": "pic_s", "h": "pic_h", "r2": "pic2", "r3": "pic3",
-                        "p": "pic_po", "ph": "pic_po_h", "card": "pic_card"}.get(shape, "pic")
+                        "p": "pic_po", "ph": "pic_po_h", "card": "pic_card", "t1": "pic_t1", "t2": "pic_t2", "t3": "pic_t3",
+                        "fold": "pic_fold", "i": "pic_i"}.get(shape, "pic")
                 edges = getattr(options, "art_edges", "Look")
                 if (self.look["ri"] == 0 if edges not in ("Straight", "Rounded") else edges == "Straight"):
                     # a look with hard corners, or Artwork edges Straight
                     slot = {"pic": "pic_h", "pic_s": "pic_h", "pic2": "pic2_h", "pic3": "pic3_h", "pic_po": "pic_po_h",
-                            "pic_card": "pic_card_h"}.get(slot, slot)
-                self._slot(slot, op.get("src") or "", op["rect"])
+                            "pic_card": "pic_card_h", "pic_i": "pic_h", "pic_t1": "pic_h", "pic_t2": "pic_h",
+                            "pic_t3": "pic_h"}.get(slot, slot)
+                self._slot(slot, op.get("src") or "", self._to_the_corner(op) if self.offset and shape == "fold" else op["rect"], op)
                 if slot == "back" and op.get("src") and not op.get("own_shade"):
                     self._slot("back_shade", "cv_ov_take.png", op["rect"])
                     self.window.setProperty(cv.slot_property("back_shade", self.offset) + "_c", "FFFFFFFF")
@@ -671,12 +769,14 @@ class Canvas:
                 else:
                     self.window.setProperty("cv_video", "true")
                     self.used.add("cv_video")
+        self.stage = zoomed_stage
         made_ms = int((time.time() - started) * 1000)
         places = len(self.jobs or [])
         place_ms = self._run_jobs()
         self.timing = {"build_ms": made_ms, "design_ms": self.timing_design_ms, "places": places, "place_ms": place_ms}
         self._flush()
         self.set_card(0)  # a design with cards to pick from: the first is the chosen one
+        self.left_s = None
         self.set_percent(texts.percent)
         self.timing["total_ms"] = int((time.time() - started) * 1000)
         return drawing
@@ -715,8 +815,16 @@ class Canvas:
             self._text(dict(op, rect=(x + dx, y + dy, w, h), color=(0, 0, 0, int(255 * dark)), key=None, ink=None,
                             shadow_of="%s:%d" % (op.get("key") or id(op), index)))
 
-    def _slot(self, slot, name, rect):
+    def _slot(self, slot, name, rect, op=None):
         import time
+
+        motion = self._own_motion(op, False) if op else []
+        if motion:
+            try:
+                self.window.getControl(cv.SLOT_IDS[slot] + self.offset).setAnimations(motion)
+                self.moved.add(slot)
+            except Exception:
+                pass
 
         t0 = time.time()
         self.window.setProperty(cv.slot_property(slot, self.offset), name)
@@ -780,7 +888,9 @@ class Canvas:
         control = xbmcgui.ControlLabel(x, y + PARK, box_w, box_h, self._shown(op), font=font,
                                        textColor=looks.argb(self._ink(op)), alignment=_ALIGN[align])
         self._add(control, op.get("key") or ("shade:%s" % op["shadow_of"] if op.get("shadow_of") else None), op, at=(x, y))
-        self._zoom(control, anchor, percent)
+        self._zoom(control, anchor, percent, op=op)
+        if op.get("live"):
+            self.live.append((control, op))
 
     def _para(self, op):
         """A text of several lines (a plot): a text box, its font zoomed to the wanted size."""
@@ -816,12 +926,15 @@ class Canvas:
 
         left, top, width, height = self._rect(op["rect"])
         shade = int(round(255 * max(0.0, min(1.0, float(op.get("dim", 1.0))))))
-        control = xbmcgui.ControlImage(left, top + PARK, width, height, op["src"],
+        # (1: filled, what does not fit is cut off; 0: stretched, which a frame of the video needs not to notice)
+        control = xbmcgui.ControlImage(left, top + PARK, width, height, op["src"], aspectRatio=1 if op.get("crop") else 0,
                                        colorDiffuse=looks.argb((shade, shade, shade, 255)))
         self._add(control, at=(left, top))
         self._zoom(control)
 
-    def _digit_picture(self, ch) -> str:
+    def _digit_picture(self, ch, op=None) -> str:
+        if op and op.get("figures"):
+            return op["figures"][ch][0]
         return self._path("cv_dc.png" if ch == ":" else "cv_d%s.png" % ch)
 
     def _digits(self, op):
@@ -833,10 +946,10 @@ class Canvas:
         made = []
         for _index in range(6):
             left, top, width, height = self._rect((x, y, cv_ideas.NUMERAL_W * h, h))
-            control = xbmcgui.ControlImage(left, top + PARK, width, height, self._path("cv_d0.png"),
+            control = xbmcgui.ControlImage(left, top + PARK, width, height, self._digit_picture("0", op),
                                            colorDiffuse=looks.argb(self._ink(op)))
             self._add(control, at=(left, top))
-            self._zoom(control)
+            self._zoom(control, op=op)
             made.append(control)
         self.digit_places[op.get("key") or "countdown"] = (made, op)
         self._write_digits(op.get("key") or "countdown", op["text"])
@@ -848,8 +961,13 @@ class Canvas:
         controls, op = found
         x, y, w, h = op["rect"]
         shown = [ch for ch in str(text or "") if ch.isdigit() or ch == ":"][-len(controls):]
-        total = cv_ideas.digits_width("".join(shown), h)
-        at = x + w - total if op.get("right") else x
+        figures = op.get("figures")
+
+        def width_of(ch):
+            return (figures["figure"] if ch != ":" else figures[":"][1]) if figures else cv_ideas.digits_width(ch, h)
+
+        total = sum(width_of(ch) for ch in shown)
+        at = x + (w - total) / 2.0 if op.get("centre") else x + w - total if op.get("right") else x
         for index, control in enumerate(controls):
             if index >= len(shown):
                 try:
@@ -858,11 +976,15 @@ class Canvas:
                     pass
                 continue
             ch = shown[index]
-            wide = cv_ideas.digits_width(ch, h)
+            wide = width_of(ch)
             left, top, width, height = self._rect((at, y, wide, h))
+            if figures:
+                # its picture is as wide as the figure itself and a little margin, in the middle of its place
+                own = figures[ch][1] + 2 * figures["margin"]
+                left, top, width, height = self._rect((at + (wide - own) / 2.0, y, own, h))
             at += wide
             try:
-                control.setImage(self._digit_picture(ch))
+                control.setImage(self._digit_picture(ch, op))
                 control.setWidth(width)
                 if id(control) in self.parked:
                     self.parked[id(control)] = (left, top)  # not on the screen yet: where it will go
@@ -897,8 +1019,130 @@ class Canvas:
             except Exception:
                 pass
 
+    def set_left(self, seconds) -> None:
+        """How many seconds are left (told every second): some designs do something else at the very end."""
+        try:
+            self.left_s = max(0.0, float(seconds))
+        except (TypeError, ValueError):
+            return
+        for key, (_control, op) in list(self.by_key.items()):
+            if op and op.get("clock") and not str(key).startswith("shade:"):
+                self.set_text(key, cv7.clock_text(op["clock"], self.left_s))
+        for key, (_controls, op) in list(self.digit_places.items()):
+            if op.get("clock"):
+                self._write_digits(key, cv7.clock_text(op["clock"], self.left_s))
+        self._flap()
+
+    def _flap(self) -> None:
+        """The time left on a station board: the flaps that change fall, the others stay."""
+        first = self.by_key.get("flap0")
+        if not first:
+            return
+        import canvas_type
+        import next_canvas_round7 as nr7
+
+        now = first[1].get("at_end") if self.left_s < 0.5 else ""
+        shown = nr7.flap_text(now or nr7.board_time("%d:%02d" % divmod(int(round(self.left_s)), 60)), 4, right=not now)
+        falling = []
+        for index, ch in enumerate(shown):
+            control, op = self.by_key.get("flap%d" % index) or (None, None)
+            if op is None or op["ch"] == ch:
+                continue
+            half, whole = canvas_type.flap(ch, op["ch"]), canvas_type.flap(ch)
+            op["ch"] = ch
+            if whole:
+                falling.append((control, whole["path"]))
+                if half:
+                    try:
+                        control.setImage(half["path"])
+                    except Exception:
+                        pass
+        if falling:
+            time.sleep(0.07)  # half of the new letter, half of the old one: the flap is on its way
+            for control, path in falling:
+                try:
+                    control.setImage(path)
+                except Exception:
+                    pass
+
+    def _live(self, percent) -> None:
+        """The parts that follow the time: how much of it has run, whichever way the bar goes."""
+        if not self.live and not (self.drawing and any(op.get("tilt") or op.get("grow") for op in self.drawing.ops)):
+            return
+        share = max(0.0, min(100.0, float(percent))) / 100.0
+        gone = 1.0 - share if getattr(self.options, "falling", False) else share
+        self.elapsed = gone
+        step = int(gone * cv.STEPS + 1e-6)
+        if step != self.step:
+            self.step = step
+            try:
+                name = "%s_step" % self.prefix
+                self.window.setProperty(name, str(step))
+                self.used.add(name)
+            except Exception:
+                pass
+        last = self.left_s is not None and self.left_s <= cv.PULSE_SECONDS
+        for control, op in self.live:
+            try:
+                self._live_one(control, op, op["live"], gone, last)
+            except Exception:
+                pass
+
+    def _live_one(self, control, op, live, gone, last) -> None:
+        kind, was = live["kind"], live.get("now")
+        if kind in ("until", "after"):
+            now = (gone < live["at"]) if kind == "until" else (gone >= live["at"])
+            if now != was:
+                live["now"] = now
+                control.setVisible(now)
+        elif kind == "frames":
+            # a hand that goes round once; in the last seconds once a second
+            turn = gone
+            if last and live.get("spin") and self.left_s is not None:
+                turn = (time.time() * 1.0) % 1.0
+            now = int(turn * live["count"]) % live["count"]
+            if now != was:
+                live["now"] = now
+                control.setImage(self._path(live["name"] % now))
+        elif kind == "lit":
+            # a letter of the title: it lights up while its part of the time runs
+            share = max(0.0, min(1.0, gone * live["count"] - live["index"]))
+            low = live["low"]
+            r, g, b, a = op["color"]
+            now = int(round(a * (low + (1.0 - low) * share)))
+            if now != was:
+                live["now"] = now
+                control.setColorDiffuse(looks.argb((r, g, b, now)))
+        elif kind == "words":
+            # the same with a label of the skin: the letters not lit yet are paler
+            lit = int(gone * sum(1 for ch in live["text"] if not ch.isspace()) + 1e-6)
+            if lit != was:
+                live["now"] = lit
+                at, seen = 0, 0
+                while at < len(live["text"]) and seen < lit:
+                    seen += 0 if live["text"][at].isspace() else 1
+                    at += 1
+                r, g, b, a = live["ink"]
+                pale = looks.argb((r, g, b, int(a * live["low"]))).replace("0x", "")
+                self.set_text(op["key"], "%s[COLOR %s]%s[/COLOR]" % (live["text"][:at], pale, live["text"][at:]))
+        elif kind == "line":
+            now = cv7.line_piece(live, gone, last)
+            if now != was:
+                live["now"] = now
+                rect, thick, seen = now
+                if seen:
+                    left, top, width, height = self._rect(rect)
+                    if live.get("corner"):
+                        control.setImage(self._path(live["corner"] % thick))
+                    control.setPosition(left, top)
+                    control.setWidth(width)
+                    control.setHeight(height)
+                    control.setColorDiffuse(looks.argb(cv7.LAST_COLOUR if last else op["color"]))
+                control.setVisible(seen)
+
     def set_percent(self, percent):
         """Move the bar: the fill is as wide as this share of its track."""
+        self._live(percent)
         ring = self.by_key.get("ring")
         if ring:
             was = str(ring[1].get("tex") or "")
@@ -986,7 +1230,11 @@ class Canvas:
             pass
 
     def set_card(self, index):
-        """The Queue: this card is the chosen one. The frame moves to it and the others are dimmed."""
+        """The Queue: this card is the chosen one. The frame moves to it and the others are dimmed. The Departure
+        board: this row is; it takes the colour of the chosen one."""
+        rows = next((op for op in (self.drawing.ops if self.drawing else ()) if op.get("pick")), None)
+        if rows is not None:
+            return self._set_row(rows, int(index))
         cards = [op for op in self.drawing.ops if op["t"] == "hot"] if self.drawing else []
         if not cards:
             return
@@ -1002,13 +1250,32 @@ class Canvas:
                 except Exception:
                     pass
 
+    def _set_row(self, frame, index):
+        x, y, w, h = frame["rect"]
+        self._place(cv.SLOT_IDS[frame["slot"]] + self.offset, (x, y + index * h, w, h))
+        hot, plain = self.drawing.colours
+        for control, op in [found for found in self.by_key.values() if found[1] and found[1].get("row") is not None]:
+            color = hot if op["row"] == index else plain
+            try:
+                if "only" in op:  # Play stands in the last column of the chosen row (the first shows the time there)
+                    control.setVisible(op["only"] == index)
+                if op["color"] != color:
+                    op["color"] = color
+                    if op["t"] == "text":
+                        control.setLabel(self._shown(op), textColor=looks.argb(color))
+                    else:
+                        control.setColorDiffuse(looks.argb(color))
+            except Exception:
+                pass
+
     def set_stars(self, value) -> None:
         """The rating shown: the first ``value`` stars are lit."""
         for index in range(5):
             found = self.by_key.get("star%d" % index)
             if found:
                 try:
-                    found[0].setColorDiffuse(looks.argb(canvas_extras.STAR_ON if index < value else canvas_extras.STAR_OFF))
+                    found[0].setColorDiffuse(looks.argb(canvas_extras.STAR_ON if index < value
+                                                             else found[1].get("off", canvas_extras.STAR_OFF)))
                 except Exception:
                     pass
 

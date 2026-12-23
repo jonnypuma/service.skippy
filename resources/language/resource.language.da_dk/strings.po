@@ -1956,40 +1956,40 @@ msgid "Warning: overlaps existing %s entries. "
 msgstr "Advarsel: overlapper eksisterende poster %s. "
 
 msgctxt "#44060"
-msgid "Title autoskip"
-msgstr "Titel-autoskip"
+msgid "Title rules"
+msgstr "Titelregler"
 
 msgctxt "#44061"
-msgid "Manage saved auto-skips"
-msgstr "Administrer gemte autoskips"
+msgid "Manage title rules"
+msgstr "Administrer titelregler"
 
 msgctxt "#44062"
-msgid "Show every show or movie that has a saved auto-skip rule. Select a title to delete that entry if you changed your mind."
-msgstr "Viser hver serie eller film med en gemt autoskip-regel. Vælg en titel for at slette den post, hvis du har skiftet mening."
+msgid "Choose for one show or film whether a segment type is skipped automatically, asked about or never skipped, whatever Segment types says. Play the title and open this window to add it; the titles that already have rules are listed too."
+msgstr "Vælg for en enkelt serie eller film, om en segmenttype springes over automatisk, giver et spørgsmål eller aldrig springes over, uanset hvad Segmenttyper siger. Afspil titlen og åbn dette vindue for at tilføje den; titler, der allerede har regler, vises også."
 
 msgctxt "#44063"
-msgid "No titles with auto-skip saved yet."
-msgstr "Ingen titler med autoskip gemt endnu."
+msgid "No title rules saved yet. Open this window while a show or film from your library plays to add one."
+msgstr "Ingen titelregler gemt endnu. Åbn dette vindue, mens en serie eller film fra dit bibliotek afspilles, for at tilføje en."
 
 msgctxt "#44064"
-msgid "Select a title to remove its auto-skip rules."
-msgstr "Vælg en titel for at fjerne dens autoskip-regler."
+msgid "Select a title to change its rules."
+msgstr "Vælg en titel for at ændre dens regler."
 
 msgctxt "#44065"
-msgid "Remove auto-skip for %s?"
-msgstr "Fjern autoskip for %s?"
+msgid "Remove the rules for %s?"
+msgstr "Fjern reglerne for %s?"
 
 msgctxt "#44066"
-msgid "This deletes the saved auto-skip rules for this title so Skippy will ask again."
-msgstr "Dette sletter de gemte autoskip-regler for denne titel, så Skippy kan spørge igen."
+msgid "Your general settings then apply to this title again."
+msgstr "Dine generelle indstillinger gælder derefter igen for denne titel."
 
 msgctxt "#44067"
-msgid "Removed auto-skip for %s"
-msgstr "Autoskip fjernet for %s"
+msgid "Removed the rules for %s"
+msgstr "Reglerne for %s er fjernet"
 
 msgctxt "#44068"
-msgid "Could not remove that title entry."
-msgstr "Kunne ikke fjerne den titelpost."
+msgid "Could not change the rules for that title."
+msgstr "Reglerne for den titel kunne ikke ændres."
 
 msgctxt "#44070"
 msgid "Delete"
@@ -4966,3 +4966,227 @@ msgstr "Chapters XML"
 msgctxt "#48401"
 msgid "EDL"
 msgstr "EDL"
+
+msgctxt "#49319"
+msgid "Also look on AniSkip (anime)"
+msgstr "Søg også på AniSkip (anime)"
+
+msgctxt "#49320"
+msgid "For anime, AniSkip fills in the openings, endings and recaps that TheIntroDB and IntroDB.app do not have. To find the episode, the show's TVDB or TMDB id goes to arm.haglund.dev and, for some shows, its MyAnimeList id to api.ani.zip. Works only while online segment lookup is on."
+msgstr "For anime udfylder AniSkip de introer, sluttekster og resuméer, som TheIntroDB og IntroDB.app ikke har. For at finde afsnittet sendes seriens TVDB- eller TMDB-id til arm.haglund.dev og for nogle serier dens MyAnimeList-id til api.ani.zip. Virker kun, når online segmentopslag er slået til."
+
+msgctxt "#49321"
+msgid "As in Segment types (%s)"
+msgstr "Som i Segmenttyper (%s)"
+
+msgctxt "#49322"
+msgid "Playing now: %s"
+msgstr "Afspilles nu: %s"
+
+msgctxt "#49323"
+msgid "Choose what Skippy does with each segment type in this title."
+msgstr "Vælg, hvad Skippy gør med hver segmenttype i denne titel."
+
+msgctxt "#49324"
+msgid "Remove all rules for this title"
+msgstr "Fjern alle regler for denne titel"
+
+msgctxt "#49325"
+msgid "Rules: %s"
+msgstr "Regler: %s"
+
+msgctxt "#49326"
+msgid "Offer to move a time to a nearby cut"
+msgstr "Tilbyd at flytte et tidspunkt til et klip i nærheden"
+
+msgctxt "#49327"
+msgid "After you set a start or end, Skippy looks a few seconds round it for a black picture or a quiet moment where the picture changes. When there is one, it asks whether to move the time there; nothing moves without your OK. It reads the video's file, so not for streams, and it needs ffmpeg: on CoreELEC and LibreELEC the add-on FFmpeg Tools."
+msgstr "Når du har sat en start eller slutning, leder Skippy nogle sekunder omkring den efter et sort billede eller et stille øjeblik, hvor billedet skifter. Findes der et, spørger den, om tidspunktet skal flyttes dertil; intet flyttes uden dit OK. Den læser videoens fil, altså ikke streams, og kræver ffmpeg: på CoreELEC og LibreELEC tilføjelsen FFmpeg Tools."
+
+msgctxt "#49328"
+msgid "Start set at %s. Looking for a cut…"
+msgstr "Start sat til %s. Leder efter et klip…"
+
+msgctxt "#49329"
+msgid "End set at %s. Looking for a cut…"
+msgstr "Slutning sat til %s. Leder efter et klip…"
+
+msgctxt "#49330"
+msgid "Cut %s s earlier, at %s"
+msgstr "Klip %s s tidligere, ved %s"
+
+msgctxt "#49331"
+msgid "Cut %s s later, at %s"
+msgstr "Klip %s s senere, ved %s"
+
+msgctxt "#49332"
+msgid "Black and quiet."
+msgstr "Sort og stille."
+
+msgctxt "#49333"
+msgid "Black picture."
+msgstr "Sort billede."
+
+msgctxt "#49334"
+msgid "Quiet, and a new picture."
+msgstr "Stille, og et nyt billede."
+
+msgctxt "#49335"
+msgid "The %s now starts at %s."
+msgstr "%s starter nu ved %s."
+
+msgctxt "#49336"
+msgid "The %s now ends at %s."
+msgstr "%s slutter nu ved %s."
+
+msgctxt "#49337"
+msgid "The marked start is at %s."
+msgstr "Den markerede start er ved %s."
+
+msgctxt "#49338"
+msgid "The marked end is at %s."
+msgstr "Den markerede slutning er ved %s."
+
+msgctxt "#49339"
+msgid "The split is at %s now."
+msgstr "Opdelingen er nu ved %s."
+
+msgctxt "#49340"
+msgid "Split at %s. Looking for a cut…"
+msgstr "Opdelt ved %s. Leder efter et klip…"
+
+msgctxt "#49341"
+msgid "Move to %s"
+msgstr "Flyt til %s"
+
+msgctxt "#49342"
+msgid "Keep %s"
+msgstr "Behold %s"
+
+msgctxt "#49343"
+msgid "[B]OK[/B]  moves it there      [B]Back[/B]  keeps your time"
+msgstr "[B]OK[/B]  flytter det dertil      [B]Tilbage[/B]  beholder dit tidspunkt"
+
+msgctxt "#49344"
+msgid "Cuts need the add-on FFmpeg Tools"
+msgstr "Klip kræver tilføjelsen FFmpeg Tools"
+
+msgctxt "#49345"
+msgid "CoreELEC and LibreELEC have it in their own add-on repository."
+msgstr "CoreELEC og LibreELEC har den i deres eget tilføjelsesarkiv."
+
+msgctxt "#49346"
+msgid "After a show's last episode"
+msgstr "Efter en series sidste afsnit"
+
+msgctxt "#49347"
+msgid "When the last episode of a show in your library ends, say so, let you rate the show when it has ended, and offer the next episode of another show you are in the middle of. Nothing starts by itself."
+msgstr "Når det sidste afsnit af en serie i dit bibliotek slutter: sig det, lad dig bedømme serien, når den er afsluttet, og tilbyd næste afsnit af en anden serie, du er midt i. Intet starter af sig selv."
+
+msgctxt "#49348"
+msgid "You've finished %s"
+msgstr "Du har set %s færdig"
+
+msgctxt "#49349"
+msgid "You're up to date with %s"
+msgstr "Du er ajour med %s"
+
+msgctxt "#49350"
+msgid "That was the last episode of %s in your library"
+msgstr "Det var det sidste afsnit af %s i dit bibliotek"
+
+msgctxt "#49351"
+msgid "Finished"
+msgstr "Færdig"
+
+msgctxt "#49352"
+msgid "Up to date"
+msgstr "Ajour"
+
+msgctxt "#49353"
+msgid "Last episode"
+msgstr "Sidste afsnit"
+
+msgctxt "#49354"
+msgid "How was it?"
+msgstr "Hvordan var den?"
+
+msgctxt "#49355"
+msgid "Continue watching"
+msgstr "Se videre"
+
+msgctxt "#49356"
+msgid "Ends in %s"
+msgstr "Slutter om %s"
+
+msgctxt "#49357"
+msgid "Preview: after a show's last episode"
+msgstr "Forhåndsvisning: efter en series sidste afsnit"
+
+msgctxt "#49358"
+msgid "Shows that popup as it would look now, with a show from your library that you have watched to the end. Stars given here are not saved."
+msgstr "Viser vinduet, som det ville se ud nu, med en serie fra dit bibliotek, du har set til ende. Stjerner givet her gemmes ikke."
+
+msgctxt "#49359"
+msgid "While subtitles are switched on, a dialog at the bottom of the screen stands higher, so that it does not cover them. It looks once, when the dialog opens. The preview always shows the raised place."
+msgstr "Når undertekster er slået til, står en dialog nederst på skærmen højere, så den ikke dækker dem. Der tjekkes én gang, når dialogen åbner. Forhåndsvisningen viser altid den højere plads."
+
+msgctxt "#49360"
+msgid "Applies to a dialog at the bottom of the screen: see Position."
+msgstr "Gælder en dialog nederst på skærmen: se Placering."
+
+msgctxt "#49361"
+msgid "From"
+msgstr "Fra"
+
+msgctxt "#49362"
+msgid "To"
+msgstr "Til"
+
+msgctxt "#49363"
+msgid "Length"
+msgstr "Længde"
+
+msgctxt "#49364"
+msgid "Season"
+msgstr "Sæson"
+
+msgctxt "#49365"
+msgid "Episode"
+msgstr "Afsnit"
+
+msgctxt "#49366"
+msgid "Starts"
+msgstr "Starter"
+
+msgctxt "#49367"
+msgid "Title"
+msgstr "Titel"
+
+msgctxt "#49368"
+msgid "Now"
+msgstr "Nu"
+
+msgctxt "#49369"
+msgid "Season %d, episode %d"
+msgstr "Sæson %d, afsnit %d"
+
+msgctxt "#49370"
+msgid "OK plays it"
+msgstr "OK afspiller det"
+
+msgctxt "#49371"
+msgid "Next in %s"
+msgstr "Næste om %s"
+
+msgctxt "#49372"
+msgid "Starting now"
+msgstr "Starter nu"
+
+msgctxt "#49373"
+msgid "in %s"
+msgstr "om %s"
+
+msgctxt "#49374"
+msgid "Undo"
+msgstr "Fortryd"

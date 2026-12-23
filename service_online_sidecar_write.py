@@ -10,6 +10,7 @@ from online_segment_upload import (
     remote_payload_label_to_online_bucket,
 )
 from playback_segment_cache import publish_parse_cache
+from segment_item import written_name
 from segment_editor_parser import (
     dedupe_overlapping_same_label_segments,
     safe_file_write,
@@ -259,7 +260,7 @@ def _build_chapters_xml_tree(segment_items):
         ET.SubElement(atom, "ChapterTimeEnd").text = seconds_to_hms(seg.end_seconds)
         disp = ET.SubElement(atom, "ChapterDisplay")
         ET.SubElement(disp, "ChapterString").text = _sidecar_xml_chapter_string(
-            seg.segment_type_label
+            written_name(seg)
         )
     try:
         ET.indent(root, space="  ")

@@ -244,10 +244,11 @@ class NextStudio(xbmcgui.WindowXMLDialog):
             episode = self._mock_episode()
             # the preview shows what Keep clear of subtitles does, with or without subtitles on screen
             options = ncd.options_for(addon, dict(draft, _preview=True), design)
-            texts = ncd.texts_for(addon, episode, "0:20", 20, 55.0, queue=[episode] * 3 if design == "NQueue" else None)
+            queue = ncd.sample_queue(addon, episode, design, options)
+            texts = ncd.texts_for(addon, episode, "0:20", 20, 55.0, queue=queue)
             if not ns.yes(draft.get(nc.PREFIX + "logo")):
                 texts.logo = ""
-            next_canvas_extras.sample(addon, texts, design, os.path.join(addon.getAddonInfo("path") or "", "fanart.png"))
+            next_canvas_extras.sample(addon, texts, design, os.path.join(addon.getAddonInfo("path") or "", "fanart.png"), episode, queue)
             # Background Fanart: a show's fanart from the library (the Studio's own picture when it has none)
             from preview_art import library_fanart
 
@@ -284,7 +285,7 @@ class NextStudio(xbmcgui.WindowXMLDialog):
                 continue
             options, texts = show
             try:
-                for name in ("ready", "out", "pulse"):
+                for name in ("ready", "out", "pulse", "done"):
                     self.setProperty("cv_mock_" + name, "")
                 with self._guard:
                     if self._show is not show:
@@ -304,6 +305,10 @@ class NextStudio(xbmcgui.WindowXMLDialog):
                     self.setProperty("cv_mock_pulse", "true" if options.pulse and left <= cv.PULSE_SECONDS else "")
                 else:
                     self.setProperty("cv_mock_pulse", "")
+                    if canvas.ends_apart:  # what the design does when the episode starts
+                        self.setProperty("cv_mock_done", "true")
+                        if rest(cv.DONE_MS):
+                            return
                     self.setProperty("cv_mock_out", "true")
                     if rest(canvas.leave_ms + PLAY_REST_MS):
                         return

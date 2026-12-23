@@ -30,6 +30,7 @@ from next_episode_lookup import (
     is_movie_playback,
 )
 from next_episode_play import play_next, schedule_mark_watched
+from next_episode_show_end import KEY_SHOW_END, find as find_show_end, has_offer, is_show_end
 from next_episode_provider import (
     ProviderData,
     decode_notification,
@@ -165,6 +166,7 @@ def _handle(
             player_item,
             skip_watched=addon_get_bool(addon, "next_episode_skip_watched", False),
             resolve_show=per_show,
+            show_end=addon_get_bool(addon, KEY_SHOW_END, True),
         )
         return IDLE_TICK
     if state.lookup != LOOKUP_FOUND:
@@ -207,6 +209,11 @@ def _handle(
         return IDLE_TICK
 
     hide = addon_get_bool(addon, "next_episode_hide_skip_dialogs", True)
+    # The show ends here: another show is only ever offered, and once the popup has been answered the
+    # skip dialogs have the credits again, as they did before there was one.
+    ending = is_show_end(state.next_item)
+    if ending and (state.dismissed or state.failed):
+        return IDLE_TICK
     held = NextEpisodeTick(due=True, hide_skip_dialogs=hide)
     if state.after_credits and not (state.started or state.failed) and total and current_time >= total - AFTER_CREDITS_LEAD_S:
         # Watch credits was chosen and they have run: on to the next episode
@@ -215,12 +222,12 @@ def _handle(
     if state.started or state.dismissed or state.failed:
         return held
 
-    autoplay = resolve_autoplay(
+    autoplay = not ending and resolve_autoplay(
         addon_get_bool(addon, "next_episode_autoplay", False), per_show, show_mode
     )
     # The question does not depend on automatic play: it counts the episodes that went on without
     # a button press, whoever started them (Skippy, Kodi's own play next video, a playlist).
-    ask_still_watching = _still_watching_due(monitor, state, addon)
+    ask_still_watching = not ending and _still_watching_due(monitor, state, addon)
     if autoplay and not ask_still_watching:
         return NextEpisodeTick(
             due=True,
@@ -229,6 +236,9 @@ def _handle(
         )
 
     if skin_draws_next_episode(get_home_window(monitor)):
+        if ending and not has_offer(state.next_item):
+            state.dismissed = True  # the skin's popup asks what to play, and there is nothing
+            return IDLE_TICK
         # The skin draws the prompt (Skippy.SkinNextEpisode): no popup of ours, one step a tick.
         answer, action = _skin_prompt_step(
             ctx, monitor, state, addon, current_time, total, lead, credits, ask_still_watching
@@ -247,6 +257,7 @@ def _handle(
         # The "still watching?" question always runs to the end of the file: a timeout must never
         # stand in for an answer to it.
         duration, action = (0, END_CLOSE) if ask_still_watching else countdown_settings(addon)
+        action = END_CLOSE if ending else action
         begin, end, timed = popup_span(start, current_time, total, duration)
         answer = show_next_episode_prompt(
             addon,
@@ -269,12 +280,14 @@ def _handle(
         state.dismissed = True
         log("Next episode: countdown ran out - prompt closed")
         return held
+    if answer is True and ending and not has_offer(state.next_item):
+        answer = False  # its one button closes the popup
     if answer is True:
         state.answered = True
         if ask_still_watching:
             _stand_down_watchdog(state)
         switched = _start_next(monitor, state, addon)
-        if switched and per_show and show_mode is None and not autoplay and not ask_still_watching:
+        if switched and per_show and show_mode is None and not autoplay and not ask_still_watching and not ending:
             _queue_remember(monitor, state)
         return NextEpisodeTick(due=True, hide_skip_dialogs=hide, switched=switched)
     if answer == AFTER_CREDITS:
@@ -513,6 +526,7 @@ def _skin_prompt_step(ctx, monitor, state, addon, current_time, total, lead, cre
         if still_watching:
             _arm_stop_watchdog(ctx, state, start, total)
         duration, action = (0, END_CLOSE) if still_watching else countdown_settings(addon)
+        action = END_CLOSE if is_show_end(state.next_item) else action
         begin, end, timed = popup_span(start, current_time, total, duration)
         prompt = state.skin_prompt = build_prompt(
             addon, state.next_item, begin, end, timed, action, still_watching
@@ -603,15 +617,15 @@ def _resolve_show(state, item, current) -> None:
         log("Next episode: could not identify the show (%s)" % exc)
 
 
-def _start_lookup(state, player_item, *, skip_watched, resolve_show=False) -> None:
+def _start_lookup(state, player_item, *, skip_watched, resolve_show=False, show_end=False) -> None:
     state.lookup = LOOKUP_RUNNING
     item = dict(player_item or {})
     threading.Thread(
-        target=run_lookup, args=(state, item, skip_watched, resolve_show), daemon=True
+        target=run_lookup, args=(state, item, skip_watched, resolve_show, show_end), daemon=True
     ).start()
 
 
-def run_lookup(state, item, skip_watched, resolve_show=False) -> None:
+def run_lookup(state, item, skip_watched, resolve_show=False, show_end=False) -> None:
     """Resolve the next episode and the facts needed later; runs off the service thread."""
     try:
         movie = is_movie_playback(item)
@@ -626,9 +640,14 @@ def run_lookup(state, item, skip_watched, resolve_show=False) -> None:
             # The video add-on already said what comes next; that wins over the library.
             state.lookup = LOOKUP_FOUND
             return
+        if nxt is None and show_end and not movie:
+            nxt = find_show_end(current)
         state.next_item = nxt
         state.lookup = LOOKUP_FOUND if nxt else LOOKUP_NONE
-        if nxt:
+        if is_show_end(nxt):
+            log("Next episode: %s ends here (%s), to offer: %s" % (
+                nxt["show_end"]["show"], nxt["show_end"]["state"], episode_label(nxt) if has_offer(nxt) else "nothing"))
+        elif nxt:
             log("Next episode: %s (%s)" % (episode_label(nxt), nxt.get("source")))
         else:
             log("Next episode: none found after this one")

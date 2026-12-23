@@ -90,7 +90,7 @@ service.skippy/
 ├── service_playback_context.py     # Player path / metadata snapshot for the loop
 ├── service_playback_state.py       # Per-title monitor field init / reset
 ├── remote_segments.py              # Facade: TheIntroDB / IntroDB.app / TMDB
-├── remote_http.py / remote_tmdb.py / remote_library.py / remote_lookup.py
+├── remote_http.py / remote_tmdb.py / remote_library.py / remote_lookup.py / remote_aniskip.py
 ├── online_segment_upload.py        # Editor / sync uploads
 ├── skipdialog.py                   # Full / Minimal ask dialog (WindowXML)
 ├── skip_dialog_appearance.py       # Shared skip-dialog labels / layout / colours
@@ -99,13 +99,14 @@ service.skippy/
 ├── segment_editor*.py              # Segment Editor (dialog, parser, session, …)
 ├── segment_relations.py            # Segment ids, nesting / overlap, jump-hint text
 ├── time_format.py / edl_format.py  # Shared time conversion and EDL line parsing
-├── per_show_overrides.py / per_show_overrides_ui.py  # Per-title auto-skip store + manage modal
+├── per_show_overrides.py / per_show_overrides_ui.py  # Per-title rules store + manage window
 ├── skippy_stats.py / skippy_statistics_ui.py  # Usage counters (also per show or film) and the statistics modal
 ├── binge_mode.py / playback_identity.py  # Binge runs; which show or film is playing
 ├── service_diagnostics.py / skippy_diagnostics_ui.py  # The Current video window
 ├── smooth_progress.py              # Progress bars that move with every video frame
 ├── skin_progress.py                # Driving a progress control in the skin's own dialogs
 ├── skin_properties.py              # Home window properties for skins (Skippy.Segment.*, Skippy.NextEpisode.*)
+├── next_episode_show_end.py        # After a show's last episode: how it ends, which other show to offer, the words
 ├── next_episode_skin.py            # The skin's own next episode popup (Skippy.SkinNextEpisode)
 ├── skippy_profile_store.py         # JSON helpers for addon_data files
 ├── settings_utils.py / settings_backup.py / skippy_profile_backup.py  # Settings + profile-data backup (history, title autoskip, stats)
@@ -210,7 +211,7 @@ Use when you rarely keep local sidecars and want remote intro/recap data before 
 - Toast segment file not-found notification filtering: Notifies when no segments were found for the current video. Toggle on/off for movies or TV episodes. Supports per-playback cooldown (default: 6 seconds)
 - Debug logging: Verbose logs for each segment processed and decision made. Toggle on/off.
 - **Online segment lookup** (optional): TV episodes can pull intro/recap windows from **TheIntroDB** and **IntroDB.app**; movies use **TheIntroDB** only. See the **Online segment lookup** section below for TMDB/API requirements.
-- **Per-title auto-skip** (opt-in, default off): After you confirm an Ask skip, Skippy can remember to auto-skip that segment type for that show or movie, keyed on its **TMDB id** so the choice follows the title across other versions of the same file. See **Per-title auto-skip** below.
+- **Title rules**: always skip, ask or never skip a segment type for one show or film, whatever the general setting says, keyed on its **TMDB id** so the rule follows the title across other versions of the same file. Skippy can also offer to save one after you confirm a skip (opt-in). See **Title rules** below.
 - **Binge mode** (opt-in, default off): the intro plays on the first episode of a sitting and is skipped automatically from the second on; optionally the recap too. See **Binge mode** below.
 - **Statistics**: Time saved, segments skipped in total, per type and per show or film, and online segments downloaded / uploaded. See **Statistics** below.
 - **Current video** window: where the playing video's segments came from, what each one will do and why, the binge run and the last error. See **Current video** below.
@@ -234,6 +235,8 @@ If neither a Skippy key nor the helper path is available, online lookup only wor
 Turn on **Resolve missing TMDB / IMDb via TMDB API** when you use online lookup and expect enrichment. Filter `kodi.log` for `service.skippy - remote` when **verbose logging** is enabled.
 
 Under **Segment sources**, **TV episodes** and **Movies** each have **online API priority** (TheIntroDB first vs IntroDB.app first). That controls which API wins when both return a segment for the same time window; the other can still add non-overlapping segments. For movies, IntroDB.app currently returns no data, so this usually matches TheIntroDB-only behavior.
+
+**AniSkip for anime** (**Also look on AniSkip (anime)** under TV episodes, default **off**, needs online segment lookup): [AniSkip](https://github.com/aniskip/aniskip-api) has openings, endings and recaps timed by anime viewers. Skippy uses them as **Intro**, **Credits** and **Recap** wherever TheIntroDB and IntroDB.app have nothing; an opening or ending with story told over it is left out. AniSkip counts episodes per MyAnimeList entry, so Skippy sends the show's TVDB id (or TMDB id) to `arm.haglund.dev` and, when a season is split or numbered differently there, the MyAnimeList id to `api.ani.zip`; AniSkip itself gets the MyAnimeList id, the episode number and the length. When the episode cannot be matched for certain, nothing is used. For a show that is not anime this is one short request per Kodi session.
 
 **Segment source priority** (label **Prefer when both local and online are enabled**, under TV episodes and Movies): **Local first** (default) or **Online first**. When both local sidecars and online lookup are on, Skippy uses the preferred source when it has data, otherwise the other. **Local first** uses sidecar segments immediately when present, and also the file's own chapters when they name known segments (Recap, Intro, End Credits, ...); with neither, online lookup runs in the background and skip dialogs appear when that fetch completes (not after a blocking wait on the main thread). **Online first** waits for TheIntroDB / IntroDB network calls before the first skip dialog can show — usually a few seconds, and **up to about 10 seconds** on a cold start or slow network. Use **Local first** if you care about the recap/intro prompt appearing as soon as playback starts.
 
@@ -293,7 +296,7 @@ While the skin draws the next episode popup itself (see below), these are set to
 |---|---|---|
 | `Skippy.NextEpisode.Visible` | `true` | The prompt is up: draw the popup |
 | `Skippy.NextEpisode.StillWatching` | `true` | It asks **Still watching?** instead of offering the next episode |
-| `Skippy.NextEpisode.Heading` | `Play next episode?` | Translated heading (`Play next movie?`, `Still watching?`) |
+| `Skippy.NextEpisode.Heading` | `Play next episode?` | Translated heading (`Play next movie?`, `Still watching?`; after a show's last episode `You've finished …`, and then the other properties are the episode of the show it offers) |
 | `Skippy.NextEpisode.PlayLabel` / `.CloseLabel` | `Play now` / `Close` | Translated button labels (`Continue` / `Stop` for the question) |
 | `Skippy.NextEpisode.Countdown` | `Episode ends in 00:42` | Translated countdown line (`Next episode starts in …`, `Closing in …`) |
 | `Skippy.NextEpisode.SecondsLeft` | `42` | Seconds the countdown has left |
@@ -506,6 +509,12 @@ Same SkipDialog XML and Full-mode styles (button focus, skip label format, corne
 | **Logo card** | The show's logo as the headline (its name where there is no logo), a draining line and the button. |
 | **Big count** | The time left in very large figures, with the buttons under or beside them. |
 | **Edge line** | No panel: a line along the whole foot of the screen that drains, with a word at its end. OK skips, Back closes. |
+| **Island** | A capsule at the top of the screen that opens from a dot. After eight seconds without a key it goes small, with a ring for the time; any key opens it again. After a skip it says what was skipped and offers **Undo** for six seconds (in place of the toast, and only while that toast is on). Undo goes back to where you pressed Skip; Skippy then does not ask about that segment again. |
+| **Film leader** | The count of an old film's leader, with its sweeping hand. |
+| **Ticket** | A ticket with where the segment starts and ends and how long it is. The perforation tears as the time runs; the stub is the Skip button and comes off when you press it. |
+| **Frame** | A thin line round the whole picture that runs along the edge of the screen. |
+
+**Keep clear of subtitles** (Studio, **Layout** tab, off by default; the Up Next Studio has its own) lifts a dialog at the bottom of the screen while the video's subtitles are switched on, so that 214 pixels of a 1080 screen stay free under it, room for two lines. Skippy looks once, when the dialog opens: Kodi says whether subtitles are on, not where they are. A dialog at the top or in the middle stays where it is, and the row is dimmed there. The Studio's preview always shows the raised place.
 
 Two more switches work with the drawn layouts (Studio, **Behaviour** tab, both off by default): **Time saved this season** adds how much Skippy has skipped in the season you are watching, and **Scene after the credits** says when something follows the credits and skips to it. Up Next has five **extras** of its own (Up Next Studio, **Autoplay** tab): Bedtime with Stop after next, Season progress, Rate what you watched, Spoiler-safe and the premiere / finale mark.
 
@@ -604,20 +613,26 @@ Filter `kodi.log` for `service.skippy` with **verbose logging** when diagnosing 
 
 ---
 
-## Per-title auto-skip
+## Title rules (per show or film)
 
-**Ask to auto-skip per show or movie** (**Title autoskip**, default **off**) turns a one-off Ask into a lasting rule. After you confirm a skip, Skippy asks whether that **segment type** should skip automatically for that **show or movie** from now on:
+A rule says what Skippy does with one **segment type** in one **show or film**: **Skip automatically**, **Ask** or **Never skip**. It beats what **Segment types** says, so you can keep the intro of one show while every other intro is skipped, or the other way round. Rules live in **Title rules** in the settings.
 
-- **Yes** — the segment type becomes **Auto** for that title, no matter what your global **Ask** list says.
-- **Not now** — the decline is remembered too, so you are not asked about that title and segment type again.
+**Manage title rules** lists every title with rules with the number of its rules. While a show or film from your library plays, it is the first row (**Playing now**), so you can add a rule for it. Select a title to see all segment types, select a type to choose what happens; **As in Segment types** removes the rule again, **Remove all rules for this title** removes them all after a question. A change counts at once, also for the video that is playing.
 
-**Ask after it was skipped in (episodes)** (1 to 10, default 3) holds the question back until you have skipped the same segment type by hand in that many different episodes of the show (or plays of the film).
+**Ask to auto-skip per show or movie** (default **off**) is the quick way to a rule. After you confirm a skip, Skippy asks whether that segment type should skip automatically for that title from now on:
 
-Choices are stored per title, not per file: `addon_data/service.skippy/show_overrides/<kind>_tmdb_<id>.json` (for example `tv_tmdb_1396.json`), with the IMDb id as fallback when TMDB is missing. A different release, re-encode, or rename of the same movie or episode reuses the same file. Titles with no TMDB or IMDb id in Kodi's library cannot be keyed, so no prompt appears for them.
+- **Yes** — saves **Skip automatically** for the title.
+- **Not now** — saves no rule, but the answer is remembered, so you are not asked about that title and segment type again.
+
+**Ask after it was skipped in (episodes)** (1 to 10, default 3) holds the question back until you have skipped the same segment type by hand in that many different episodes of the show (or plays of the film). Turning the question off leaves the saved rules working.
+
+**Binge mode** follows the rules: a type set to **Ask** or **Never skip** for the title stays that way in every episode of a run.
+
+Rules are stored per title, not per file: `addon_data/service.skippy/show_overrides/<kind>_tmdb_<id>.json` (for example `tv_tmdb_1396.json`), with the IMDb id as fallback when TMDB is missing. A different release, re-encode, or rename of the same movie or episode reuses the same file. Titles with no TMDB or IMDb id in Kodi's library cannot have rules, so no question appears for them.
 
 The identity is read from Kodi's library metadata only — never from a network call. The yes/no prompt runs **after** any chained skip (for example recap → intro) so it does not freeze the playhead used for the next seek.
 
-**Manage saved auto-skips** lists every title that currently has an auto-skip rule (for example `Friends — Intro, Recap`). Select a title and confirm **Delete** to remove that entry so Skippy can ask again. **Clear saved per-title auto-skip choices** forgets every stored decision at once, including declines.
+**Clear saved per-title auto-skip choices** forgets every rule at once, including the "Not now" answers.
 
 ---
 
@@ -642,6 +657,8 @@ Near the end of a TV episode Skippy can offer to play the next one, or start it 
 **Still watching?** Skippy counts the episodes that played one after another without anyone pressing a button (the one playing counts). It does not matter who starts the next episode: **Play the next episode automatically**, Kodi's own **Play next video automatically** or a playlist all count, and the question works with all of them off too. After **Episodes in a row before asking** (Standard level, default **3**, 1 to 10), the hand-off after that shows **Still watching?** with **Continue** and **Stop** instead of the usual prompt or an automatic start; with **1** it replaces the usual prompt after every episode you pressed nothing during. **Continue** starts the next episode and the count begins again. **Stop**, or no answer, does not start the next episode, and Skippy stops playback a few seconds before the end of the episode so that Kodi (its own play next video, a playlist) does not carry on by itself. A button press during an episode starts the count over, and so does starting an episode yourself, with **Play now** or from your library. An episode that Kodi or a playlist starts by itself counts as one nobody pressed a button for: Skippy takes a video that begins within a minute of the previous episode playing on to its last seconds, without you answering its prompt, as started by itself, so this part is a best guess. It looks like the popup, or like the toast when **Popup style** is **Native toast**. Turn it off with **Ask if you are still watching** (Standard level, default **on**); both settings show whenever **Enable play next episode** is on, whether or not automatic play is.
 
 **Next movie in a collection.** When a movie that belongs to a Kodi collection (a movie set, for example a trilogy) is about to end, Skippy offers the next movie of that collection, the way it offers the next episode of a show. **Offer the next movie in a collection** (Standard level, default **on**, shown while **Enable play next episode** is on) turns this off again. The movies of the collection are taken in the order Kodi lists them: by year, then by sort title (movies without a year come last). The popup asks **Play next movie?** and shows the title with its year; the countdown reads **Movie ends in 00:42** or **Next movie starts in 00:20**. Everything else works as for episodes: **Seconds before the end** or **Start at the credits**, **Show the prompt for (seconds)** and **When the countdown ends**, **Play the next episode automatically** (which then also starts the next movie by itself), **Ask if you are still watching**, **Skip episodes already watched** (the next unwatched movie), **Resume a partly watched next episode**, **Mark the episode as watched when moving on**, **Hide skip dialogs during the prompt** and the popup style and look. The choices **per show** do not apply to movies. A movie that is not in a collection, or the last movie of its collection, gets no prompt, and neither does a movie that is not in your video library. The picture is the movie's landscape or fanart image, never its poster.
+
+**After a show's last episode.** When the episode playing is the last one of its show in your video library, there is no next episode, so the popup says how the show stands instead: **You've finished …** when the show has ended and you have watched every episode of it, **You're up to date with …** when it goes on, and **That was the last episode of … in your library** when you skipped some. For a show that has ended it asks **How was it?**: Up to the stars, Left and Right, OK, and the rating is saved for the show in Kodi's library. Under it stands the next episode of another show you are in the middle of: of Kodi's shows in progress the one you watched last, with the episode you left halfway or else the first unwatched one after the last you watched. **Play now** goes on with that show; nothing starts by itself here, also with **Play the next episode automatically** on or **When the countdown ends** at **Play**. Without another show in progress the popup has one button, **Close**. It uses your popup design in its Full form (it has more to say than Compact and Minimal hold); a design that would fill the screen, or that is all about the next episode when there is none, lends the Card. The native toast says the same without the stars, and so does a skin that draws the popup itself (only when there is a show to offer). Skippy knows only what is in your library: a show whose last seasons you do not have counts as finished after the last episode you do have. **After a show's last episode** (default **on**) turns it off, and **Preview: after a show's last episode** shows it now.
 
 **Where the next episode comes from.** If the current playlist has an item after this one, that is the next episode (Kodi would play it next anyway). Otherwise it is the next episode of the same show in your video library, in season and episode order: gaps in the numbering are fine, specials are never offered after a regular episode, and a file that holds several episodes is not played twice. **Skip episodes already watched** (Advanced) offers the next unwatched one instead of the one that follows directly (this also applies to the movies of a collection). **Resume a partly watched next episode** (Advanced, default on) continues from the saved position. Add-on (plugin) sources are covered when they use a playlist or when the add-on announces the next episode (see below).
 
@@ -717,6 +734,8 @@ if True:  # triggers skip dialog
 
 ## Window style
 
+**Segment Editor > Offer to move a time to a nearby cut** (default On): after you set a start or end in the editor (Start = now, End = now, a new segment, a typed time, a mark or a split), Skippy looks a few seconds round it for a black picture, or a quiet moment where the picture changes. You can carry on while it looks. Only when there is a better place does it ask, with a picture from just before the cut and the cut marked on the timeline: **Move to** puts the time there (Undo takes it back), **Keep** or Back leaves it. It works on files, on this device or on a network share, not on streams, plugin items or disc images. It needs **ffmpeg**: CoreELEC and LibreELEC have it as the add-on **FFmpeg Tools** in their own add-on repository; elsewhere an `ffmpeg` on the path is used. Without it the editor says so once per Kodi start and works as before.
+
 **Segment Settings > Window style** chooses the look of Skippy's own windows: the segment editor, the segment type picker, the segment types editor, the source picker, the statistics and list windows, and the two Customize screens. The choices are the looks of the Aeon Fuse skin: **Fused Glass - Dark**, **Fused Glass - Frost** (the default), **Fused Glass - Clear**, **Aeon** and **Aeon Glass**. The skip dialog and the next episode popup are not affected; they have their own presets and looks. A change takes effect the next time a window opens. Kodi cannot blur the video behind an add-on window, so Frost is a lighter panel rather than a blurred one.
 
 ## Settings
@@ -741,15 +760,16 @@ Skippy assigns each option a **visibility level** (Basic through Expert) for Kod
 | binge_mode_enabled | **Binge mode**: intro plays on the first episode of a run, skipped automatically from the second (default off) |
 | binge_mode_skip_recap | Binge mode: skip the recap too from the second episode (default on) |
 | binge_mode_gap_minutes | Advanced, binge mode: a run ends after this many minutes with nothing of the show playing (1–240, default 10) |
+| segment_editor_offer_cut | After a start or end is set in the Segment Editor, offer to move it to a nearby cut (default on; needs ffmpeg) |
 | open_segment_editor_on_overlap | Open Segment Editor once per file when overlaps/nesting remain (requires editor enabled; **Ignore overlapping segments** off) |
 | tv_prefetch_next_episode | **Online first** only: prefetch online segments for the library next TV episode |
 | sync_local_to_online | Expert upload: **Ask** to upload local segment types missing online (requires upload keys) |
 
-| Category: | Title autoskip |
+| Category: | Title rules |
 | ----------------------------- | ------------------------------------------------------------------------------- |
 | per_show_autoskip_override | After a confirmed skip, ask whether to auto-skip that segment type for this show/movie from now on (default: false) |
 | per_show_autoskip_after | Ask after it was skipped in (episodes): ask only once the same segment type was skipped by hand in this many different episodes of the show, or plays of the film (1 to 10, default 3) |
-| settings_action_manage_show_overrides | Button: list titles with saved auto-skip rules and delete one entry at a time |
+| settings_action_manage_show_overrides | Button: set per title what happens with each segment type (skip automatically, ask, never skip) |
 | settings_action_clear_show_overrides | Button: forget every saved per-title auto-skip choice, including declines |
 
 **Since 8.36.2 the options of how the skip dialog and the next episode popup look are set only in their Studios** (**Customize skip dialog**, **Customize next episode popup**); the settings pages keep the Customize buttons and the behaviour settings. The rows below that belong to a Studio keep their ids and values; they are listed for reference.
@@ -784,6 +804,7 @@ Skippy assigns each option a **visibility level** (Basic through Expert) for Kod
 | skip_jump_offset_seconds | Seconds added/subtracted when seeking past a segment (Auto or confirmed Ask) |
 | show_skip_dialog_movies | Show skip dialog for movies when behavior is set to ask. Requires 'Enable Skip for Movies' to be enabled (default: true) |
 | skip_canvas_saved | Drawn layouts (Studio, Behaviour tab): **Time saved this season** in the dialog (default off) |
+| skip_canvas_subtitles | Drawn layouts (Studio, Layout tab): **Keep clear of subtitles** — a dialog at the bottom of the screen stands higher while subtitles are switched on (default off) |
 | skip_canvas_scene | Drawn layouts (Studio, Behaviour tab): **Scene after the credits** — says when something follows the credits and skips to it (default off) |
 | show_skip_dialog_episodes | Show skip dialog for TV episodes when behavior is set to ask. Requires 'Enable Skip for Episodes' to be enabled (default: true) |
 
@@ -812,12 +833,14 @@ Skippy assigns each option a **visibility level** (Basic through Expert) for Kod
 | next_episode_hide_skip_dialogs | Standard: no skip dialogs from the moment the prompt is due until the episode ends (default on) |
 | next_episode_mark_watched | Standard: mark the episode you leave as watched if Kodi did not (default on) |
 | next_episode_movies | Standard: also offer the next movie when a movie of a Kodi collection ends (default on) |
+| next_episode_show_end | After a show's last episode: say so, rate a show that has ended, offer another show you are in the middle of (default on) |
+| settings_action_show_end_preview | Button: show that popup now; stars given there are not saved |
 | next_episode_skip_watched | Advanced: offer the next unwatched episode (or movie), not the one that follows directly (default off) |
 | next_episode_resume | Advanced: continue a partly watched next episode from its saved position (default on) |
 | next_episode_use_provider_data | Advanced: use the next episode a video add-on announces with Up Next's `upnext_data` signal, also for add-on and stream videos (default on) |
 | next_episode_popup_style | Basic: **Custom** popup or **Native toast** (default Custom) |
 | settings_action_customize_next_episode_popup | Button: Customize next episode popup (style, position, picture, time left, progress bar, with Preview; Save commits, Cancel discards) |
-| next_episode_popup_layout | Standard, Custom style: Card (default), Poster card, Picture slab, Play ring, Lower third, Float, Side rail, Takeover (the next episode's fanart takes the whole screen, with the show's logo and a large title), Where you'll start (the next episode's first scene; Play and the countdown begin after its recap and intro), Filmstrip, Letterbox, Caption, Season map, Logo card, Big count or Queue (the next three library episodes side by side: Left / Right pick one, OK plays it, the countdown plays the first) |
+| next_episode_popup_layout | Standard, Custom style: Card (default), Poster card, Picture slab, Play ring, Lower third, Float, Side rail, Takeover (the next episode's fanart takes the whole screen, with the show's logo and a large title), Where you'll start (the next episode's first scene; Play and the countdown begin after its recap and intro), Filmstrip, Letterbox, Caption, Season map, Logo card, Big count, Island, Leader, Ticket, Frame (these four as in the skip dialog), Title card (the title in very large letters that light up one by one), Departure board (the next four episodes with the time each would start; Up / Down pick a row, OK plays it), Page corner (the corner of the picture lifts and shows the next episode) or Queue (the next three library episodes side by side: Left / Right pick one, OK plays it, the countdown plays the first) |
 | next_episode_popup_layout_look | Standard, Custom style: the look of a new popup layout: Fused Glass Dark, Frost (default), Clear, Fused Glass style, Aeon, Aeon Glass, or one of the fourteen own looks (Neon, Paper, Sunset, Ocean, Brutal, Terminal, Wireframe, Luxe, Pastel, Gloss, Mono, VHS, High contrast, OLED night) |
 | next_episode_popup_look | Standard, Custom style: Default, Same as skip dialog, or one of the skip dialog presets (default Default) |
 | next_episode_popup_text_color | Standard, Custom style: text colour of the episode line, the countdown and the buttons, or Same as look (default) |
@@ -873,7 +896,7 @@ The built-in types and their defaults:
 | Behind the scenes | Ask | 18 | | bts |
 | Featurette | Ask | 19 | | |
 
-Per show or film, **Title autoskip** can turn an Ask type into Always (see **Per-title auto-skip**). Settings files from before 7.0 (`segment_always_skip`, `segment_ask_skip`, `segment_never_skip`, the EDL map) still restore: their lists are applied to the catalog.
+Per show or film, a **title rule** beats the skip mode set here (see **Title rules**). Settings files from before 7.0 (`segment_always_skip`, `segment_ask_skip`, `segment_never_skip`, the EDL map) still restore: their lists are applied to the catalog.
 
 ---
 

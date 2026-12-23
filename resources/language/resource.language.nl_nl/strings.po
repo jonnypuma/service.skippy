@@ -1956,40 +1956,40 @@ msgid "Warning: overlaps existing %s entries. "
 msgstr "Waarschuwing: overlapt bestaande vermeldingen %s. "
 
 msgctxt "#44060"
-msgid "Title autoskip"
-msgstr "Titel-autoskip"
+msgid "Title rules"
+msgstr "Titelregels"
 
 msgctxt "#44061"
-msgid "Manage saved auto-skips"
-msgstr "Opgeslagen autoskips beheren"
+msgid "Manage title rules"
+msgstr "Titelregels beheren"
 
 msgctxt "#44062"
-msgid "Show every show or movie that has a saved auto-skip rule. Select a title to delete that entry if you changed your mind."
-msgstr "Toont elke serie of film met een opgeslagen autoskip-regel. Selecteer een titel om die vermelding te verwijderen als je van gedachten bent veranderd."
+msgid "Choose for one show or film whether a segment type is skipped automatically, asked about or never skipped, whatever Segment types says. Play the title and open this window to add it; the titles that already have rules are listed too."
+msgstr "Kies voor één serie of film of een segmenttype automatisch, na een vraag of nooit wordt overgeslagen, wat Segmenttypen ook zegt. Speel de titel af en open dit venster om hem toe te voegen; titels die al regels hebben staan er ook in."
 
 msgctxt "#44063"
-msgid "No titles with auto-skip saved yet."
-msgstr "Nog geen titels met autoskip opgeslagen."
+msgid "No title rules saved yet. Open this window while a show or film from your library plays to add one."
+msgstr "Nog geen titelregels opgeslagen. Open dit venster terwijl een serie of film uit je bibliotheek speelt om er een toe te voegen."
 
 msgctxt "#44064"
-msgid "Select a title to remove its auto-skip rules."
-msgstr "Selecteer een titel om de autoskip-regels ervan te verwijderen."
+msgid "Select a title to change its rules."
+msgstr "Kies een titel om de regels te wijzigen."
 
 msgctxt "#44065"
-msgid "Remove auto-skip for %s?"
-msgstr "Autoskip voor %s verwijderen?"
+msgid "Remove the rules for %s?"
+msgstr "Regels voor %s verwijderen?"
 
 msgctxt "#44066"
-msgid "This deletes the saved auto-skip rules for this title so Skippy will ask again."
-msgstr "Dit verwijdert de opgeslagen autoskip-regels voor deze titel zodat Skippy opnieuw kan vragen."
+msgid "Your general settings then apply to this title again."
+msgstr "Je algemene instellingen gelden dan weer voor deze titel."
 
 msgctxt "#44067"
-msgid "Removed auto-skip for %s"
-msgstr "Autoskip voor %s verwijderd"
+msgid "Removed the rules for %s"
+msgstr "Regels voor %s verwijderd"
 
 msgctxt "#44068"
-msgid "Could not remove that title entry."
-msgstr "Die titelvermelding kon niet worden verwijderd."
+msgid "Could not change the rules for that title."
+msgstr "De regels voor die titel konden niet worden gewijzigd."
 
 msgctxt "#44070"
 msgid "Delete"
@@ -4966,3 +4966,227 @@ msgstr "Chapters XML"
 msgctxt "#48401"
 msgid "EDL"
 msgstr "EDL"
+
+msgctxt "#49319"
+msgid "Also look on AniSkip (anime)"
+msgstr "Ook zoeken op AniSkip (anime)"
+
+msgctxt "#49320"
+msgid "For anime, AniSkip fills in the openings, endings and recaps that TheIntroDB and IntroDB.app do not have. To find the episode, the show's TVDB or TMDB id goes to arm.haglund.dev and, for some shows, its MyAnimeList id to api.ani.zip. Works only while online segment lookup is on."
+msgstr "Bij anime vult AniSkip de openings, endings en samenvattingen aan die TheIntroDB en IntroDB.app niet hebben. Om de aflevering te vinden gaat het TVDB- of TMDB-id van de serie naar arm.haglund.dev en bij sommige series het MyAnimeList-id naar api.ani.zip. Werkt alleen als online segmenten opzoeken aan staat."
+
+msgctxt "#49321"
+msgid "As in Segment types (%s)"
+msgstr "Zoals in Segmenttypen (%s)"
+
+msgctxt "#49322"
+msgid "Playing now: %s"
+msgstr "Speelt nu: %s"
+
+msgctxt "#49323"
+msgid "Choose what Skippy does with each segment type in this title."
+msgstr "Kies wat Skippy bij deze titel met elk segmenttype doet."
+
+msgctxt "#49324"
+msgid "Remove all rules for this title"
+msgstr "Alle regels voor deze titel verwijderen"
+
+msgctxt "#49325"
+msgid "Rules: %s"
+msgstr "Regels: %s"
+
+msgctxt "#49326"
+msgid "Offer to move a time to a nearby cut"
+msgstr "Aanbieden om een tijd naar een las in de buurt te zetten"
+
+msgctxt "#49327"
+msgid "After you set a start or end, Skippy looks a few seconds round it for a black picture or a quiet moment where the picture changes. When there is one, it asks whether to move the time there; nothing moves without your OK. It reads the video's file, so not for streams, and it needs ffmpeg: on CoreELEC and LibreELEC the add-on FFmpeg Tools."
+msgstr "Nadat je een begin of einde hebt gezet, zoekt Skippy er een paar seconden omheen naar een zwart beeld of een stil moment waarop het beeld wisselt. Is dat er, dan vraagt hij of de tijd daarheen moet; er verschuift niets zonder jouw OK. Hij leest het bestand van de video, dus geen streams, en heeft ffmpeg nodig: op CoreELEC en LibreELEC de add-on FFmpeg Tools."
+
+msgctxt "#49328"
+msgid "Start set at %s. Looking for a cut…"
+msgstr "Begin gezet op %s. Zoekt een las…"
+
+msgctxt "#49329"
+msgid "End set at %s. Looking for a cut…"
+msgstr "Einde gezet op %s. Zoekt een las…"
+
+msgctxt "#49330"
+msgid "Cut %s s earlier, at %s"
+msgstr "Las %s s eerder, op %s"
+
+msgctxt "#49331"
+msgid "Cut %s s later, at %s"
+msgstr "Las %s s later, op %s"
+
+msgctxt "#49332"
+msgid "Black and quiet."
+msgstr "Zwart en stil."
+
+msgctxt "#49333"
+msgid "Black picture."
+msgstr "Zwart beeld."
+
+msgctxt "#49334"
+msgid "Quiet, and a new picture."
+msgstr "Stil, en een nieuw beeld."
+
+msgctxt "#49335"
+msgid "The %s now starts at %s."
+msgstr "%s begint nu op %s."
+
+msgctxt "#49336"
+msgid "The %s now ends at %s."
+msgstr "%s eindigt nu op %s."
+
+msgctxt "#49337"
+msgid "The marked start is at %s."
+msgstr "Het gemarkeerde begin staat op %s."
+
+msgctxt "#49338"
+msgid "The marked end is at %s."
+msgstr "Het gemarkeerde einde staat op %s."
+
+msgctxt "#49339"
+msgid "The split is at %s now."
+msgstr "De splitsing staat nu op %s."
+
+msgctxt "#49340"
+msgid "Split at %s. Looking for a cut…"
+msgstr "Gesplitst op %s. Zoekt een las…"
+
+msgctxt "#49341"
+msgid "Move to %s"
+msgstr "Naar %s"
+
+msgctxt "#49342"
+msgid "Keep %s"
+msgstr "Houd %s"
+
+msgctxt "#49343"
+msgid "[B]OK[/B]  moves it there      [B]Back[/B]  keeps your time"
+msgstr "[B]OK[/B]  zet de tijd daar      [B]Terug[/B]  houdt jouw tijd"
+
+msgctxt "#49344"
+msgid "Cuts need the add-on FFmpeg Tools"
+msgstr "Lassen zoeken vraagt de add-on FFmpeg Tools"
+
+msgctxt "#49345"
+msgid "CoreELEC and LibreELEC have it in their own add-on repository."
+msgstr "CoreELEC en LibreELEC hebben die in hun eigen add-on-repository."
+
+msgctxt "#49346"
+msgid "After a show's last episode"
+msgstr "Na de laatste aflevering van een serie"
+
+msgctxt "#49347"
+msgid "When the last episode of a show in your library ends, say so, let you rate the show when it has ended, and offer the next episode of another show you are in the middle of. Nothing starts by itself."
+msgstr "Als de laatste aflevering van een serie in je bibliotheek eindigt: het zeggen, je de serie laten beoordelen als die is afgelopen, en de volgende aflevering aanbieden van een andere serie waar je middenin zit. Er begint niets vanzelf."
+
+msgctxt "#49348"
+msgid "You've finished %s"
+msgstr "Je hebt %s uitgekeken"
+
+msgctxt "#49349"
+msgid "You're up to date with %s"
+msgstr "Je bent bij met %s"
+
+msgctxt "#49350"
+msgid "That was the last episode of %s in your library"
+msgstr "Dat was de laatste aflevering van %s in je bibliotheek"
+
+msgctxt "#49351"
+msgid "Finished"
+msgstr "Uitgekeken"
+
+msgctxt "#49352"
+msgid "Up to date"
+msgstr "Bij"
+
+msgctxt "#49353"
+msgid "Last episode"
+msgstr "Laatste aflevering"
+
+msgctxt "#49354"
+msgid "How was it?"
+msgstr "Hoe was het?"
+
+msgctxt "#49355"
+msgid "Continue watching"
+msgstr "Verder kijken"
+
+msgctxt "#49356"
+msgid "Ends in %s"
+msgstr "Eindigt over %s"
+
+msgctxt "#49357"
+msgid "Preview: after a show's last episode"
+msgstr "Voorbeeld: na de laatste aflevering van een serie"
+
+msgctxt "#49358"
+msgid "Shows that popup as it would look now, with a show from your library that you have watched to the end. Stars given here are not saved."
+msgstr "Toont het venster zoals het er nu uit zou zien, met een serie uit je bibliotheek die je hebt uitgekeken. Sterren die je hier geeft, worden niet bewaard."
+
+msgctxt "#49359"
+msgid "While subtitles are switched on, a dialog at the bottom of the screen stands higher, so that it does not cover them. It looks once, when the dialog opens. The preview always shows the raised place."
+msgstr "Zolang ondertiteling aanstaat, staat een venster onder aan het scherm hoger, zodat het de ondertitels niet bedekt. Er wordt één keer gekeken, wanneer het venster opent. Het voorbeeld toont altijd de hogere plek."
+
+msgctxt "#49360"
+msgid "Applies to a dialog at the bottom of the screen: see Position."
+msgstr "Geldt voor een venster onder aan het scherm: zie Positie."
+
+msgctxt "#49361"
+msgid "From"
+msgstr "Van"
+
+msgctxt "#49362"
+msgid "To"
+msgstr "Tot"
+
+msgctxt "#49363"
+msgid "Length"
+msgstr "Duur"
+
+msgctxt "#49364"
+msgid "Season"
+msgstr "Seizoen"
+
+msgctxt "#49365"
+msgid "Episode"
+msgstr "Aflevering"
+
+msgctxt "#49366"
+msgid "Starts"
+msgstr "Begint"
+
+msgctxt "#49367"
+msgid "Title"
+msgstr "Titel"
+
+msgctxt "#49368"
+msgid "Now"
+msgstr "Nu"
+
+msgctxt "#49369"
+msgid "Season %d, episode %d"
+msgstr "Seizoen %d, aflevering %d"
+
+msgctxt "#49370"
+msgid "OK plays it"
+msgstr "OK speelt hem af"
+
+msgctxt "#49371"
+msgid "Next in %s"
+msgstr "Volgende over %s"
+
+msgctxt "#49372"
+msgid "Starting now"
+msgstr "Begint nu"
+
+msgctxt "#49373"
+msgid "in %s"
+msgstr "over %s"
+
+msgctxt "#49374"
+msgid "Undo"
+msgstr "Ongedaan maken"

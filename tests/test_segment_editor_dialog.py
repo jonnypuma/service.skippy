@@ -33,6 +33,9 @@ class _EditorTest(unittest.TestCase):
         patcher = patch.object(self.m, "set_editor_modal_open")
         self.modal_flag = patcher.start()
         self.addCleanup(patcher.stop)
+        looks = patch("segment_editor_cuts.CutOffer.time_set")  # the search has its own tests (test_segment_editor_cuts.py)
+        self.time_set = looks.start()
+        self.addCleanup(looks.stop)
 
     def seg(self, start, end, label="intro", source="edl", action_type=None):
         return self.m.SegmentItem(start, end, label, source=source, action_type=action_type)

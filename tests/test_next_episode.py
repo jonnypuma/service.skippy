@@ -257,6 +257,7 @@ class FindLibrarySuccessorTests(unittest.TestCase):
                 "logo": "",
                 "tvshowid": 4,
                 "plot": "",
+                "runtime": None,
             },
         )
         self.assertEqual(rpc.params_for("VideoLibrary.GetEpisodes")[0]["tvshowid"], 4)
@@ -1484,6 +1485,8 @@ class SettingsDefinitionTests(unittest.TestCase):
             "next_episode_hide_skip_dialogs": ("true", "1"),
             "next_episode_mark_watched": ("true", "1"),
             "next_episode_movies": ("true", "1"),
+            "next_episode_show_end": ("true", "0"),
+            "settings_action_show_end_preview": (None, "0"),
             "next_episode_skip_watched": ("false", "2"),
             "next_episode_resume": ("true", "2"),
             "next_episode_use_provider_data": ("true", "2"),
@@ -1515,7 +1518,7 @@ class SettingsDefinitionTests(unittest.TestCase):
             "next_canvas_overlay": ("Auto", "3"),
             "next_canvas_overlay_gradient": ("false", "3"),
             "next_canvas_gradient": ("Auto", "3"),
-            "next_canvas_appear": ("Fade", "3"),
+            "next_canvas_appear": ("Auto", "3"),
             "next_canvas_leave": ("Fade", "3"),
             "next_canvas_pulse": ("false", "3"),
             "next_canvas_text_shadow": ("Mild", "3"),

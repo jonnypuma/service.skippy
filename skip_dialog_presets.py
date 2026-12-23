@@ -851,7 +851,7 @@ DESIGN_DEFAULTS = {
 # Skip, the two switches, the card's opacity and so on. Left out: the style (Custom / Native) and Kodi's own dialog,
 # where the dialog sits, and skipping overlapping segments (behaviour of the segments, not of the dialog).
 _WHOLE_SKIP = {"skip_dialog_type", "skip_dialog_position", "minimal_skip_dialog_position", "skip_canvas_place",
-               "skip_overlapping_segments"}
+               "skip_canvas_subtitles", "skip_overlapping_segments"}
 
 
 def whole_defaults() -> dict:

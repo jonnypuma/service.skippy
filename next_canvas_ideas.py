@@ -429,8 +429,10 @@ def count_full(look, texts, options):
     h = 230.0
     close_w = nc._cancel_width(look, texts, options) if options.close else 0.0
     play_w = max(200.0, nc._play_width(look, texts, options))
-    width = max(_count_room(texts, h), play_w + (close_w + look["gap"] if options.close else 0), 520.0)
-    _text(ops, (0, 0, width, 40), cv._caps("%s %s" % (texts.title, texts.starts_short.lower()), look), 30, (255, 255, 255, 215),
+    line = cv._caps("%s %s" % (texts.title, texts.starts_short.lower()), look)
+    width = max(_count_room(texts, h), play_w + (close_w + look["gap"] if options.close else 0), 520.0,
+                min(1100.0, cv.estimate(line, 30, True) + 12))
+    _text(ops, (0, 0, width, 40), line, 30, (255, 255, 255, 215),
           bold=True, align="r", shadow=True, key="title")
     si.digits(ops, width, 48.0, h, _count_value(texts), WHITE, key="secs_digits")
     y = 48 + h + 22

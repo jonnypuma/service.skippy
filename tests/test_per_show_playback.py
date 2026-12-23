@@ -44,20 +44,36 @@ class _PerShowTest(unittest.TestCase):
 
 
 class ApplyTests(_PerShowTest):
-    def test_a_saved_choice_turns_ask_into_auto(self):
-        key = per_show.override_key_for_identity(self.identity)
-        self.saved[(key, "intro")] = per_show.MODE_AUTO
-        self.assertEqual(per_show.apply_per_show_override(self.monitor, None, "/v.mkv", "intro", "ask"), "auto")
-        self.assertEqual(per_show.apply_per_show_override(self.monitor, None, "/v.mkv", "recap", "ask"), "ask")
+    def behavior(self, general, label="intro", kind="movie"):
+        return per_show.behavior_for_title(self.monitor, None, "/v.mkv", kind, label, general)
 
-    def test_other_modes_and_a_declined_choice_stay_as_they_are(self):
+    def test_a_saved_rule_beats_the_general_setting(self):
+        key = per_show.override_key_for_identity(self.identity)
+        for rule in (per_show.MODE_AUTO, per_show.MODE_ASK, per_show.MODE_NEVER):
+            self.saved[(key, "intro")] = rule
+            for general in ("auto", "ask", "never"):
+                self.assertEqual(self.behavior(general), rule)
+                self.assertEqual(self.behavior(general, "recap"), general)
+
+    def test_not_now_is_no_rule(self):
         key = per_show.override_key_for_identity(self.identity)
         self.saved[(key, "intro")] = per_show.MODE_DECLINED
-        self.assertEqual(per_show.apply_per_show_override(self.monitor, None, "/v.mkv", "intro", "ask"), "ask")
-        self.saved[(key, "intro")] = per_show.MODE_AUTO
-        self.assertEqual(per_show.apply_per_show_override(self.monitor, None, "/v.mkv", "intro", "never"), "never")
+        for general in ("auto", "ask", "never"):
+            self.assertEqual(self.behavior(general), general)
+
+    def test_rules_count_with_the_question_turned_off(self):
+        key = per_show.override_key_for_identity(self.identity)
+        self.saved[(key, "intro")] = per_show.MODE_NEVER
         self.enabled = False
-        self.assertEqual(per_show.apply_per_show_override(self.monitor, None, "/v.mkv", "intro", "ask"), "ask")
+        self.assertEqual(self.behavior("auto"), "never")
+
+    def test_binge_mode_leaves_ask_and_never_alone(self):
+        key = per_show.override_key_for_identity(self.identity)
+        with patch.object(per_show, "apply_binge_mode", lambda *a: "auto"):
+            self.assertEqual(self.behavior("ask", kind="episode"), "auto")
+            for rule in (per_show.MODE_ASK, per_show.MODE_NEVER):
+                self.saved[(key, "intro")] = rule
+                self.assertEqual(self.behavior("auto", kind="episode"), rule)
 
     def test_the_title_is_looked_up_once_per_video(self):
         for _ in range(3):
@@ -70,7 +86,7 @@ class ApplyTests(_PerShowTest):
     def test_a_title_without_ids_has_no_choice(self):
         self.identity = {"type": "episode", "tmdb_id": None, "imdb_id": None, "title": "Home video"}
         self.assertEqual(per_show.playback_override_identity(self.monitor, "/v.mkv"), (None, "Home video"))
-        self.assertEqual(per_show.apply_per_show_override(self.monitor, None, "/v.mkv", "intro", "ask"), "ask")
+        self.assertEqual(self.behavior("ask"), "ask")
 
 
 class PromptTests(_PerShowTest):

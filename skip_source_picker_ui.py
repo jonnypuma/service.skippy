@@ -20,7 +20,7 @@ SEEK_TARGETS = {
     ID_ONLINE_START: ("online", "start"),
     ID_ONLINE_END: ("online", "end"),
 }
-_SOURCE_NAMES = {"theintrodb": "TheIntroDB", "introdb": "IntroDB.app"}
+_SOURCE_NAMES = {"theintrodb": "TheIntroDB", "introdb": "IntroDB.app", "aniskip": "AniSkip"}
 
 
 def format_time(seconds) -> str:

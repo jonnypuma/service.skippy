@@ -188,6 +188,10 @@ def _remote_cooldown_bucket(source_name):
         return "theintrodb"
     if source_name == "IntroDB.app":
         return "introdb"
+    if source_name == "AniSkip":
+        return "aniskip"
+    if source_name == "Anime ids":
+        return "anime_ids"
     return "other"
 
 

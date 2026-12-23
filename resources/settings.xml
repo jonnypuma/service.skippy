@@ -358,6 +358,10 @@
                             <option label="Big count">Count</option>
                             <option label="Edge line">Edge</option>
                             <option label="Poster card">Poster</option>
+                            <option label="Island">Island</option>
+                            <option label="Film leader">Leader</option>
+                            <option label="Ticket">Ticket</option>
+                            <option label="Frame">Frame</option>
                         </options>
                         <allowempty>true</allowempty>
                     </constraints>
@@ -426,9 +430,10 @@
                 </setting>
                 <setting id="skip_layout_appear" type="string" label="49059" help="49060">
                     <visible>false</visible><level>1</level>
-                    <default>Fade</default>
+                    <default>Auto</default>
                     <constraints>
                         <options>
+                            <option label="49085">Auto</option>
                             <option label="49061">Fade</option>
                             <option label="49062">Rise</option>
                             <option label="49063">Pop</option>
@@ -500,6 +505,11 @@
                     <control type="toggle"></control>
                 </setting>
                 <setting id="skip_canvas_scene" type="boolean" label="49289" help="49290">
+                    <visible>false</visible><level>1</level>
+                    <default>false</default>
+                    <control type="toggle"></control>
+                </setting>
+                <setting id="skip_canvas_subtitles" type="boolean" label="49209" help="49359">
                     <visible>false</visible><level>1</level>
                     <default>false</default>
                     <control type="toggle"></control>
@@ -1189,6 +1199,24 @@
                         <dependency type="visible" setting="next_episode_enabled">true</dependency>
                     </dependencies>
                 </setting>
+                <setting id="next_episode_show_end" type="boolean" label="49346" help="49347">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"></control>
+                    <dependencies>
+                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
+                    </dependencies>
+                </setting>
+                <setting id="settings_action_show_end_preview" type="action" label="49357" help="49358">
+                    <level>0</level>
+                    <control type="button" format="action">
+                        <data>RunScript(service.skippy,show_end_preview)</data>
+                    </control>
+                    <dependencies>
+                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
+                        <dependency type="visible" setting="next_episode_show_end">true</dependency>
+                    </dependencies>
+                </setting>
                 <setting id="next_episode_skip_watched" type="boolean" label="47011" help="47012">
                     <level>2</level>
                     <default>false</default>
@@ -1233,6 +1261,13 @@
                             <option label="Season map">SeasonMap</option>
                             <option label="Logo card">Logo</option>
                             <option label="Big count">BigCount</option>
+                            <option label="Island">Island</option>
+                            <option label="Film leader">Leader</option>
+                            <option label="Ticket">Ticket</option>
+                            <option label="Frame">Frame</option>
+                            <option label="Title card">TitleCard</option>
+                            <option label="Departure board">Board</option>
+                            <option label="Page corner">Page</option>
                         </options>
                         <allowempty>true</allowempty>
                     </constraints>
@@ -1399,7 +1434,7 @@
                 <setting id="next_canvas_appear" type="string" label="49041" help="49042">
                     <visible>false</visible>
                     <level>3</level>
-                    <default>Fade</default>
+                    <default>Auto</default>
                     <constraints>
                         <allowempty>true</allowempty>
                     </constraints>
@@ -2119,6 +2154,14 @@
                     </constraints>
                     <control type="spinner" format="string"></control>
                 </setting>
+                <setting id="tv_use_aniskip" type="boolean" label="49319" help="49320">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle"></control>
+                    <dependencies>
+                        <dependency type="enable" setting="tv_use_online_segment_lookup">true</dependency>
+                    </dependencies>
+                </setting>
                 <setting id="tv_segment_source_priority" type="string" label="32030" help="32063">
                     <level>0</level>
                     <default>LocalFirst</default>
@@ -2457,6 +2500,14 @@
                     </dependencies>
                 </setting>
                 <setting id="segment_editor_small_video" type="boolean" label="49237" help="49238">
+                    <level>1</level>
+                    <default>true</default>
+                    <control type="toggle"></control>
+                    <dependencies>
+                        <dependency type="visible" setting="segment_editor_enabled">true</dependency>
+                    </dependencies>
+                </setting>
+                <setting id="segment_editor_offer_cut" type="boolean" label="49326" help="49327">
                     <level>1</level>
                     <default>true</default>
                     <control type="toggle"></control>

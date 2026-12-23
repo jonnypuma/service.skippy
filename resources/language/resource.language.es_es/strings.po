@@ -1956,40 +1956,40 @@ msgid "Warning: overlaps existing %s entries. "
 msgstr "Aviso: se solapa con entradas existentes %s. "
 
 msgctxt "#44060"
-msgid "Title autoskip"
-msgstr "Omisión automática por título"
+msgid "Title rules"
+msgstr "Reglas por título"
 
 msgctxt "#44061"
-msgid "Manage saved auto-skips"
-msgstr "Gestionar omisiones automáticas guardadas"
+msgid "Manage title rules"
+msgstr "Gestionar reglas por título"
 
 msgctxt "#44062"
-msgid "Show every show or movie that has a saved auto-skip rule. Select a title to delete that entry if you changed your mind."
-msgstr "Muestra cada serie o película con una regla de omisión automática guardada. Selecciona un título para borrar esa entrada si has cambiado de opinión."
+msgid "Choose for one show or film whether a segment type is skipped automatically, asked about or never skipped, whatever Segment types says. Play the title and open this window to add it; the titles that already have rules are listed too."
+msgstr "Elige para una serie o película concreta si un tipo de segmento se omite automáticamente, se pregunta o no se omite nunca, diga lo que diga Tipos de segmento. Reproduce el título y abre esta ventana para añadirlo; también aparecen los títulos que ya tienen reglas."
 
 msgctxt "#44063"
-msgid "No titles with auto-skip saved yet."
-msgstr "Todavía no hay títulos con omisión automática guardada."
+msgid "No title rules saved yet. Open this window while a show or film from your library plays to add one."
+msgstr "Aún no hay reglas por título. Abre esta ventana mientras se reproduce una serie o película de tu biblioteca para añadir una."
 
 msgctxt "#44064"
-msgid "Select a title to remove its auto-skip rules."
-msgstr "Selecciona un título para quitar sus reglas de omisión automática."
+msgid "Select a title to change its rules."
+msgstr "Selecciona un título para cambiar sus reglas."
 
 msgctxt "#44065"
-msgid "Remove auto-skip for %s?"
-msgstr "¿Quitar la omisión automática de %s?"
+msgid "Remove the rules for %s?"
+msgstr "¿Quitar las reglas de %s?"
 
 msgctxt "#44066"
-msgid "This deletes the saved auto-skip rules for this title so Skippy will ask again."
-msgstr "Esto borra las reglas de omisión automática guardadas para este título para que Skippy vuelva a preguntar."
+msgid "Your general settings then apply to this title again."
+msgstr "Tus ajustes generales volverán a aplicarse a este título."
 
 msgctxt "#44067"
-msgid "Removed auto-skip for %s"
-msgstr "Omisión automática eliminada para %s"
+msgid "Removed the rules for %s"
+msgstr "Reglas de %s eliminadas"
 
 msgctxt "#44068"
-msgid "Could not remove that title entry."
-msgstr "No se pudo eliminar esa entrada de título."
+msgid "Could not change the rules for that title."
+msgstr "No se pudieron cambiar las reglas de ese título."
 
 msgctxt "#44070"
 msgid "Delete"
@@ -4966,3 +4966,227 @@ msgstr "Chapters XML"
 msgctxt "#48401"
 msgid "EDL"
 msgstr "EDL"
+
+msgctxt "#49319"
+msgid "Also look on AniSkip (anime)"
+msgstr "Buscar también en AniSkip (anime)"
+
+msgctxt "#49320"
+msgid "For anime, AniSkip fills in the openings, endings and recaps that TheIntroDB and IntroDB.app do not have. To find the episode, the show's TVDB or TMDB id goes to arm.haglund.dev and, for some shows, its MyAnimeList id to api.ani.zip. Works only while online segment lookup is on."
+msgstr "Para el anime, AniSkip completa los openings, endings y resúmenes que no tienen TheIntroDB ni IntroDB.app. Para encontrar el episodio, el id de TVDB o TMDB de la serie se envía a arm.haglund.dev y, en algunas series, su id de MyAnimeList a api.ani.zip. Solo funciona con la búsqueda de segmentos en línea activada."
+
+msgctxt "#49321"
+msgid "As in Segment types (%s)"
+msgstr "Como en Tipos de segmento (%s)"
+
+msgctxt "#49322"
+msgid "Playing now: %s"
+msgstr "Reproduciendo: %s"
+
+msgctxt "#49323"
+msgid "Choose what Skippy does with each segment type in this title."
+msgstr "Elige qué hace Skippy con cada tipo de segmento en este título."
+
+msgctxt "#49324"
+msgid "Remove all rules for this title"
+msgstr "Quitar todas las reglas de este título"
+
+msgctxt "#49325"
+msgid "Rules: %s"
+msgstr "Reglas: %s"
+
+msgctxt "#49326"
+msgid "Offer to move a time to a nearby cut"
+msgstr "Ofrecer mover un tiempo a un corte cercano"
+
+msgctxt "#49327"
+msgid "After you set a start or end, Skippy looks a few seconds round it for a black picture or a quiet moment where the picture changes. When there is one, it asks whether to move the time there; nothing moves without your OK. It reads the video's file, so not for streams, and it needs ffmpeg: on CoreELEC and LibreELEC the add-on FFmpeg Tools."
+msgstr "Después de fijar un inicio o un final, Skippy busca unos segundos alrededor una imagen negra o un momento de silencio en el que cambia la imagen. Si lo hay, pregunta si mover el tiempo allí; nada se mueve sin tu OK. Lee el archivo del vídeo, así que no sirve para streams, y necesita ffmpeg: en CoreELEC y LibreELEC, el add-on FFmpeg Tools."
+
+msgctxt "#49328"
+msgid "Start set at %s. Looking for a cut…"
+msgstr "Inicio fijado en %s. Buscando un corte…"
+
+msgctxt "#49329"
+msgid "End set at %s. Looking for a cut…"
+msgstr "Final fijado en %s. Buscando un corte…"
+
+msgctxt "#49330"
+msgid "Cut %s s earlier, at %s"
+msgstr "Corte %s s antes, en %s"
+
+msgctxt "#49331"
+msgid "Cut %s s later, at %s"
+msgstr "Corte %s s después, en %s"
+
+msgctxt "#49332"
+msgid "Black and quiet."
+msgstr "Negro y en silencio."
+
+msgctxt "#49333"
+msgid "Black picture."
+msgstr "Imagen negra."
+
+msgctxt "#49334"
+msgid "Quiet, and a new picture."
+msgstr "Silencio y una imagen nueva."
+
+msgctxt "#49335"
+msgid "The %s now starts at %s."
+msgstr "%s empieza ahora en %s."
+
+msgctxt "#49336"
+msgid "The %s now ends at %s."
+msgstr "%s termina ahora en %s."
+
+msgctxt "#49337"
+msgid "The marked start is at %s."
+msgstr "El inicio marcado está en %s."
+
+msgctxt "#49338"
+msgid "The marked end is at %s."
+msgstr "El final marcado está en %s."
+
+msgctxt "#49339"
+msgid "The split is at %s now."
+msgstr "La división está ahora en %s."
+
+msgctxt "#49340"
+msgid "Split at %s. Looking for a cut…"
+msgstr "Dividido en %s. Buscando un corte…"
+
+msgctxt "#49341"
+msgid "Move to %s"
+msgstr "Mover a %s"
+
+msgctxt "#49342"
+msgid "Keep %s"
+msgstr "Dejar %s"
+
+msgctxt "#49343"
+msgid "[B]OK[/B]  moves it there      [B]Back[/B]  keeps your time"
+msgstr "[B]OK[/B]  lo mueve allí      [B]Atrás[/B]  deja tu tiempo"
+
+msgctxt "#49344"
+msgid "Cuts need the add-on FFmpeg Tools"
+msgstr "Los cortes necesitan el add-on FFmpeg Tools"
+
+msgctxt "#49345"
+msgid "CoreELEC and LibreELEC have it in their own add-on repository."
+msgstr "CoreELEC y LibreELEC lo tienen en su propio repositorio de add-ons."
+
+msgctxt "#49346"
+msgid "After a show's last episode"
+msgstr "Tras el último episodio de una serie"
+
+msgctxt "#49347"
+msgid "When the last episode of a show in your library ends, say so, let you rate the show when it has ended, and offer the next episode of another show you are in the middle of. Nothing starts by itself."
+msgstr "Cuando termina el último episodio de una serie de tu biblioteca: lo dice, te deja puntuar la serie si ya ha terminado y ofrece el siguiente episodio de otra serie que tienes a medias. Nada empieza solo."
+
+msgctxt "#49348"
+msgid "You've finished %s"
+msgstr "Has terminado %s"
+
+msgctxt "#49349"
+msgid "You're up to date with %s"
+msgstr "Estás al día con %s"
+
+msgctxt "#49350"
+msgid "That was the last episode of %s in your library"
+msgstr "Era el último episodio de %s en tu biblioteca"
+
+msgctxt "#49351"
+msgid "Finished"
+msgstr "Terminada"
+
+msgctxt "#49352"
+msgid "Up to date"
+msgstr "Al día"
+
+msgctxt "#49353"
+msgid "Last episode"
+msgstr "Último episodio"
+
+msgctxt "#49354"
+msgid "How was it?"
+msgstr "¿Qué te ha parecido?"
+
+msgctxt "#49355"
+msgid "Continue watching"
+msgstr "Seguir viendo"
+
+msgctxt "#49356"
+msgid "Ends in %s"
+msgstr "Termina en %s"
+
+msgctxt "#49357"
+msgid "Preview: after a show's last episode"
+msgstr "Vista previa: tras el último episodio de una serie"
+
+msgctxt "#49358"
+msgid "Shows that popup as it would look now, with a show from your library that you have watched to the end. Stars given here are not saved."
+msgstr "Muestra la ventana como se vería ahora, con una serie de tu biblioteca que has visto hasta el final. Las estrellas que des aquí no se guardan."
+
+msgctxt "#49359"
+msgid "While subtitles are switched on, a dialog at the bottom of the screen stands higher, so that it does not cover them. It looks once, when the dialog opens. The preview always shows the raised place."
+msgstr "Mientras los subtítulos estén activados, un diálogo en la parte inferior de la pantalla se coloca más arriba para no taparlos. Se comprueba una vez, al abrirse el diálogo. La vista previa muestra siempre el lugar elevado."
+
+msgctxt "#49360"
+msgid "Applies to a dialog at the bottom of the screen: see Position."
+msgstr "Se aplica a un diálogo en la parte inferior de la pantalla: véase Posición."
+
+msgctxt "#49361"
+msgid "From"
+msgstr "Desde"
+
+msgctxt "#49362"
+msgid "To"
+msgstr "Hasta"
+
+msgctxt "#49363"
+msgid "Length"
+msgstr "Duración"
+
+msgctxt "#49364"
+msgid "Season"
+msgstr "Temporada"
+
+msgctxt "#49365"
+msgid "Episode"
+msgstr "Episodio"
+
+msgctxt "#49366"
+msgid "Starts"
+msgstr "Empieza"
+
+msgctxt "#49367"
+msgid "Title"
+msgstr "Título"
+
+msgctxt "#49368"
+msgid "Now"
+msgstr "Ahora"
+
+msgctxt "#49369"
+msgid "Season %d, episode %d"
+msgstr "Temporada %d, episodio %d"
+
+msgctxt "#49370"
+msgid "OK plays it"
+msgstr "OK lo reproduce"
+
+msgctxt "#49371"
+msgid "Next in %s"
+msgstr "Siguiente en %s"
+
+msgctxt "#49372"
+msgid "Starting now"
+msgstr "Empieza ahora"
+
+msgctxt "#49373"
+msgid "in %s"
+msgstr "en %s"
+
+msgctxt "#49374"
+msgid "Undo"
+msgstr "Deshacer"

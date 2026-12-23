@@ -39,7 +39,8 @@ OVERLAY_NAMES = (
     ("Glow", 49058, "Corner glow"),  # a round shade from the corner, no edge anywhere
 )
 OVERLAYS = tuple(row[0] for row in OVERLAY_NAMES)
-APPEAR_NAMES = (("Fade", 49061, "Fade"), ("Rise", 49062, "Rise"), ("Pop", 49063, "Pop"), ("Slide", 49064, "Slide in"))
+# Auto: most designs fade in; the Island grows out of a dot, the Page corner lifts (skip_canvas.appear_of)
+APPEAR_NAMES = (("Auto", 49085, "The design's own"), ("Fade", 49061, "Fade"), ("Rise", 49062, "Rise"), ("Pop", 49063, "Pop"), ("Slide", 49064, "Slide in"))
 APPEARS = tuple(row[0] for row in APPEAR_NAMES)
 LEAVE_NAMES = (("Fade", 49061, "Fade"), ("Drop", 49067, "Drop"), ("Shrink", 49068, "Shrink"))
 LEAVES = tuple(row[0] for row in LEAVE_NAMES)
@@ -77,6 +78,10 @@ LAYOUT_NAMES = (
     ("Count", "Big count"),
     ("Edge", "Edge line"),
     ("Poster", "Poster card"),
+    ("Island", "Island"),  # skip_canvas_round7, as the three below
+    ("Leader", "Film leader"),
+    ("Ticket", "Ticket"),
+    ("Frame", "Frame"),
 )
 LAYOUTS = tuple(stored for stored, _name in LAYOUT_NAMES)
 NEW_LAYOUTS = LAYOUTS[1:]
@@ -233,8 +238,20 @@ _ALL = _ALL + (
 # measures with everything shown. They are not in ``all_layouts()``, which lists the skin files.
 CANVAS_XML = "SkipCanvas.xml"
 CANVAS_LAYOUTS = ("Stack", "Slab", "Dial", "Band", "Float", "Split", "Timeline", "Rail", "Landing", "Filmstrip",
-                  "Letterbox", "Caption", "Map", "Logo", "Count", "Edge", "Poster")
+                  "Letterbox", "Caption", "Map", "Logo", "Count", "Edge", "Poster", "Island", "Leader", "Ticket", "Frame")
 _CANVAS = (
+    Layout("Island", SIZE_FULL, 557, 88, ANCHOR_CENTER, PROGRESS_RING, (0, 0, 0, 0), canvas=True),
+    Layout("Island", SIZE_COMPACT, 313, 56, ANCHOR_CENTER, PROGRESS_RING, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Island", SIZE_MINIMAL, 200, 40, ANCHOR_CENTER, PROGRESS_RING, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Leader", SIZE_FULL, 400, 337, ANCHOR_CORNER, PROGRESS_RING, (0, 0, 0, 0), has_next_line=False, canvas=True),
+    Layout("Leader", SIZE_COMPACT, 290, 107, ANCHOR_CORNER, PROGRESS_RING, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Leader", SIZE_MINIMAL, 200, 64, ANCHOR_CORNER, PROGRESS_RING, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Ticket", SIZE_FULL, 527, 173, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, canvas=True),
+    Layout("Ticket", SIZE_COMPACT, 284, 85, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, canvas=True),
+    Layout("Ticket", SIZE_MINIMAL, 127, 64, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Frame", SIZE_FULL, 373, 69, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_next_line=False, canvas=True),
+    Layout("Frame", SIZE_COMPACT, 200, 48, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Frame", SIZE_MINIMAL, 133, 27, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
     # Poster card, drawn (8.36.3): it takes the place of its skin files, which stay for the preview copies
     Layout("Poster", SIZE_FULL, 520, 150, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), canvas=True),
     Layout("Poster", SIZE_COMPACT, 380, 72, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_next_line=False, canvas=True),
@@ -414,6 +431,8 @@ def overlay_box(layout, position, kind):
 def appear_value(layout, position, choice) -> str:
     """What the skin file reads for the way in: Slide becomes the side it comes from."""
     choice = normalize_appear(choice)
+    if choice == "Auto":
+        return "Fade"  # the layouts of a skin file have no way of their own
     if choice != "Slide":
         return choice
     ox, _oy = origin(layout, position)

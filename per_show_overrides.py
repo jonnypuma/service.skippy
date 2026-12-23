@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Per-title autoskip overrides ("always skip Intro for this show").
+"""Per-title skip rules ("always skip Intro for this show", "never skip it", "always ask").
 
 Overrides are stored under ``addon_data/service.skippy/show_overrides/`` in one JSON
 file per title, named after the title's TMDB id (IMDb id as fallback). Keying on the
@@ -18,7 +18,11 @@ OVERRIDES_DIRNAME = "show_overrides"
 SCHEMA = "skippy_show_overrides_v1"
 
 MODE_AUTO = "auto"
-MODE_DECLINED = "declined"
+MODE_ASK = "ask"
+MODE_NEVER = "never"
+MODE_DECLINED = "declined"  # "Not now" to the question: no rule, but do not ask again
+RULE_MODES = (MODE_AUTO, MODE_ASK, MODE_NEVER)
+MODES = RULE_MODES + (MODE_DECLINED,)
 
 # key -> (file stamp, overrides dict); the skip path reads this on every active
 # segment. The stamp makes a change made by another script (the Manage window,
@@ -121,7 +125,7 @@ def load_overrides(key: str) -> dict:
         raw = data.get("segments")
         if isinstance(raw, dict):
             for label, mode in raw.items():
-                if mode in (MODE_AUTO, MODE_DECLINED):
+                if mode in MODES:
                     segments[_canonical_override_key(label)] = mode
     _cache[key] = (stamp, segments)
     return segments
@@ -140,7 +144,7 @@ def lookup_override(key: str, segment_label) -> str | None:
 
 def save_override(key: str, segment_label, mode: str, title: str = "") -> bool:
     """Persist one title + segment type decision. Returns True when written."""
-    if not key or mode not in (MODE_AUTO, MODE_DECLINED):
+    if not key or mode not in MODES:
         return False
     path = _store_path(key)
     if not path:
@@ -171,6 +175,26 @@ def save_override(key: str, segment_label, mode: str, title: str = "") -> bool:
         "💾 Per-show override saved: %s → %s = %s"
         % (key, normalize_label(segment_label), mode)
     )
+    return True
+
+
+def clear_rule(key: str, segment_label) -> bool:
+    """Forget one title + segment type rule, so the general setting applies again."""
+    path = _store_path(key)
+    payload = read_json(path, default=None) if path else None
+    segments = payload.get("segments") if isinstance(payload, dict) else None
+    if not isinstance(segments, dict):
+        return False
+    target = _canonical_override_key(segment_label)
+    kept = {k: v for k, v in segments.items() if _canonical_override_key(k) != target}
+    if len(kept) == len(segments):
+        return False
+    payload["segments"] = kept
+    if not write_json(path, payload):
+        log("⚠️ Per-show override: could not write %s" % path)
+        return False
+    _cache.pop(key, None)
+    log("🗑️ Per-show rule removed: %s → %s" % (key, target))
     return True
 
 
@@ -218,8 +242,9 @@ def list_title_entries(*, auto_only: bool = True) -> list[dict]:
     """
     Saved per-title override rows for the manage UI.
 
-    Each item: ``key``, ``title``, ``path``, ``auto_labels``, ``declined_labels``.
-    When ``auto_only`` is True (default), only titles with at least one auto-skip remain.
+    Each item: ``key``, ``title``, ``path``, ``rules`` (``{type: auto, ask or never}``),
+    ``auto_labels``, ``declined_labels``. When ``auto_only`` is True (default), only
+    titles with at least one auto-skip remain.
     """
     entries = []
     for path in stored_override_files():
@@ -234,10 +259,13 @@ def list_title_entries(*, auto_only: bool = True) -> list[dict]:
             continue
         auto_labels = []
         declined_labels = []
+        rules = {}
         for label, mode in raw.items():
             normalized = _canonical_override_key(label)
             if not normalized:
                 continue
+            if mode in RULE_MODES:
+                rules[normalized] = mode
             if mode == MODE_AUTO:
                 auto_labels.append(normalized)
             elif mode == MODE_DECLINED:
@@ -251,6 +279,7 @@ def list_title_entries(*, auto_only: bool = True) -> list[dict]:
                 "key": key,
                 "title": _display_title_for_payload(key, payload),
                 "path": path,
+                "rules": rules,
                 "auto_labels": auto_labels,
                 "declined_labels": declined_labels,
             }
@@ -279,7 +308,7 @@ def export_all_overrides() -> dict[str, dict]:
             continue
         segments = {}
         for label, mode in raw.items():
-            if mode in (MODE_AUTO, MODE_DECLINED):
+            if mode in MODES:
                 normalized = _canonical_override_key(label)
                 if normalized:
                     segments[normalized] = mode
@@ -323,7 +352,7 @@ def merge_overrides_from_backup(incoming) -> tuple[int, int, int]:
             continue
         incoming_segments = {}
         for label, mode in raw_segments.items():
-            if mode in (MODE_AUTO, MODE_DECLINED):
+            if mode in MODES:
                 normalized = _canonical_override_key(label)
                 if normalized:
                     incoming_segments[normalized] = mode
@@ -337,7 +366,7 @@ def merge_overrides_from_backup(incoming) -> tuple[int, int, int]:
             segments = {}
         local_normalized = {}
         for label, mode in segments.items():
-            if mode in (MODE_AUTO, MODE_DECLINED):
+            if mode in MODES:
                 normalized = _canonical_override_key(label)
                 if normalized:
                     local_normalized[normalized] = mode

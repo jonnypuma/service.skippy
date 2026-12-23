@@ -164,6 +164,7 @@ class SkinFileTests(unittest.TestCase):
                 buttons = sorted(int(c.get("id")) for c in root.iter("control") if c.get("type") == "button")
                 # List and drawer has two more: its Look row (the dark overlay, the look of the panels)
                 extra = list(lay.LOOK_BUTTON_IDS) if name == lay.XML_FILES[lay.LAYOUT_SIDE] else []
+                extra += [lay.CUT_MOVE_ID, lay.CUT_KEEP_ID]  # the offer of a cut, seen only while it asks
                 self.assertEqual(buttons, sorted(list(ALL_BUTTONS) + extra), (res, name))
                 for cid in ("5000", "5001", "5008"):
                     self.assertIn(cid, found, (res, name))
@@ -332,6 +333,10 @@ class DialogTests(unittest.TestCase):
         d._update_timeline()
         d._update_playhead(5.0)
         d._update_timeline_selection()  # nothing to do, and nothing raised
+        with patch.object(d, "getControl", side_effect=AssertionError("Kodi logs an error for a control that is not there")) as asked:
+            d._update_playhead(6.0)
+            d._place_cut_mark(5.0)
+        asked.assert_not_called()
 
     def test_buttons_take_their_colours_from_the_window_look(self):
         d = self.editor("side", self.seg(0, 10))
