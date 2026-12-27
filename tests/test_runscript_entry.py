@@ -24,6 +24,7 @@ HANDLERS = {
     "install_keymap": ("keymap_utils", "install_marker_keymap"),
     "show_statistics": ("skippy_statistics_ui", "show_statistics_modal"),
     "show_diagnostics": ("skippy_diagnostics_ui", "show_diagnostics_modal"),
+    "check_sidecars": ("sidecar_check_ui", "show_sidecar_check"),
     "reset_statistics": ("skippy_statistics_ui", "confirm_and_reset_statistics"),
     "manage_show_overrides": ("per_show_overrides_ui", "show_manage_title_autoskip_modal"),
     "manage_next_episode_shows": ("next_episode_shows_ui", "show_manage_next_episode_shows_modal"),

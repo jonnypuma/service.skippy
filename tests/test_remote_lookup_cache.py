@@ -86,6 +86,27 @@ class RemoteOutroLabelTests(unittest.TestCase):
         self.assertEqual(credits.source, "introdb")
         self.assertEqual(credits.start_seconds, 500.0)
 
+    def test_an_outdated_episode_id_is_left_out_the_second_time(self):
+        import remote_lookup
+
+        context = {"type": "episode", "tvdb_id": 7, "tvdb_episode_id": 99, "season": 6, "episode": 21}
+        asked = []
+
+        def fetch(url, _name, extra_headers=None):
+            asked.append(url.split("?")[1])
+            return replies.pop(0)
+
+        answer = {"credits": [{"start_ms": 2500000, "end_ms": 2555000}]}
+        with patch.object(remote_lookup, "fetch_remote_json", fetch), patch.object(remote_lookup, "_theintrodb_lookup_api_key", return_value=""):
+            replies = [remote_lookup.QUESTION_REFUSED, answer]
+            found = remote_lookup.fetch_theintrodb_segments(context, 2555.0)
+            self.assertEqual(asked, ["season=6&episode=21&tvdb_id=7&tvdb_episode_id=99&duration_ms=2555000", "season=6&episode=21&tvdb_id=7&duration_ms=2555000"])
+            self.assertEqual([(s.start_seconds, s.end_seconds) for s in found], [(2500.0, 2555.0)])
+            for reply, result, count in (({}, [], 1), (None, None, 1), (remote_lookup.QUESTION_REFUSED, [], 2)):
+                del asked[:]
+                replies = [reply, reply]
+                self.assertEqual((remote_lookup.fetch_theintrodb_segments(context, 2555.0), len(asked)), (result, count))
+
     def test_theintrodb_entries_map_outro_key(self):
         from remote_lookup import _theintrodb_segment_entries
 

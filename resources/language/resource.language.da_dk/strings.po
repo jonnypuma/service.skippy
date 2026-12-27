@@ -5190,3 +5190,207 @@ msgstr "om %s"
 msgctxt "#49374"
 msgid "Undo"
 msgstr "Fortryd"
+
+msgctxt "#49375"
+msgid "Also look on IntroHater"
+msgstr "Søg også på IntroHater"
+
+msgctxt "#49376"
+msgid "Needs online segment lookup. Last resort, as some of its times are wrong: only used when neither a sidecar nor another source knows the episode, and never saved to a sidecar. Sends the show's IMDb id, season and episode to introhater.com. Data: IntroHater (ODbL)."
+msgstr "Kræver online segmentopslag. Sidste udvej, da nogle tider er forkerte: bruges kun, når hverken en sidecar-fil eller en anden kilde kender afsnittet, og gemmes aldrig. Sender seriens IMDb-id, sæson og afsnit til introhater.com. Data: IntroHater (ODbL)."
+
+msgctxt "#49377"
+msgid "Check all sidecars"
+msgstr "Tjek alle sidecar-filer"
+
+msgctxt "#49378"
+msgid "Finds episodes whose credits or intro do not match the rest of their season, shows them with pictures and can correct the times. Runs in the background; no file is changed until you choose it. Not for films."
+msgstr "Finder afsnit, hvis credits eller intro ikke passer med resten af sæsonen, viser dem med billeder og kan rette tiderne. Kører i baggrunden; ingen fil ændres, før du vælger det. Ikke for film."
+
+msgctxt "#49379"
+msgid "Sidecar check"
+msgstr "Sidecar-tjek"
+
+msgctxt "#49380"
+msgid "Finds episodes whose credits or intro do not match the rest of their season.\n\nIt runs in the background, also when you close this window, and waits while something plays. A large library takes an hour or more, and the network drives stay awake that long.\n\nNo file is changed until you choose it. Films and specials are not checked."
+msgstr "Finder afsnit, hvis credits eller intro ikke passer med resten af sæsonen.\n\nDet kører i baggrunden, også når du lukker dette vindue, og venter, mens noget afspilles. Et stort bibliotek tager en time eller mere, og netværksdrevene holdes vågne så længe.\n\nIngen fil ændres, før du vælger det. Film og specialafsnit tjekkes ikke."
+
+msgctxt "#49381"
+msgid "All shows"
+msgstr "Alle serier"
+
+msgctxt "#49382"
+msgid "One show…"
+msgstr "Én serie…"
+
+msgctxt "#49383"
+msgid "Stop"
+msgstr "Stop"
+
+msgctxt "#49384"
+msgid "Continue where it stopped"
+msgstr "Fortsæt, hvor det stoppede"
+
+msgctxt "#49385"
+msgid "Check…"
+msgstr "Tjek…"
+
+msgctxt "#49386"
+msgid "Fix all almost certain ones"
+msgstr "Ret alle de næsten sikre"
+
+msgctxt "#49387"
+msgid "Checked %s of %s episodes"
+msgstr "%s af %s afsnit tjekket"
+
+msgctxt "#49388"
+msgid "Fixing: %s of %s"
+msgstr "Retter: %s af %s"
+
+msgctxt "#49389"
+msgid "about %s min left"
+msgstr "ca. %s min. tilbage"
+
+msgctxt "#49390"
+msgid "waits until nothing plays"
+msgstr "venter, til intet afspilles"
+
+msgctxt "#49391"
+msgid "Stopped at %s of %s episodes"
+msgstr "Stoppet ved %s af %s afsnit"
+
+msgctxt "#49392"
+msgid "All shows checked on %s"
+msgstr "Alle serier tjekket %s"
+
+msgctxt "#49393"
+msgid "Nothing is out of line."
+msgstr "Intet falder uden for."
+
+msgctxt "#49394"
+msgid "Credits start too early (almost certain)"
+msgstr "Credits starter for tidligt (næsten sikkert)"
+
+msgctxt "#49395"
+msgid "Credits start earlier than usual"
+msgstr "Credits starter tidligere end normalt"
+
+msgctxt "#49396"
+msgid "Credits start later than usual"
+msgstr "Credits starter senere end normalt"
+
+msgctxt "#49397"
+msgid "Intro longer than usual"
+msgstr "Intro længere end normalt"
+
+msgctxt "#49398"
+msgid "Intro shorter than usual"
+msgstr "Intro kortere end normalt"
+
+msgctxt "#49399"
+msgid "Times after the end of the file"
+msgstr "Tider efter filens slutning"
+
+msgctxt "#49400"
+msgid "And %s more"
+msgstr "Og %s mere"
+
+msgctxt "#49401"
+msgid "Keep as it is"
+msgstr "Behold, som det er"
+
+msgctxt "#49402"
+msgid "As the rest of the season"
+msgstr "Som resten af sæsonen"
+
+msgctxt "#49403"
+msgid "Remove this intro"
+msgstr "Fjern denne intro"
+
+msgctxt "#49404"
+msgid "not known"
+msgstr "ukendt"
+
+msgctxt "#49405"
+msgid "asking…"
+msgstr "spørger…"
+
+msgctxt "#49406"
+msgid "lookup is off"
+msgstr "opslag er slået fra"
+
+msgctxt "#49407"
+msgid "no answer"
+msgstr "intet svar"
+
+msgctxt "#49408"
+msgid "has none"
+msgstr "har ingen"
+
+msgctxt "#49409"
+msgid "No picture"
+msgstr "Intet billede"
+
+msgctxt "#49410"
+msgid "needs the add-on FFmpeg Tools"
+msgstr "kræver tilføjelsen FFmpeg Tools"
+
+msgctxt "#49411"
+msgid "%s: still shown"
+msgstr "%s: vises stadig"
+
+msgctxt "#49412"
+msgid "%s: skipped"
+msgstr "%s: springes over"
+
+msgctxt "#49413"
+msgid "Back"
+msgstr "Tilbage"
+
+msgctxt "#49414"
+msgid "Not changed"
+msgstr "Ikke ændret"
+
+msgctxt "#49415"
+msgid "The sidecar could not be changed: another segment is in the way, or the file is not as it was. Play the episode and use the segment editor."
+msgstr "Sidecar-filen kunne ikke ændres: et andet segment er i vejen, eller filen er ikke, som den var. Afspil afsnittet, og brug segmentredigeringen."
+
+msgctxt "#49416"
+msgid "Skippy's service did not answer. Something else may be keeping Kodi busy: try again in a moment."
+msgstr "Skippys tjeneste svarede ikke. Måske er Kodi optaget af noget andet: prøv igen om lidt."
+
+msgctxt "#49417"
+msgid "Done: %s to look at"
+msgstr "Færdig: %s at se på"
+
+msgctxt "#49418"
+msgid "%s of %s sidecars fixed"
+msgstr "%s af %s sidecar-filer rettet"
+
+msgctxt "#49419"
+msgid "Search by name…"
+msgstr "Søg efter navn…"
+
+msgctxt "#49420"
+msgid "No show of that name."
+msgstr "Ingen serie med det navn."
+
+msgctxt "#49421"
+msgid "Give the credits of %s episodes their season's usual time?\n\nThey start more than 4 minutes earlier than in the rest of the season, or TheIntroDB names the season's time too. Skippy looks at pictures first, and leaves an episode as it is when its credits really start that early. The new times are usually right to within 15 seconds.\n\nEvery old file is kept beside the new one as .bck."
+msgstr "Give credits i %s afsnit sæsonens normale tid?\n\nDe starter mere end 4 minutter tidligere end i resten af sæsonen, eller TheIntroDB har også sæsonens tid. Skippy ser først på billeder og lader et afsnit være, når dets credits virkelig starter så tidligt. De nye tider passer som regel på 15 sekunder nær.\n\nHver gammel fil gemmes ved siden af den nye som .bck."
+
+msgctxt "#49422"
+msgid "Fix them"
+msgstr "Ret dem"
+
+msgctxt "#49423"
+msgid "The sidecar check could not be opened. See Kodi's log."
+msgstr "Sidecar-tjekket kunne ikke åbnes. Se Kodis log."
+
+msgctxt "#49424"
+msgid "Checked: %s"
+msgstr "Tjekket: %s"
+
+msgctxt "#49425"
+msgid "Nothing found so far."
+msgstr "Intet fundet endnu."

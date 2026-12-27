@@ -1,5 +1,36 @@
 # Changelog
 
+## [8.44.0] - 2026-12-25
+
+### Added
+
+- **Check all sidecars** (settings, Segment Editor). Within a season the credits nearly always start the same number of seconds before the end of the file, and the intros are equally long. Skippy goes through the library's episodes in the background and lists those that are out of line, grouped by what is wrong: credits that start too early or too late, an intro longer or shorter than usual, times after the end of the file.
+  - An episode opens with two pictures, the last one that is shown and the first one that is skipped, for the row you are on: **Keep as it is**, **As the rest of the season**, the times of **TheIntroDB** and **IntroDB.app** (with online segment lookup on), and for an intro **Remove this intro**. The pictures come from a `.bif` thumbnail file beside the video, else from the video with ffmpeg (on CoreELEC and LibreELEC the add-on FFmpeg Tools).
+  - **Fix all almost certain ones** gives credits that start more than 4 minutes too early (or less, when TheIntroDB agrees) their season's usual time, after a question. Where TheIntroDB does not confirm the new time, Skippy looks at pictures first: an episode with credits on screen at the old time already, or whose new time would lie after the end of the video (when Kodi has a wrong length), is left as it is and stays in the list.
+  - Only the times change; ids, languages, comments and other segments stay as they are, and the segment next to it follows. The `.edl` and the chapters file of an episode change together, and the old files are kept as `.bck`. "Credits" in the middle of an episode can move to its end: the segment that ran to the end then stops where they start.
+  - An episode whose times TheIntroDB confirms is not listed. When its credits start more than 4 minutes too early in a steady season it stays in the list, no longer as almost certain, because the same wrong time may be online too. A time online before the sidecar's own takes it off the almost certain ones as well.
+  - TheIntroDB is asked about at most 1000 found episodes a day. The next check of the whole library uses its answers of the last 30 days and asks about the others.
+  - It goes on when the window is closed, waits while something plays, and can be stopped and continued later. One show can be checked on its own. Films, specials and streams are not checked, and a season whose times are all wrong in the same way is not noticed.
+
+### Changed
+
+- In Skippy's list windows **Right** goes from the list to the buttons, so they are near in a long list too.
+
+### Fixed
+
+- **TheIntroDB went quiet for two minutes after an episode with an outdated TheTVDB id.** When TheTVDB has renumbered an episode since the library was filled, TheIntroDB turns the question down. Skippy took that for an outage: this episode got no times, and the next ones were not looked up either. It now asks again by season and episode number, and a question that is turned down no longer counts as an outage, for any online source.
+
+## [8.43.0] - 2026-12-23
+
+### Added
+
+- **IntroHater as an online source** (Segment sources, TV episodes: **Also look on IntroHater**, default Off, dimmed while online segment lookup is off). [IntroHater](https://introhater.com) has many lesser-known shows; its data is under the ODbL. Some of its times are wrong, so it is a last resort: it is only asked when there is no sidecar, no named chapters in the file and nothing at TheIntroDB, IntroDB.app or AniSkip, also with Online first. Its times are never saved to a sidecar and never offered for upload. Entries that cannot be right are left out: too short or too long (some mark a whole episode as the intro), an intro in the second half or credits in the first, an intro of exactly 90 seconds, one time for every episode of a show, entries voted down or reported, and in later seasons the times of season 1's episode of the same number. Anime is not looked up there, as many of those times are wrong; AniSkip is the source for it.
+- The README's credits name the online segment sources: TheIntroDB, IntroDB.app, AniSkip and IntroHater.
+
+### Fixed
+
+- **Sync local → online** offered nothing to upload for a segment type that only AniSkip had. AniSkip (and IntroHater) no longer count there: uploads go to TheIntroDB and IntroDB.app, and those still lack it.
+
 ## [8.42.0] - 2026-12-23
 
 ### Added

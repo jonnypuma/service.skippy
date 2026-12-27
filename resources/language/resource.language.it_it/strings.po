@@ -5190,3 +5190,207 @@ msgstr "tra %s"
 msgctxt "#49374"
 msgid "Undo"
 msgstr "Annulla"
+
+msgctxt "#49375"
+msgid "Also look on IntroHater"
+msgstr "Cerca anche su IntroHater"
+
+msgctxt "#49376"
+msgid "Needs online segment lookup. Last resort, as some of its times are wrong: only used when neither a sidecar nor another source knows the episode, and never saved to a sidecar. Sends the show's IMDb id, season and episode to introhater.com. Data: IntroHater (ODbL)."
+msgstr "Richiede la ricerca online dei segmenti. Ultima risorsa, perché alcuni tempi sono sbagliati: solo se né un file sidecar né un'altra fonte conosce l'episodio; mai salvato. Invia id IMDb, stagione ed episodio a introhater.com. Dati: IntroHater (ODbL)."
+
+msgctxt "#49377"
+msgid "Check all sidecars"
+msgstr "Controlla tutti i sidecar"
+
+msgctxt "#49378"
+msgid "Finds episodes whose credits or intro do not match the rest of their season, shows them with pictures and can correct the times. Runs in the background; no file is changed until you choose it. Not for films."
+msgstr "Trova gli episodi i cui crediti o la cui intro non corrispondono al resto della stagione, li mostra con immagini e può correggere i tempi. Lavora in background; nessun file cambia finché non lo scegli. Non per i film."
+
+msgctxt "#49379"
+msgid "Sidecar check"
+msgstr "Controllo dei sidecar"
+
+msgctxt "#49380"
+msgid "Finds episodes whose credits or intro do not match the rest of their season.\n\nIt runs in the background, also when you close this window, and waits while something plays. A large library takes an hour or more, and the network drives stay awake that long.\n\nNo file is changed until you choose it. Films and specials are not checked."
+msgstr "Trova gli episodi i cui crediti o la cui intro non corrispondono al resto della stagione.\n\nLavora in background, anche se chiudi questa finestra, e aspetta mentre c'è una riproduzione. Una libreria grande richiede un'ora o più, e i dischi di rete restano attivi per tutto quel tempo.\n\nNessun file cambia finché non lo scegli. Film e speciali non vengono controllati."
+
+msgctxt "#49381"
+msgid "All shows"
+msgstr "Tutte le serie"
+
+msgctxt "#49382"
+msgid "One show…"
+msgstr "Una serie…"
+
+msgctxt "#49383"
+msgid "Stop"
+msgstr "Ferma"
+
+msgctxt "#49384"
+msgid "Continue where it stopped"
+msgstr "Riprendi da dove si è fermato"
+
+msgctxt "#49385"
+msgid "Check…"
+msgstr "Controlla…"
+
+msgctxt "#49386"
+msgid "Fix all almost certain ones"
+msgstr "Correggi tutti i quasi certi"
+
+msgctxt "#49387"
+msgid "Checked %s of %s episodes"
+msgstr "%s episodi controllati su %s"
+
+msgctxt "#49388"
+msgid "Fixing: %s of %s"
+msgstr "Correzione: %s di %s"
+
+msgctxt "#49389"
+msgid "about %s min left"
+msgstr "circa %s min rimasti"
+
+msgctxt "#49390"
+msgid "waits until nothing plays"
+msgstr "aspetta la fine della riproduzione"
+
+msgctxt "#49391"
+msgid "Stopped at %s of %s episodes"
+msgstr "Fermato a %s episodi su %s"
+
+msgctxt "#49392"
+msgid "All shows checked on %s"
+msgstr "Tutte le serie controllate il %s"
+
+msgctxt "#49393"
+msgid "Nothing is out of line."
+msgstr "Nulla è fuori norma."
+
+msgctxt "#49394"
+msgid "Credits start too early (almost certain)"
+msgstr "I crediti iniziano troppo presto (quasi certo)"
+
+msgctxt "#49395"
+msgid "Credits start earlier than usual"
+msgstr "I crediti iniziano prima del solito"
+
+msgctxt "#49396"
+msgid "Credits start later than usual"
+msgstr "I crediti iniziano dopo il solito"
+
+msgctxt "#49397"
+msgid "Intro longer than usual"
+msgstr "Intro più lunga del solito"
+
+msgctxt "#49398"
+msgid "Intro shorter than usual"
+msgstr "Intro più corta del solito"
+
+msgctxt "#49399"
+msgid "Times after the end of the file"
+msgstr "Tempi dopo la fine del file"
+
+msgctxt "#49400"
+msgid "And %s more"
+msgstr "E altri %s"
+
+msgctxt "#49401"
+msgid "Keep as it is"
+msgstr "Lascia com'è"
+
+msgctxt "#49402"
+msgid "As the rest of the season"
+msgstr "Come il resto della stagione"
+
+msgctxt "#49403"
+msgid "Remove this intro"
+msgstr "Rimuovi questa intro"
+
+msgctxt "#49404"
+msgid "not known"
+msgstr "non noto"
+
+msgctxt "#49405"
+msgid "asking…"
+msgstr "richiesta…"
+
+msgctxt "#49406"
+msgid "lookup is off"
+msgstr "ricerca disattivata"
+
+msgctxt "#49407"
+msgid "no answer"
+msgstr "nessuna risposta"
+
+msgctxt "#49408"
+msgid "has none"
+msgstr "non ne ha"
+
+msgctxt "#49409"
+msgid "No picture"
+msgstr "Nessuna immagine"
+
+msgctxt "#49410"
+msgid "needs the add-on FFmpeg Tools"
+msgstr "serve l'add-on FFmpeg Tools"
+
+msgctxt "#49411"
+msgid "%s: still shown"
+msgstr "%s: ancora mostrato"
+
+msgctxt "#49412"
+msgid "%s: skipped"
+msgstr "%s: saltato"
+
+msgctxt "#49413"
+msgid "Back"
+msgstr "Indietro"
+
+msgctxt "#49414"
+msgid "Not changed"
+msgstr "Non modificato"
+
+msgctxt "#49415"
+msgid "The sidecar could not be changed: another segment is in the way, or the file is not as it was. Play the episode and use the segment editor."
+msgstr "Non è stato possibile cambiare il sidecar: un altro segmento è d'intralcio o il file non è più com'era. Riproduci l'episodio e usa l'editor segmenti."
+
+msgctxt "#49416"
+msgid "Skippy's service did not answer. Something else may be keeping Kodi busy: try again in a moment."
+msgstr "Il servizio di Skippy non ha risposto. Forse Kodi è occupato: riprova tra poco."
+
+msgctxt "#49417"
+msgid "Done: %s to look at"
+msgstr "Fatto: %s da guardare"
+
+msgctxt "#49418"
+msgid "%s of %s sidecars fixed"
+msgstr "%s sidecar corretti su %s"
+
+msgctxt "#49419"
+msgid "Search by name…"
+msgstr "Cerca per nome…"
+
+msgctxt "#49420"
+msgid "No show of that name."
+msgstr "Nessuna serie con quel nome."
+
+msgctxt "#49421"
+msgid "Give the credits of %s episodes their season's usual time?\n\nThey start more than 4 minutes earlier than in the rest of the season, or TheIntroDB names the season's time too. Skippy looks at pictures first, and leaves an episode as it is when its credits really start that early. The new times are usually right to within 15 seconds.\n\nEvery old file is kept beside the new one as .bck."
+msgstr "Dare ai crediti di %s episodi il tempo abituale della loro stagione?\n\nIniziano oltre 4 minuti prima rispetto al resto della stagione, oppure anche TheIntroDB dà il tempo della stagione. Skippy guarda prima le immagini e lascia un episodio com'è quando i suoi crediti iniziano davvero così presto. I nuovi tempi sono di solito giusti con uno scarto di 15 secondi.\n\nOgni vecchio file resta accanto al nuovo come .bck."
+
+msgctxt "#49422"
+msgid "Fix them"
+msgstr "Correggi"
+
+msgctxt "#49423"
+msgid "The sidecar check could not be opened. See Kodi's log."
+msgstr "Impossibile aprire il controllo dei sidecar. Vedi il log di Kodi."
+
+msgctxt "#49424"
+msgid "Checked: %s"
+msgstr "Controllato: %s"
+
+msgctxt "#49425"
+msgid "Nothing found so far."
+msgstr "Finora nulla."

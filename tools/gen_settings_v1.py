@@ -1459,6 +1459,8 @@ def main():
     )
     bool_setting(g, "tv_use_aniskip", 0, "49319", "49320", False,
                  en=[("tv_use_online_segment_lookup", "true")])
+    bool_setting(g, "tv_use_introhater", 0, "49375", "49376", False,
+                 en=[("tv_use_online_segment_lookup", "true")])
     labelenum_setting(
         g,
         "tv_segment_source_priority",
@@ -1777,6 +1779,15 @@ def main():
         "37017",
         "RunScript(service.skippy,install_editor_keymap)",
         vis=v_ed,
+    )
+    g = ET.SubElement(cat, "group", id="g_sidecar_check", label="")
+    action_setting(
+        g,
+        "settings_action_check_sidecars",
+        0,
+        "49377",
+        "49378",
+        "RunScript(service.skippy,check_sidecars)",
     )
 
     # ---- 39000 online segment upload (Expert) ----

@@ -140,6 +140,7 @@ def properties(style=None, addon=None) -> dict:
     key = normalize(style) if style is not None else current_style(addon)
     props = dict(_COLORS[key])
     props["ms_style"] = key
+    props["ms_text_focus_dim"] = "A6" + props["ms_text_focus"][2:]  # a row that cannot be chosen, on the focus bar
     for part in TEXTURE_PARTS:
         props["ms_tex_%s" % part] = "ms_%s_%s.png" % (STYLE_CODES[key], part)
     return props

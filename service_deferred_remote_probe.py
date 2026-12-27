@@ -102,7 +102,7 @@ def _probe_log_detail(msg: str) -> None:
     log_service_detail(msg, tag="remote_probe")
 
 
-def _fetch_remote_for_playback(playback_type, segment_monitor, segment_player):
+def _fetch_remote_for_playback(playback_type, segment_monitor, segment_player, has_local):
     try:
         total_time = segment_player.getTotalTime()
     except RuntimeError:
@@ -110,7 +110,9 @@ def _fetch_remote_for_playback(playback_type, segment_monitor, segment_player):
     cache = segment_monitor.remote_segment_cache
     snapshot = get_player_snapshot(segment_monitor)
     if playback_type == "episode":
-        return fetch_remote_tv_segments(total_time, cache, snapshot=snapshot) or []
+        return fetch_remote_tv_segments(
+            total_time, cache, snapshot=snapshot, in_background=True, last_resort=not has_local
+        ) or []
     if playback_type == "movie":
         return fetch_remote_movie_segments(total_time, cache, snapshot=snapshot) or []
     return []
@@ -156,7 +158,7 @@ def schedule_deferred_remote_probe(
         remote_list = []
         try:
             remote_list = _fetch_remote_for_playback(
-                playback_type, segment_monitor, segment_player
+                playback_type, segment_monitor, segment_player, bool(local_list)
             )
         except Exception as exc:
             log("⚠ Deferred online probe failed: %s" % exc)

@@ -3,6 +3,7 @@
 
 import json
 import re
+import socket
 import time
 
 from contextlib import closing
@@ -190,6 +191,8 @@ def _remote_cooldown_bucket(source_name):
         return "introdb"
     if source_name == "AniSkip":
         return "aniskip"
+    if source_name == "IntroHater":
+        return "introhater"
     if source_name == "Anime ids":
         return "anime_ids"
     return "other"
@@ -270,7 +273,23 @@ def _remote_fetch_mark_success(bucket):
     _REMOTE_FETCH_FAILURE_STREAK.pop(bucket, None)
 
 
-def fetch_remote_json(url, source_name, extra_headers=None):
+def source_rests(source_name) -> bool:
+    """It failed a moment ago: until its pause is over it is not asked."""
+    return _remote_fetch_cooldown_active(_remote_cooldown_bucket(source_name))
+
+
+QUESTION_REFUSED = {}  # this very object is the answer to a question the service turned down (HTTP 400)
+
+
+def fetch_remote_json(url, source_name, extra_headers=None, slow_tries=0):
+    """The JSON answer, ``{}`` for HTTP 404, None when the request failed (then the source rests a while).
+
+    ``QUESTION_REFUSED`` (empty too) for HTTP 400: something is wrong with this one question, an outdated id for
+    example. The service itself works, so it does not rest: other titles can still be asked about.
+
+    ``slow_tries``: for a service that searches elsewhere when it has nothing itself. No answer in time is
+    then no failure: it is asked that many times, and still searching after that means no match.
+    """
     bucket = _remote_cooldown_bucket(source_name)
     if _remote_fetch_cooldown_active(bucket):
         _rlog(
@@ -295,11 +314,24 @@ def fetch_remote_json(url, source_name, extra_headers=None):
     try:
         with closing(urlopen(request, timeout=REMOTE_LOOKUP_TIMEOUT)) as response:
             body = response.read().decode("utf-8")
+    except socket.timeout:  # connected, but no answer in time
+        if slow_tries > 1:
+            _rlog("%s: no answer in %ss, asking once more" % (source_name, REMOTE_LOOKUP_TIMEOUT))
+            return fetch_remote_json(url, source_name, extra_headers, slow_tries - 1)
+        if slow_tries:
+            _rlog("%s: still searching, taken as no match" % source_name)
+            return {}
+        _rlog("%s lookup failed: timed out" % source_name)
+        _remote_fetch_begin_failure_cooldown(bucket, source_name, None)
+        return None
     except HTTPError as exc:
         if exc.code == 404:
             _rlog(f"{source_name} lookup returned 404 (no metadata match)")
             # Cacheable empty: callers treat {} as “API said no match”, not a transport miss.
             return {}
+        if exc.code == 400:
+            _rlog(f"{source_name} turned this question down (HTTP 400)")
+            return QUESTION_REFUSED
         _rlog(f"{source_name} lookup failed with HTTP {exc.code}")
         _remote_fetch_begin_failure_cooldown(bucket, source_name, exc)
         return None

@@ -2,6 +2,7 @@
 """TheIntroDB / IntroDB.app fetch, merge, and playback cache."""
 
 import os
+import threading
 
 from urllib.parse import urlencode
 
@@ -13,12 +14,15 @@ from settings_utils import (
 )
 
 from remote_aniskip import aniskip_enabled, fetch_aniskip_segments
+from remote_introhater import fetch_introhater_segments, introhater_enabled
 from segment_item import SegmentItem
 from skippy_stats import record_online_segments_downloaded
 from remote_http import (
     INTRODB_SEGMENTS_URL,
     ONLINE_MERGE_INTRODB_FIRST,
     ONLINE_MERGE_THEINTRODB_FIRST,
+    QUESTION_REFUSED,
+    REMOTE_LOOKUP_TIMEOUT,
     REMOTE_SEGMENT_PAYLOAD_KEYS,
     THEINTRODB_BASE_URL,
     _rlog,
@@ -29,6 +33,7 @@ from remote_library import (
     build_movie_context,
     build_tv_episode_context,
     get_enriched_playing_item,
+    is_anime_show,
     _get_playing_file_path,
 )
 def build_tv_cache_key(context):
@@ -229,11 +234,14 @@ def fetch_theintrodb_segments(context, total_time):
     if api_key:
         extra_headers["Authorization"] = "Bearer %s" % api_key
 
-    payload = fetch_remote_json(
-        "%s?%s" % (THEINTRODB_BASE_URL, urlencode(query)),
-        "TheIntroDB",
-        extra_headers=extra_headers or None,
-    )
+    def ask():
+        return fetch_remote_json("%s?%s" % (THEINTRODB_BASE_URL, urlencode(query)), "TheIntroDB", extra_headers=extra_headers or None)
+
+    payload = ask()
+    if payload is QUESTION_REFUSED and query.pop("tvdb_episode_id", None):
+        # TheTVDB gave the episode another id since the library was filled
+        _rlog("TheIntroDB: episode id not known there, asking by season and episode number")
+        payload = ask()
     if payload is None:
         _rlog(
             "TheIntroDB: no JSON payload (HTTP error, timeout, or cooldown — not cached)"
@@ -351,13 +359,44 @@ def merge_remote_segments(primary_segs, secondary_segs):
     return sorted(out, key=lambda s: s.start_seconds)
 
 
-def _merge_remote_sources_for_cache(cache, key, the_segs, intro_segs, introdb_primary, ani_segs=()):
+# How long to wait for IntroHater, which can search elsewhere for ten seconds itself.
+LAST_RESORT_WAIT = 3.0
+LAST_RESORT_LONG_WAIT = REMOTE_LOOKUP_TIMEOUT * 2 + 1.0  # when nothing is held up by it
+
+
+def _answer_within(seconds, fetch, *args):
+    """``fetch(*args)``, but no longer than ``seconds``: a late answer counts as nothing for this video.
+
+    None when it failed, ``()`` when it was too late.
+    """
+    answer = []
+
+    def _run():
+        try:
+            answer.append(fetch(*args))
+        except Exception as exc:
+            _rlog("last resort lookup failed: %s" % exc)
+
+    thread = threading.Thread(target=_run, name="skippy_last_resort_lookup", daemon=True)
+    thread.start()
+    thread.join(seconds)
+    if answer:
+        return answer[0]
+    if thread.is_alive():
+        _rlog("last resort: no answer in %.0fs, going on without it" % seconds)
+        return ()
+    return None
+
+
+def _merge_remote_sources_for_cache(
+    cache, key, the_segs, intro_segs, introdb_primary, ani_segs=(), hater_segs=()
+):
     """Merge TheIntroDB + IntroDB.app. Cache only when both fetches completed (not cooldown/error).
 
     ``None`` from a fetch means the request was skipped or failed. Empty list is a
     real no-match (including HTTP 404) and is cacheable.
     """
-    incomplete = the_segs is None or intro_segs is None or ani_segs is None
+    incomplete = the_segs is None or intro_segs is None or ani_segs is None or hater_segs is None
     the_list = the_segs if the_segs is not None else []
     intro_list = intro_segs if intro_segs is not None else []
     if introdb_primary:
@@ -366,14 +405,17 @@ def _merge_remote_sources_for_cache(cache, key, the_segs, intro_segs, introdb_pr
         merged = merge_remote_segments(the_list, intro_list)
     if ani_segs:
         merged = merge_remote_segments(merged, ani_segs)  # AniSkip only fills what both others lack
+    if hater_segs:
+        merged = list(hater_segs)  # only asked when the others have nothing
     if incomplete:
         _rlog(
             "not caching remote merge: a source fetch failed or is in cooldown "
-            "(TheIntroDB=%s, IntroDB.app=%s, AniSkip=%s)"
+            "(TheIntroDB=%s, IntroDB.app=%s, AniSkip=%s, IntroHater=%s)"
             % (
                 "miss" if the_segs is None else len(the_list),
                 "miss" if intro_segs is None else len(intro_list),
                 "miss" if ani_segs is None else len(ani_segs),
+                "miss" if hater_segs is None else len(hater_segs),
             )
         )
         return list(merged)
@@ -453,10 +495,12 @@ def fetch_remote_movie_segments(total_time, cache, snapshot=None):
     return merged
 
 
-def fetch_remote_tv_segments_core(item, total_time, cache):
+def fetch_remote_tv_segments_core(item, total_time, cache, in_background=False, last_resort=True):
     """
     Fetch intro/recap SegmentItems for TV ``item`` (library episode dict).
     Uses ``cache`` (typically ``remote_segment_cache`` or a fresh ``{}`` for prefetch-only fetches).
+    ``in_background``: nothing is held up by this lookup, so it may take longer.
+    ``last_resort``: False when the video has segments of its own, so that IntroHater is not asked.
     """
     if not item or (item.get("type") or "").lower() != "episode":
         _rlog("Remote TV segments core: not an episode item")
@@ -482,9 +526,18 @@ def fetch_remote_tv_segments_core(item, total_time, cache):
     the_segs = fetch_theintrodb_segments(context, tt)
     intro_segs = fetch_introdb_segments(context, tt)
     ani_segs = fetch_aniskip_segments(context, tt) if aniskip_enabled(get_addon()) else ()
+    hater_segs = ()
+    # A failed lookup (None) is not "they have nothing": the well-known shows are where IntroHater is wrong.
+    nobody_knows = not any(found is None or found for found in (the_segs, intro_segs, ani_segs))
+    if last_resort and nobody_knows and introhater_enabled(get_addon()):
+        if is_anime_show(item):
+            _rlog("IntroHater lookup skipped: its times for anime are often wrong")
+        else:
+            wait = LAST_RESORT_LONG_WAIT if in_background else LAST_RESORT_WAIT
+            hater_segs = _answer_within(wait, fetch_introhater_segments, context, tt)
     introdb_primary = _online_merge_introdb_primary("tv")
     merged = _merge_remote_sources_for_cache(
-        cache, key, the_segs, intro_segs, introdb_primary, ani_segs
+        cache, key, the_segs, intro_segs, introdb_primary, ani_segs, hater_segs
     )
     the_n = "miss" if the_segs is None else len(the_segs)
     intro_n = "miss" if intro_segs is None else len(intro_segs)
@@ -550,7 +603,7 @@ def _try_tv_prefetch_handoff(item, cache):
     return None
 
 
-def fetch_remote_tv_segments(total_time, cache, snapshot=None):
+def fetch_remote_tv_segments(total_time, cache, snapshot=None, in_background=False, last_resort=True):
     """
     Fetch intro/recap SegmentItems for the current TV episode. Uses cache dict keyed by episode ids.
     Applies **prefetch** handoff when the playing file matches a stored successor fetch.
@@ -564,4 +617,4 @@ def fetch_remote_tv_segments(total_time, cache, snapshot=None):
     if handoff is not None:
         return handoff
 
-    return fetch_remote_tv_segments_core(item, total_time, cache)
+    return fetch_remote_tv_segments_core(item, total_time, cache, in_background, last_resort)

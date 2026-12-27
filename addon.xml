@@ -1,6 +1,6 @@
 <addon id="service.skippy"
        name="Skippy - Video Segment Skipper"
-       version="8.42.0"
+       version="8.44.0"
        provider-name="Skippy-McSkipface">
        
     <requires>
@@ -44,7 +44,9 @@
         <platform>all</platform>
         <license>MIT</license>
         <source>https://github.com/jonnypuma/service.skippy</source>
-        <news>v8.42.0: Seven new designs. Skip dialog and Up Next: Island, Film leader, Ticket, Frame. Up Next only: Title card, Departure board, Page corner. The Island offers Undo for six seconds after a skip.
+        <news>v8.44.0: New: Check all sidecars (settings, Segment Editor). Finds TV episodes whose credits or intro do not match the rest of their season, shows them with pictures and can correct the times. Runs in the background; no file is changed until you choose it.
+v8.43.0: New online source for TV episodes: IntroHater (off by default). A last resort, as some of its times are wrong: only used when no sidecar, chapters or other source knows the episode, and never saved or uploaded.
+v8.42.0: Seven new designs. Skip dialog and Up Next: Island, Film leader, Ticket, Frame. Up Next only: Title card, Departure board, Page corner. The Island offers Undo for six seconds after a skip.
 v8.41.0: Keep clear of subtitles for the skip dialogs too (Skip Studio, Layout): while subtitles are on, a dialog at the bottom of the screen stands higher.
 v8.40.0: After a show's last episode Up Next says you have finished it, lets you rate the show and offers another show you are in the middle of. New setting and preview in Next episode. Up Next shows the episode's length.
 v8.39.0: The segment editor offers to move a start or end you set to a nearby cut (black or quiet), with pictures. On CoreELEC and LibreELEC it needs the add-on FFmpeg Tools.

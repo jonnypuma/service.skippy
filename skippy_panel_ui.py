@@ -10,8 +10,11 @@ grey editor dialogs (``skippy_editor_modal_skin``) are the fallback, then Kodi's
 
 from __future__ import annotations
 
-import skippy_modal_style
+import threading
+import time
 from dataclasses import dataclass
+
+import skippy_modal_style
 
 import xbmcgui
 
@@ -31,6 +34,7 @@ ID_TITLE = 7002
 ID_SUBTITLE = 7003
 ID_MESSAGE = 7004
 ID_FOOTNOTE = 7005
+ID_PICTURES = 7010
 ID_LIST = 7050
 ID_SCROLL = 7060
 FOOTER_IDS = (7090, 7091, 7092)
@@ -57,6 +61,7 @@ FOOTNOTE_GAP = 4
 SCREEN_H = 720
 SCREEN_MARGIN = 20
 MAX_PANEL_H = SCREEN_H - 2 * SCREEN_MARGIN
+PICTURES_H = 176  # the two pictures, their captions and the gap under them
 MIN_ROWS = 3
 MESSAGE_LINE_H = 26
 MESSAGE_CHARS_PER_LINE = 52
@@ -73,6 +78,7 @@ class PanelRow:
     label: str
     label2: str = ""
     header: bool = False
+    enabled: bool = True  # False: a dimmed row, OK on it does nothing
 
 
 def normalize_rows(rows) -> list:
@@ -112,9 +118,10 @@ def message_line_count(message: str) -> int:
     return lines
 
 
-def panel_layout(n_rows, has_subtitle, message_lines, has_footnote, n_buttons) -> dict:
+def panel_layout(n_rows, has_subtitle, message_lines, has_footnote, n_buttons, has_pictures=False) -> dict:
     """Geometry (720p units) of the panel for what it shows."""
-    list_top = ROW_TOP + (SUBTITLE_EXTRA if has_subtitle else 0)
+    pictures_top = ROW_TOP + (SUBTITLE_EXTRA if has_subtitle else 0)
+    list_top = pictures_top + (PICTURES_H if has_pictures else 0)
     footnote_h = (FOOTNOTE_H + FOOTNOTE_GAP) if has_footnote else 0
     below = footnote_h + BODY_TO_FOOTER + FOOTER_H + BOTTOM_PAD
     budget = MAX_PANEL_H - list_top - below
@@ -131,6 +138,7 @@ def panel_layout(n_rows, has_subtitle, message_lines, has_footnote, n_buttons) -
     count = max(1, min(3, int(n_buttons)))
     button_w = (INNER_W - FOOTER_GAP * (count - 1)) // count
     return {
+        "pictures_top": pictures_top,
         "list_top": list_top,
         "body_h": body_h,
         "visible_rows": visible,
@@ -185,6 +193,11 @@ class SkippyPanel(xbmcgui.WindowXMLDialog):
         self._buttons = buttons or [get_localized(self.addon, 40001, "Close")]
         self._preselect = kwargs.get("preselect") or 0
         self._focus_button = kwargs.get("focus_button") or 0
+        self._pictures = bool(kwargs.get("pictures"))
+        self._worker = kwargs.get("worker")
+        self._thread = None
+        self._items = []
+        self._last_key = 0.0
         self.outcome = (RESULT_CANCEL, -1)
         self._closing = False
         self.opened = False
@@ -248,6 +261,8 @@ class SkippyPanel(xbmcgui.WindowXMLDialog):
         self._show(ID_FOOTNOTE, bool(self._footnote))
         self._show(ID_LIST, has_rows)
         self._show(ID_MESSAGE, not has_rows)
+        if self._pictures:
+            self.setProperty("sp_pictures", "true")
         if has_rows:
             self._fill_list()
         else:
@@ -256,6 +271,70 @@ class SkippyPanel(xbmcgui.WindowXMLDialog):
         self._show(ID_SCROLL, has_rows and layout["scrolls"])
         self._link_focus()
         self._focus_initial()
+        if self._worker is not None and self._thread is None:
+            self._thread = threading.Thread(target=self._work, name="skippy-panel", daemon=True)
+            self._thread.start()
+
+    # -- for the worker: a function that runs beside the open window -----------------------------
+
+    def _work(self):
+        try:
+            self._worker(self)
+        except Exception as exc:
+            log("⚠ Skippy panel worker failed: %r" % exc)
+
+    @property
+    def closing(self) -> bool:
+        return self._closing
+
+    def wait(self, seconds) -> bool:
+        """False as soon as the window closes."""
+        until = time.time() + seconds
+        while not self._closing and time.time() < until:
+            time.sleep(0.05)
+        return not self._closing
+
+    def idle_for(self) -> float:
+        """Seconds since the last key."""
+        return time.time() - self._last_key
+
+    def selected(self) -> int:
+        return self._selected_row()
+
+    def set_subtitle(self, text) -> None:
+        if text != self._subtitle and not self._closing:
+            self._subtitle = text
+            self._set_label(ID_SUBTITLE, text)
+
+    def set_value(self, index, text, enabled=None) -> None:
+        """Another value at the right of a row."""
+        if self._closing or not 0 <= index < len(self._rows):
+            return
+        row = self._rows[index]
+        self._rows[index] = PanelRow(row.label, text, row.header, row.enabled if enabled is None else bool(enabled))
+        try:
+            self._items[index].setProperty("dim", "" if self._rows[index].enabled else "true")
+            self._items[index].setLabel2(text)
+        except Exception:
+            pass
+
+    def set_rows(self, rows, selected) -> None:
+        """Another list in the open window; ``selected``: the row to stand on."""
+        if self._closing or not self._rows or not rows:
+            return
+        self._rows, self._preselect = normalize_rows(rows), selected
+        self._fill_list()
+        self._show(ID_SCROLL, self._layout()["scrolls"])
+
+    def set_pictures(self, first, first_caption, second, second_caption) -> None:
+        if self._closing:
+            return
+        for name, value in (("sp_picture1", first), ("sp_caption1", first_caption), ("sp_picture2", second), ("sp_caption2", second_caption)):
+            self.setProperty(name, value or "")
+
+    def finish(self, kind) -> None:
+        """Close from the worker, for instance to open again with other buttons."""
+        self._finish(kind, self._selected_row())
 
     def _layout(self):
         layout = panel_layout(
@@ -264,9 +343,12 @@ class SkippyPanel(xbmcgui.WindowXMLDialog):
             message_line_count(self._message),
             bool(self._footnote),
             len(self._buttons),
+            self._pictures,
         )
         self._place(ID_PANEL, PANEL_X, layout["panel_y"], PANEL_W, layout["panel_h"])
         self._place(ID_BACKDROP, 0, 0, PANEL_W, layout["panel_h"])
+        if self._pictures:
+            self._place(ID_PICTURES, INNER_X, layout["pictures_top"])
         if self._rows:
             self._place(ID_LIST, INNER_X, layout["list_top"], INNER_W, layout["body_h"])
             self._place(ID_SCROLL, PANEL_W - 14, layout["list_top"], 6, layout["body_h"])
@@ -290,11 +372,15 @@ class SkippyPanel(xbmcgui.WindowXMLDialog):
             return
         try:
             lst.reset()
+            self._items = []
             for row in self._rows:
                 item = xbmcgui.ListItem(row.label, row.label2)
                 if row.header:
                     item.setProperty("header", "true")
+                elif not row.enabled:
+                    item.setProperty("dim", "true")
                 lst.addItem(item)
+                self._items.append(item)
             lst.selectItem(first_selectable(self._rows, self._preselect))
         except Exception as exc:
             log("⚠ Skippy panel list failed: %s" % exc)
@@ -308,7 +394,8 @@ class SkippyPanel(xbmcgui.WindowXMLDialog):
                 pass
 
     def _link_focus(self):
-        """Up and down between the list and the buttons, left and right between the buttons."""
+        """Up and down between the list and the buttons, left and right between the buttons. Right in the list goes
+        to the buttons as well: in a list of hundreds of rows they are too far down."""
         ids = list(FOOTER_IDS[: len(self._buttons)])
         has_rows = bool(self._rows)
 
@@ -339,7 +426,7 @@ class SkippyPanel(xbmcgui.WindowXMLDialog):
                 right=ids[n + 1] if n + 1 < len(ids) else cid,
             )
         if has_rows:
-            link(ID_LIST, up=ID_LIST, down=ids[0], left=ID_LIST, right=ID_LIST)
+            link(ID_LIST, up=ID_LIST, down=ids[0], left=ID_LIST, right=ids[0])
 
     def _focus_initial(self):
         try:
@@ -377,12 +464,13 @@ class SkippyPanel(xbmcgui.WindowXMLDialog):
             return
         if cid == ID_LIST:
             pos = self._selected_row()
-            if 0 <= pos < len(self._rows) and not self._rows[pos].header:
+            if 0 <= pos < len(self._rows) and not self._rows[pos].header and self._rows[pos].enabled:
                 self._finish(RESULT_ROW, pos)
         elif cid in FOOTER_IDS[: len(self._buttons)]:
             self._finish(RESULT_BUTTON, FOOTER_IDS.index(cid))
 
     def onAction(self, action):
+        self._last_key = time.time()
         aid = action.getId()
         if aid in _CANCEL_ACTIONS:
             self._finish(RESULT_CANCEL, -1)
@@ -416,8 +504,14 @@ def show_panel(
     buttons=(),
     preselect=0,
     focus_button=0,
+    pictures=False,
+    worker=None,
 ):
-    """Open the panel. Returns ``("row", index)``, ``("button", index)`` or ``("cancel", -1)``."""
+    """Open the panel. Returns ``("row", index)``, ``("button", index)`` or ``("cancel", -1)``.
+
+    ``worker(panel)`` runs on a thread while the window is open and may change what it shows (see the
+    methods "for the worker"); it must return soon after ``panel.closing``. ``pictures``: room for two.
+    """
     addon = get_addon()
     if not addon:
         raise RuntimeError("no add-on")
@@ -434,8 +528,13 @@ def show_panel(
         buttons=buttons,
         preselect=preselect,
         focus_button=focus_button,
+        pictures=pictures,
+        worker=worker,
     )
     dialog.doModal()
+    dialog._closing = True
+    if getattr(dialog, "_thread", None) is not None:
+        dialog._thread.join(6.0)  # no thread of ours may outlive this script
     opened = bool(getattr(dialog, "opened", False))
     outcome = tuple(getattr(dialog, "outcome", (RESULT_CANCEL, -1)))
     del dialog

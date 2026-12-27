@@ -98,7 +98,7 @@ def _prefetch_worker(segment_monitor, path):
             )
         )
 
-        segs = fetch_remote_tv_segments_core(successor, tt, {})
+        segs = fetch_remote_tv_segments_core(successor, tt, {}, in_background=True)
         if not segs:
             clear_prefetch_segment_cache()
             log(

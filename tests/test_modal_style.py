@@ -182,7 +182,8 @@ class SkinFileTests(unittest.TestCase):
         with open(os.path.join(SKINS, "720p", "SkippyPanel_aeo.xml"), encoding="utf-8") as handle:
             copy = handle.read()
         self.assertNotIn("ms_fgf_", copy)
-        self.assertEqual(copy.replace("ms_aeo_", "ms_fgf_"), base)
+        # (and the pictures of the look with square corners have no round mask)
+        self.assertEqual(copy.replace("ms_aeo_", "ms_fgf_"), base.replace('<texture diffuse="cv_mask_r.png">', "<texture>"))
 
     def test_colours_come_from_the_window_properties_this_module_sets(self):
         known = set(style.properties("fg_frost"))

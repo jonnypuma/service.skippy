@@ -82,6 +82,69 @@
         <autoscroll>false</autoscroll>
       </control>
 
+      <!-- Two pictures side by side over the list (the sidecar check: just before and just after a time). -->
+      <control type="group" id="7010">
+        <left>30</left>
+        <top>114</top>
+        <width>780</width>
+        <height>251</height>
+        <visible>!String.IsEmpty(Window.Property(sp_pictures))</visible>
+        <control type="image">
+          <left>0</left>
+          <top>0</top>
+          <width>383</width>
+          <height>215</height>
+          <texture diffuse="cv_mask_r.png">seg_flat.png</texture>
+          <colordiffuse>FF000000</colordiffuse>
+        </control>
+        <control type="image" id="7011">
+          <left>0</left>
+          <top>0</top>
+          <width>383</width>
+          <height>215</height>
+          <texture diffuse="cv_mask_r.png">$INFO[Window.Property(sp_picture1)]</texture>
+          <aspectratio>scale</aspectratio>
+        </control>
+        <control type="label">
+          <left>0</left>
+          <top>218</top>
+          <width>383</width>
+          <height>33</height>
+          <label>$INFO[Window.Property(sp_caption1)]</label>
+          <font>font10</font>
+          <textcolor>$INFO[Window.Property(ms_text2)]</textcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+        </control>
+        <control type="image">
+          <left>398</left>
+          <top>0</top>
+          <width>383</width>
+          <height>215</height>
+          <texture diffuse="cv_mask_r.png">seg_flat.png</texture>
+          <colordiffuse>FF000000</colordiffuse>
+        </control>
+        <control type="image" id="7012">
+          <left>398</left>
+          <top>0</top>
+          <width>383</width>
+          <height>215</height>
+          <texture diffuse="cv_mask_r.png">$INFO[Window.Property(sp_picture2)]</texture>
+          <aspectratio>scale</aspectratio>
+        </control>
+        <control type="label">
+          <left>398</left>
+          <top>218</top>
+          <width>383</width>
+          <height>33</height>
+          <label>$INFO[Window.Property(sp_caption2)]</label>
+          <font>font10</font>
+          <textcolor>$INFO[Window.Property(ms_text2)]</textcolor>
+          <align>center</align>
+          <aligny>center</aligny>
+        </control>
+      </control>
+
       <control type="list" id="7050">
         <left>30</left>
         <top>114</top>
@@ -93,7 +156,7 @@
         <onup>7050</onup>
         <ondown>7090</ondown>
         <onleft>7050</onleft>
-        <onright>7050</onright>
+        <onright>7090</onright>
         <itemlayout width="780" height="66">
           <control type="image">
             <left>0</left>
@@ -116,7 +179,22 @@
             <shadowoffsety>2</shadowoffsety>
             <align>left</align>
             <aligny>center</aligny>
-            <visible>!String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true)</visible>
+            <visible>!String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + !String.IsEqual(ListItem.Property(dim),true)</visible>
+          </control>
+          <control type="label">
+            <left>21</left>
+            <top>0</top>
+            <width>510</width>
+            <height>60</height>
+            <label>$INFO[ListItem.Label]</label>
+            <font>font12</font>
+            <textcolor>$INFO[Window.Property(ms_text3)]</textcolor>
+            <shadowcolor>00000000</shadowcolor>
+            <shadowoffsetx>2</shadowoffsetx>
+            <shadowoffsety>2</shadowoffsety>
+            <align>left</align>
+            <aligny>center</aligny>
+            <visible>!String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + String.IsEqual(ListItem.Property(dim),true)</visible>
           </control>
           <control type="label">
             <left>21</left>
@@ -131,7 +209,22 @@
             <shadowoffsety>2</shadowoffsety>
             <align>left</align>
             <aligny>center</aligny>
-            <visible>String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true)</visible>
+            <visible>String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + !String.IsEqual(ListItem.Property(dim),true)</visible>
+          </control>
+          <control type="label">
+            <left>21</left>
+            <top>0</top>
+            <width>738</width>
+            <height>60</height>
+            <label>$INFO[ListItem.Label]</label>
+            <font>font12</font>
+            <textcolor>$INFO[Window.Property(ms_text3)]</textcolor>
+            <shadowcolor>00000000</shadowcolor>
+            <shadowoffsetx>2</shadowoffsetx>
+            <shadowoffsety>2</shadowoffsety>
+            <align>left</align>
+            <aligny>center</aligny>
+            <visible>String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + String.IsEqual(ListItem.Property(dim),true)</visible>
           </control>
           <control type="label">
             <left>546</left>
@@ -146,6 +239,22 @@
             <shadowoffsety>2</shadowoffsety>
             <align>right</align>
             <aligny>center</aligny>
+            <visible>!String.IsEqual(ListItem.Property(dim),true)</visible>
+          </control>
+          <control type="label">
+            <left>546</left>
+            <top>0</top>
+            <width>213</width>
+            <height>60</height>
+            <label>$INFO[ListItem.Label2]</label>
+            <font>font12</font>
+            <textcolor>$INFO[Window.Property(ms_text3)]</textcolor>
+            <shadowcolor>00000000</shadowcolor>
+            <shadowoffsetx>2</shadowoffsetx>
+            <shadowoffsety>2</shadowoffsety>
+            <align>right</align>
+            <aligny>center</aligny>
+            <visible>String.IsEqual(ListItem.Property(dim),true)</visible>
           </control>
           <control type="label">
             <left>3</left>
@@ -194,7 +303,23 @@
             <align>left</align>
             <aligny>center</aligny>
             <scroll>true</scroll>
-            <visible>!String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + !Control.HasFocus(7050)</visible>
+            <visible>!String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + !Control.HasFocus(7050) + !String.IsEqual(ListItem.Property(dim),true)</visible>
+          </control>
+          <control type="label">
+            <left>21</left>
+            <top>0</top>
+            <width>510</width>
+            <height>60</height>
+            <label>$INFO[ListItem.Label]</label>
+            <font>font12</font>
+            <textcolor>$INFO[Window.Property(ms_text3)]</textcolor>
+            <shadowcolor>00000000</shadowcolor>
+            <shadowoffsetx>2</shadowoffsetx>
+            <shadowoffsety>2</shadowoffsety>
+            <align>left</align>
+            <aligny>center</aligny>
+            <scroll>true</scroll>
+            <visible>!String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + !Control.HasFocus(7050) + String.IsEqual(ListItem.Property(dim),true)</visible>
           </control>          <control type="label">
             <left>21</left>
             <top>0</top>
@@ -209,7 +334,23 @@
             <align>left</align>
             <aligny>center</aligny>
             <scroll>true</scroll>
-            <visible>!String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + Control.HasFocus(7050)</visible>
+            <visible>!String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + Control.HasFocus(7050) + !String.IsEqual(ListItem.Property(dim),true)</visible>
+          </control>
+          <control type="label">
+            <left>21</left>
+            <top>0</top>
+            <width>510</width>
+            <height>60</height>
+            <label>$INFO[ListItem.Label]</label>
+            <font>font12</font>
+            <textcolor>$INFO[Window.Property(ms_text_focus_dim)]</textcolor>
+            <shadowcolor>00000000</shadowcolor>
+            <shadowoffsetx>2</shadowoffsetx>
+            <shadowoffsety>2</shadowoffsety>
+            <align>left</align>
+            <aligny>center</aligny>
+            <scroll>true</scroll>
+            <visible>!String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + Control.HasFocus(7050) + String.IsEqual(ListItem.Property(dim),true)</visible>
           </control>
           <control type="label">
             <left>21</left>
@@ -225,7 +366,23 @@
             <align>left</align>
             <aligny>center</aligny>
             <scroll>true</scroll>
-            <visible>String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + !Control.HasFocus(7050)</visible>
+            <visible>String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + !Control.HasFocus(7050) + !String.IsEqual(ListItem.Property(dim),true)</visible>
+          </control>
+          <control type="label">
+            <left>21</left>
+            <top>0</top>
+            <width>738</width>
+            <height>60</height>
+            <label>$INFO[ListItem.Label]</label>
+            <font>font12</font>
+            <textcolor>$INFO[Window.Property(ms_text3)]</textcolor>
+            <shadowcolor>00000000</shadowcolor>
+            <shadowoffsetx>2</shadowoffsetx>
+            <shadowoffsety>2</shadowoffsety>
+            <align>left</align>
+            <aligny>center</aligny>
+            <scroll>true</scroll>
+            <visible>String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + !Control.HasFocus(7050) + String.IsEqual(ListItem.Property(dim),true)</visible>
           </control>          <control type="label">
             <left>21</left>
             <top>0</top>
@@ -240,7 +397,23 @@
             <align>left</align>
             <aligny>center</aligny>
             <scroll>true</scroll>
-            <visible>String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + Control.HasFocus(7050)</visible>
+            <visible>String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + Control.HasFocus(7050) + !String.IsEqual(ListItem.Property(dim),true)</visible>
+          </control>
+          <control type="label">
+            <left>21</left>
+            <top>0</top>
+            <width>738</width>
+            <height>60</height>
+            <label>$INFO[ListItem.Label]</label>
+            <font>font12</font>
+            <textcolor>$INFO[Window.Property(ms_text_focus_dim)]</textcolor>
+            <shadowcolor>00000000</shadowcolor>
+            <shadowoffsetx>2</shadowoffsetx>
+            <shadowoffsety>2</shadowoffsety>
+            <align>left</align>
+            <aligny>center</aligny>
+            <scroll>true</scroll>
+            <visible>String.IsEmpty(ListItem.Label2) + !String.IsEqual(ListItem.Property(header),true) + Control.HasFocus(7050) + String.IsEqual(ListItem.Property(dim),true)</visible>
           </control>
           <control type="label">
             <left>546</left>
@@ -255,7 +428,22 @@
             <shadowoffsety>2</shadowoffsety>
             <align>right</align>
             <aligny>center</aligny>
-            <visible>!Control.HasFocus(7050)</visible>
+            <visible>!Control.HasFocus(7050) + !String.IsEqual(ListItem.Property(dim),true)</visible>
+          </control>
+          <control type="label">
+            <left>546</left>
+            <top>0</top>
+            <width>213</width>
+            <height>60</height>
+            <label>$INFO[ListItem.Label2]</label>
+            <font>font12</font>
+            <textcolor>$INFO[Window.Property(ms_text3)]</textcolor>
+            <shadowcolor>00000000</shadowcolor>
+            <shadowoffsetx>2</shadowoffsetx>
+            <shadowoffsety>2</shadowoffsety>
+            <align>right</align>
+            <aligny>center</aligny>
+            <visible>!Control.HasFocus(7050) + String.IsEqual(ListItem.Property(dim),true)</visible>
           </control>          <control type="label">
             <left>546</left>
             <top>0</top>
@@ -269,7 +457,22 @@
             <shadowoffsety>2</shadowoffsety>
             <align>right</align>
             <aligny>center</aligny>
-            <visible>Control.HasFocus(7050)</visible>
+            <visible>Control.HasFocus(7050) + !String.IsEqual(ListItem.Property(dim),true)</visible>
+          </control>
+          <control type="label">
+            <left>546</left>
+            <top>0</top>
+            <width>213</width>
+            <height>60</height>
+            <label>$INFO[ListItem.Label2]</label>
+            <font>font12</font>
+            <textcolor>$INFO[Window.Property(ms_text_focus_dim)]</textcolor>
+            <shadowcolor>00000000</shadowcolor>
+            <shadowoffsetx>2</shadowoffsetx>
+            <shadowoffsety>2</shadowoffsety>
+            <align>right</align>
+            <aligny>center</aligny>
+            <visible>Control.HasFocus(7050) + String.IsEqual(ListItem.Property(dim),true)</visible>
           </control>
           <control type="label">
             <left>3</left>

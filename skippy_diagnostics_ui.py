@@ -32,6 +32,7 @@ SOURCE_NAMES = {
     "theintrodb": "TheIntroDB.org",
     "introdb": "IntroDB.app",
     "aniskip": "AniSkip",
+    "introhater": "IntroHater",
 }
 MODE_IDS = {"auto": (48026, "Skip automatically"), "ask": (48027, "Ask"), "never": (48028, "Never skip")}
 REASON_IDS = {

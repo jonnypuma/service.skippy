@@ -6,6 +6,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
+from remote_introhater import without_introhater
 from segment_editor_parser import (
     save_edl,
 )
@@ -546,6 +547,8 @@ def maybe_save_online_segments_to_sidecars(video_path, segments, segment_monitor
     separately per sidecar type that is being written.
     """
     addon = get_addon()
+    # A wrong time must not end up in a file that counts as the user's own (and may be uploaded from there).
+    segments = without_introhater(segments)
     if not _online_sidecar_save_allowed(addon, video_path, segments):
         return
 

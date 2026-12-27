@@ -88,11 +88,19 @@ class FetchTests(unittest.TestCase):
         self.assertEqual(http.fetch_remote_json("https://x", "TMDB"), {})
         self.assertEqual(len(self.requests), 2)
 
+    def test_a_refused_question_is_no_outage(self):
+        self.replies = [self._http_error(400), b'{"a": 1}']
+        self.assertIs(http.fetch_remote_json("https://x", "TheIntroDB"), http.QUESTION_REFUSED)
+        self.assertFalse(http.source_rests("TheIntroDB"))
+        self.assertEqual(http.fetch_remote_json("https://y", "TheIntroDB"), {"a": 1})
+
     def test_an_error_pauses_that_service_only(self):
         self.replies = [self._http_error(500), b"{}"]
         self.assertIsNone(http.fetch_remote_json("https://x", "TMDB"))
         self.assertIsNone(http.fetch_remote_json("https://x", "TMDB"))  # skipped: cooling down
         self.assertEqual(len(self.requests), 1)
+        self.assertTrue(http.source_rests("TMDB"))
+        self.assertFalse(http.source_rests("TheIntroDB"))
         self.assertEqual(http.fetch_remote_json("https://y", "TheIntroDB"), {})  # another service still works
         self.now += 121
         self.replies = [b"{}"]

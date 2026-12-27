@@ -75,7 +75,8 @@ MOVING_LABELS = (TIME_NOW_ID, TIME_SEG_START_ID, TIME_SEG_END_ID) + BLOCK_LABEL_
 SMALL_SIZE = 15.0  # the mockup's small capitals, in pixels of a 1080 screen
 SMALL_FONT = "font10"  # the font these labels are written in
 SOURCE_NAMES = {"edl": "Local EDL", "chapters": "Chapters", "chapter": "Chapters", "theintrodb": "TheIntroDB",
-                "introdb": "IntroDB.app", "aniskip": "AniSkip", "xml": "Chapter file", "nfo": "NFO", "manual": "Manual", "user": "Manual"}
+                "introdb": "IntroDB.app", "aniskip": "AniSkip", "introhater": "IntroHater", "xml": "Chapter file", "nfo": "NFO",
+                "manual": "Manual", "user": "Manual"}
 LABEL_MIN_WIDTH = 44  # a block narrower than this has no word in it
 
 # Colour chip per segment type: the texture seg_<key>.png (tools/gen_modal_style_textures.py).

@@ -469,6 +469,59 @@ class WindowTests(unittest.TestCase):
         win.onClick(panel.FOOTER_IDS[2])
         self.assertEqual(win.closed, 0)
 
+    def test_a_dimmed_row_says_nothing_when_pressed(self):
+        win, c = opened(heading="x", rows=[PanelRow("a", "asking", enabled=False), PanelRow("b", "1:00")], buttons=["Close"])
+        self.assertEqual([i.props for i in c[panel.ID_LIST].items], [{"dim": "true"}, {}])
+        c[panel.ID_LIST].selected = 0
+        win.onClick(panel.ID_LIST)
+        self.assertEqual(win.closed, 0)
+        item = c[panel.ID_LIST].items[0]
+        item.setLabel2 = lambda text: setattr(item, "label2", text)
+        win.set_value(0, "2:00", True)
+        self.assertEqual((item.label2, item.props), ("2:00", {"dim": ""}))
+        win.onClick(panel.ID_LIST)
+        self.assertEqual(win.outcome, (panel.RESULT_ROW, 0))
+
+    def test_the_list_can_change_while_the_window_is_open(self):
+        win, c = opened(heading="x", rows=ROWS, buttons=["Close"])
+        with patch.object(panel.xbmcgui, "ListItem", _Item):
+            win.set_rows([PanelRow("h", header=True)] + [PanelRow("r%d" % n) for n in range(40)], 7)
+        self.assertEqual((len(c[panel.ID_LIST].items), c[panel.ID_LIST].selected), (41, 7))
+        self.assertTrue(c[panel.ID_SCROLL].visible)
+        self.assertEqual(c[panel.ID_BACKDROP].h, panel.panel_layout(41, False, 0, False, 1)["panel_h"])
+
+    def test_pictures_stand_over_the_list(self):
+        plain, with_pictures = panel.panel_layout(5, True, 0, False, 1), panel.panel_layout(5, True, 0, False, 1, True)
+        self.assertEqual(with_pictures["pictures_top"], plain["list_top"])
+        self.assertEqual(with_pictures["list_top"], plain["list_top"] + panel.PICTURES_H)
+        for res, _resolution, factor in FACTORS:
+            _root, found = load(panel.XML_NAME, res)
+            group = found[str(panel.ID_PICTURES)]
+            self.assertLess(int(group.findtext("height")), panel.PICTURES_H * factor)
+            self.assertIn("sp_pictures", group.findtext("visible"))
+        win, c = make_panel(heading="x", rows=ROWS, subtitle="s", buttons=["Close"], pictures=True)
+        win.setProperty = MagicMock()
+        with patch.object(panel.xbmcgui, "ListItem", _Item), patch.object(panel, "reconcile_window_xml_skin_resolution", return_value="720p"):
+            win.onInit()
+        win.setProperty.assert_any_call("sp_pictures", "true")
+        self.assertEqual(c[panel.ID_PICTURES].y, panel.ROW_TOP + panel.SUBTITLE_EXTRA)
+
+    def test_a_worker_runs_beside_the_window_and_can_close_it(self):
+        def work(window):
+            window.set_subtitle("10 of 20")
+            window.finish("refresh")
+
+        win, c = opened(heading="x", rows=ROWS, subtitle="s", buttons=["Close"], worker=work)
+        win._thread.join(5)
+        self.assertEqual(c[panel.ID_SUBTITLE].label, "10 of 20")
+        self.assertEqual(win.outcome, ("refresh", 0))
+        self.assertFalse(win.wait(5))  # at once: it is closing
+
+    def test_a_worker_that_fails_leaves_the_window_open(self):
+        win, _c = opened(heading="x", rows=ROWS, buttons=["Close"], worker=lambda _window: 1 / 0)
+        win._thread.join(5)
+        self.assertEqual(win.closed, 0)
+
     def test_back_closes_with_no_answer(self):
         for aid in (10, 92, 216):
             win, _c = opened(heading="x", rows=ROWS, buttons=["Close"])

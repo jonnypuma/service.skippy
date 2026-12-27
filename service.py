@@ -114,6 +114,13 @@ class PlayerMonitor(xbmc.Monitor):
                 request_skip_current(self)
                 return
 
+            if method.endswith("sidecar_check"):
+                # The sidecar check's window: start, stop, fix (it runs here, see sidecar_check_job).
+                import sidecar_check_job
+
+                sidecar_check_job.take_order(self, data)
+                return
+
             if method.endswith("open_segment_editor"):
                 log_always("Open segment editor (IPC / NotifyAll)")
                 # 8.36.8: on a thread of its own with the modules the service loaded when the video started
@@ -496,6 +503,8 @@ def _process_deferred_remote_probe_for_playback(video, playback_type):
 
 
 log_always('📡 XML-EDL Intro Skipper service started.')
+# left behind when the service was stopped in the middle of a sidecar check (an update of the add-on)
+xbmc.executebuiltin('ClearProperty(skippy_sidecar_check,home)')
 install_marker_keymap(get_addon())
 install_editor_keymap(get_addon())
 try:

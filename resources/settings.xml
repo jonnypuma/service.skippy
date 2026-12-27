@@ -2162,6 +2162,14 @@
                         <dependency type="enable" setting="tv_use_online_segment_lookup">true</dependency>
                     </dependencies>
                 </setting>
+                <setting id="tv_use_introhater" type="boolean" label="49375" help="49376">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle"></control>
+                    <dependencies>
+                        <dependency type="enable" setting="tv_use_online_segment_lookup">true</dependency>
+                    </dependencies>
+                </setting>
                 <setting id="tv_segment_source_priority" type="string" label="32030" help="32063">
                     <level>0</level>
                     <default>LocalFirst</default>
@@ -2604,6 +2612,14 @@
                     <dependencies>
                         <dependency type="visible" setting="segment_editor_enabled">true</dependency>
                     </dependencies>
+                </setting>
+            </group>
+            <group id="g_sidecar_check" label="">
+                <setting id="settings_action_check_sidecars" type="action" label="49377" help="49378">
+                    <level>0</level>
+                    <control type="button" format="action">
+                        <data>RunScript(service.skippy,check_sidecars)</data>
+                    </control>
                 </setting>
             </group>
         </category>

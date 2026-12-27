@@ -130,6 +130,8 @@ def _source_display_name(source: str | None) -> str:
         return "IntroDB.app"
     if s == "aniskip":
         return "AniSkip"
+    if s == "introhater":
+        return "IntroHater"
     return source or "online"
 
 

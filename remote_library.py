@@ -2,6 +2,7 @@
 """Kodi library JSON-RPC identity and playback item enrichment."""
 
 import os
+import re
 
 
 import xbmc
@@ -760,6 +761,30 @@ def _show_year(item):
         return year
     premiered = str(td.get("premiered") or "")
     return parse_int(premiered[:4]) if premiered[:4].isdigit() else None
+
+
+_JAPANESE = re.compile("[\u3040-\u30ff\u4e00-\u9fff]")
+
+
+def is_anime_show(item) -> bool:
+    """True when the library calls the episode's show anime: that genre, or animation with a Japanese title.
+
+    TheTVDB has the genre Anime; TMDB only has Animation, but gives the original title.
+    """
+    tvshow_id = _resolve_tvshow_id(item)
+    if not tvshow_id:
+        return False
+    det = jsonrpc(
+        "VideoLibrary.GetTVShowDetails",
+        {"tvshowid": int(tvshow_id), "properties": ["genre", "originaltitle"]},
+        log_errors=False,
+    )
+    td = (det.get("result") or {}).get("tvshowdetails") or {}
+    genres = [str(g).strip().lower() for g in td.get("genre") or []]
+    if "anime" in genres:
+        return True
+    animated = any(g.startswith("anim") for g in genres)  # Animation, Animatie, Animazione, ...
+    return animated and bool(_JAPANESE.search(str(td.get("originaltitle") or "")))
 
 
 def _tmdb_from_tvshow_row(tvshow_id):

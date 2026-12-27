@@ -18,6 +18,7 @@ from online_segment_upload import (
     segment_has_pending_upload,
     upload_segments_subset,
 )
+from remote_introhater import without_introhater
 from remote_segments import (
     build_upload_context,
     fetch_remote_movie_segments,
@@ -70,15 +71,21 @@ def probe_remote_segments_for_sync(playback_type, segment_monitor, segment_playe
         total_time = 0
     cache = segment_monitor.remote_segment_cache
     if playback_type == "episode":
-        return fetch_remote_tv_segments(total_time, cache) or []
+        return without_introhater(fetch_remote_tv_segments(total_time, cache, last_resort=False))
     if playback_type == "movie":
         return fetch_remote_movie_segments(total_time, cache) or []
     return []
 
 
+# Sources that uploads do not go to: what only they have is still missing from TheIntroDB and IntroDB.app.
+_NOT_UPLOAD_TARGETS = ("aniskip", "introhater")
+
+
 def _remote_buckets(remote_items) -> set[str]:
     buckets = set()
     for seg in remote_items or []:
+        if getattr(seg, "source", None) in _NOT_UPLOAD_TARGETS:
+            continue
         lab = getattr(seg, "segment_type_label", "") or ""
         b = remote_payload_label_to_online_bucket(lab)
         if b:

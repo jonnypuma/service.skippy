@@ -8,6 +8,7 @@ import xbmcvfs
 
 from edl_format import parse_edl_line
 from playback_segment_cache import publish_parse_cache
+from remote_introhater import without_introhater
 from remote_segments import (
     fetch_remote_movie_segments,
     fetch_remote_tv_segments,
@@ -53,14 +54,14 @@ def _embedded_player_id(segment_monitor):
     return snap.player_id if snap is not None else None
 
 
-def _fetch_tv_remote_segments(segment_player, segment_monitor):
+def _fetch_tv_remote_segments(segment_player, segment_monitor, has_local=False):
     def _do_fetch():
         try:
             total_time = segment_player.getTotalTime()
         except RuntimeError:
             total_time = 0
         return fetch_remote_tv_segments(
-            total_time, segment_monitor.remote_segment_cache
+            total_time, segment_monitor.remote_segment_cache, last_resort=not has_local
         ) or []
 
     return run_blocking_online_lookup(segment_player, _do_fetch)
@@ -97,13 +98,20 @@ def has_known_type(segments) -> bool:
 def _local_embedded(addon, priority, local_list, segment_player, segment_monitor, path) -> list:
     """Local first with no segment file: the file's own chapters, when they name known types. They are local
     data, so the online lookup stays the fallback it is meant to be (it used to replace them a few seconds in)."""
-    if priority != "LocalFirst" or local_list or not addon_get_bool(addon, "use_embedded_chapters_fallback", True):
+    if priority != "LocalFirst" or local_list:
+        return []
+    found = _known_embedded(addon, segment_player, segment_monitor, path)
+    if found:
+        log("📗 LocalFirst — the file's own chapters name known segments: using them, no online lookup")
+    return found
+
+
+def _known_embedded(addon, segment_player, segment_monitor, path) -> list:
+    """The file's own chapters when they are in use and name known types, else ``[]``."""
+    if not addon_get_bool(addon, "use_embedded_chapters_fallback", True):
         return []
     found = parse_embedded_chapters(segment_player, player_id=_embedded_player_id(segment_monitor), video_path=path)
-    if found and has_known_type(found):
-        log("📗 LocalFirst — the file's own chapters name known segments: using them, no online lookup")
-        return found
-    return []
+    return found if found and has_known_type(found) else []
 
 
 def _apply_source_choices(path, parsed, local_list, remote_list):
@@ -145,8 +153,9 @@ def _invoke_local_to_online_sync(
     want_conflict = source_conflict_enabled(addon)
     if not want_sync and not want_conflict:
         return
+    remote_list = without_introhater(remote_list)
     if remote_list:
-        remote_for_sync = list(remote_list)
+        remote_for_sync = remote_list
     else:
         remote_for_sync = probe_remote_segments_for_sync(
             playback_type, segment_monitor, segment_player
@@ -518,7 +527,15 @@ def _parse_source_segments_uncached(
                 segment_monitor, path, playback_type
             ) or []
         if tv_online and not defer_remote:
-            remote_list = _fetch_tv_remote_segments(segment_player, segment_monitor)
+            remote_list = _fetch_tv_remote_segments(segment_player, segment_monitor, bool(local_list)) or []
+            if len(without_introhater(remote_list)) < len(remote_list):
+                # Online first is meant for the sources that are usually right: IntroHater gives way to
+                # a sidecar and to the file's own chapters.
+                if not local_list:
+                    chapters_local = _known_embedded(addon, segment_player, segment_monitor, path)
+                if local_list or chapters_local:
+                    log("📺 OnlineFirst — only IntroHater knows this episode: using the local segments")
+                    remote_list = without_introhater(remote_list)
             if remote_list:
                 on_remote_segments_saved(path, remote_list)
         elif tv_online and defer_remote and not remote_list and not local_list:

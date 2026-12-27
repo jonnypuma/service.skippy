@@ -5190,3 +5190,207 @@ msgstr "σε %s"
 msgctxt "#49374"
 msgid "Undo"
 msgstr "Αναίρεση"
+
+msgctxt "#49375"
+msgid "Also look on IntroHater"
+msgstr "Αναζήτηση και στο IntroHater"
+
+msgctxt "#49376"
+msgid "Needs online segment lookup. Last resort, as some of its times are wrong: only used when neither a sidecar nor another source knows the episode, and never saved to a sidecar. Sends the show's IMDb id, season and episode to introhater.com. Data: IntroHater (ODbL)."
+msgstr "Χρειάζεται τη διαδικτυακή αναζήτηση τμημάτων. Τελευταία λύση, γιατί κάποιοι χρόνοι είναι λάθος: μόνο όταν ούτε αρχείο sidecar ούτε άλλη πηγή ξέρει το επεισόδιο· δεν αποθηκεύεται ποτέ. Στέλνει IMDb id, σεζόν και επεισόδιο στο introhater.com. Δεδομένα: IntroHater (ODbL)."
+
+msgctxt "#49377"
+msgid "Check all sidecars"
+msgstr "Έλεγχος όλων των αρχείων sidecar"
+
+msgctxt "#49378"
+msgid "Finds episodes whose credits or intro do not match the rest of their season, shows them with pictures and can correct the times. Runs in the background; no file is changed until you choose it. Not for films."
+msgstr "Βρίσκει επεισόδια των οποίων οι τίτλοι τέλους ή το intro δεν ταιριάζουν με την υπόλοιπη σεζόν, τα δείχνει με εικόνες και μπορεί να διορθώσει τους χρόνους. Τρέχει στο παρασκήνιο· κανένα αρχείο δεν αλλάζει αν δεν το επιλέξετε. Όχι για ταινίες."
+
+msgctxt "#49379"
+msgid "Sidecar check"
+msgstr "Έλεγχος sidecar"
+
+msgctxt "#49380"
+msgid "Finds episodes whose credits or intro do not match the rest of their season.\n\nIt runs in the background, also when you close this window, and waits while something plays. A large library takes an hour or more, and the network drives stay awake that long.\n\nNo file is changed until you choose it. Films and specials are not checked."
+msgstr "Βρίσκει επεισόδια των οποίων οι τίτλοι τέλους ή το intro δεν ταιριάζουν με την υπόλοιπη σεζόν.\n\nΤρέχει στο παρασκήνιο, ακόμα κι αν κλείσετε αυτό το παράθυρο, και περιμένει όσο παίζει κάτι. Μια μεγάλη βιβλιοθήκη χρειάζεται μία ώρα ή περισσότερο, και οι δίσκοι δικτύου μένουν σε λειτουργία τόση ώρα.\n\nΚανένα αρχείο δεν αλλάζει αν δεν το επιλέξετε. Ταινίες και ειδικά επεισόδια δεν ελέγχονται."
+
+msgctxt "#49381"
+msgid "All shows"
+msgstr "Όλες οι σειρές"
+
+msgctxt "#49382"
+msgid "One show…"
+msgstr "Μία σειρά…"
+
+msgctxt "#49383"
+msgid "Stop"
+msgstr "Διακοπή"
+
+msgctxt "#49384"
+msgid "Continue where it stopped"
+msgstr "Συνέχεια από εκεί που σταμάτησε"
+
+msgctxt "#49385"
+msgid "Check…"
+msgstr "Έλεγχος…"
+
+msgctxt "#49386"
+msgid "Fix all almost certain ones"
+msgstr "Διόρθωση όλων των σχεδόν βέβαιων"
+
+msgctxt "#49387"
+msgid "Checked %s of %s episodes"
+msgstr "Ελέγχθηκαν %s από %s επεισόδια"
+
+msgctxt "#49388"
+msgid "Fixing: %s of %s"
+msgstr "Διόρθωση: %s από %s"
+
+msgctxt "#49389"
+msgid "about %s min left"
+msgstr "περίπου %s λεπτά ακόμα"
+
+msgctxt "#49390"
+msgid "waits until nothing plays"
+msgstr "περιμένει να μην παίζει τίποτα"
+
+msgctxt "#49391"
+msgid "Stopped at %s of %s episodes"
+msgstr "Σταμάτησε στα %s από %s επεισόδια"
+
+msgctxt "#49392"
+msgid "All shows checked on %s"
+msgstr "Όλες οι σειρές ελέγχθηκαν στις %s"
+
+msgctxt "#49393"
+msgid "Nothing is out of line."
+msgstr "Τίποτα δεν ξεφεύγει."
+
+msgctxt "#49394"
+msgid "Credits start too early (almost certain)"
+msgstr "Οι τίτλοι τέλους αρχίζουν πολύ νωρίς (σχεδόν βέβαιο)"
+
+msgctxt "#49395"
+msgid "Credits start earlier than usual"
+msgstr "Οι τίτλοι τέλους αρχίζουν νωρίτερα από το συνηθισμένο"
+
+msgctxt "#49396"
+msgid "Credits start later than usual"
+msgstr "Οι τίτλοι τέλους αρχίζουν αργότερα από το συνηθισμένο"
+
+msgctxt "#49397"
+msgid "Intro longer than usual"
+msgstr "Intro μεγαλύτερο από το συνηθισμένο"
+
+msgctxt "#49398"
+msgid "Intro shorter than usual"
+msgstr "Intro μικρότερο από το συνηθισμένο"
+
+msgctxt "#49399"
+msgid "Times after the end of the file"
+msgstr "Χρόνοι μετά το τέλος του αρχείου"
+
+msgctxt "#49400"
+msgid "And %s more"
+msgstr "Και %s ακόμα"
+
+msgctxt "#49401"
+msgid "Keep as it is"
+msgstr "Να μείνει ως έχει"
+
+msgctxt "#49402"
+msgid "As the rest of the season"
+msgstr "Όπως η υπόλοιπη σεζόν"
+
+msgctxt "#49403"
+msgid "Remove this intro"
+msgstr "Αφαίρεση αυτού του intro"
+
+msgctxt "#49404"
+msgid "not known"
+msgstr "άγνωστο"
+
+msgctxt "#49405"
+msgid "asking…"
+msgstr "ερώτηση…"
+
+msgctxt "#49406"
+msgid "lookup is off"
+msgstr "η αναζήτηση είναι κλειστή"
+
+msgctxt "#49407"
+msgid "no answer"
+msgstr "καμία απάντηση"
+
+msgctxt "#49408"
+msgid "has none"
+msgstr "δεν έχει"
+
+msgctxt "#49409"
+msgid "No picture"
+msgstr "Καμία εικόνα"
+
+msgctxt "#49410"
+msgid "needs the add-on FFmpeg Tools"
+msgstr "χρειάζεται το πρόσθετο FFmpeg Tools"
+
+msgctxt "#49411"
+msgid "%s: still shown"
+msgstr "%s: προβάλλεται ακόμα"
+
+msgctxt "#49412"
+msgid "%s: skipped"
+msgstr "%s: παραλείπεται"
+
+msgctxt "#49413"
+msgid "Back"
+msgstr "Πίσω"
+
+msgctxt "#49414"
+msgid "Not changed"
+msgstr "Δεν άλλαξε"
+
+msgctxt "#49415"
+msgid "The sidecar could not be changed: another segment is in the way, or the file is not as it was. Play the episode and use the segment editor."
+msgstr "Το αρχείο sidecar δεν μπόρεσε να αλλάξει: ένα άλλο τμήμα εμποδίζει ή το αρχείο δεν είναι όπως ήταν. Παίξτε το επεισόδιο και χρησιμοποιήστε τον Segment Editor."
+
+msgctxt "#49416"
+msgid "Skippy's service did not answer. Something else may be keeping Kodi busy: try again in a moment."
+msgstr "Η υπηρεσία του Skippy δεν απάντησε. Ίσως το Kodi είναι απασχολημένο: δοκιμάστε ξανά σε λίγο."
+
+msgctxt "#49417"
+msgid "Done: %s to look at"
+msgstr "Τέλος: %s προς έλεγχο"
+
+msgctxt "#49418"
+msgid "%s of %s sidecars fixed"
+msgstr "Διορθώθηκαν %s από %s αρχεία sidecar"
+
+msgctxt "#49419"
+msgid "Search by name…"
+msgstr "Αναζήτηση με όνομα…"
+
+msgctxt "#49420"
+msgid "No show of that name."
+msgstr "Καμία σειρά με αυτό το όνομα."
+
+msgctxt "#49421"
+msgid "Give the credits of %s episodes their season's usual time?\n\nThey start more than 4 minutes earlier than in the rest of the season, or TheIntroDB names the season's time too. Skippy looks at pictures first, and leaves an episode as it is when its credits really start that early. The new times are usually right to within 15 seconds.\n\nEvery old file is kept beside the new one as .bck."
+msgstr "Να πάρουν οι τίτλοι τέλους %s επεισοδίων τον συνηθισμένο χρόνο της σεζόν τους;\n\nΑρχίζουν πάνω από 4 λεπτά νωρίτερα από την υπόλοιπη σεζόν, ή και το TheIntroDB δίνει τον χρόνο της σεζόν. Το Skippy κοιτάζει πρώτα εικόνες και αφήνει ένα επεισόδιο όπως είναι, όταν οι τίτλοι του αρχίζουν πράγματι τόσο νωρίς. Οι νέοι χρόνοι είναι συνήθως σωστοί με ακρίβεια 15 δευτερολέπτων.\n\nΚάθε παλιό αρχείο μένει δίπλα στο νέο ως .bck."
+
+msgctxt "#49422"
+msgid "Fix them"
+msgstr "Διόρθωση"
+
+msgctxt "#49423"
+msgid "The sidecar check could not be opened. See Kodi's log."
+msgstr "Ο έλεγχος sidecar δεν μπόρεσε να ανοίξει. Δείτε το αρχείο καταγραφής του Kodi."
+
+msgctxt "#49424"
+msgid "Checked: %s"
+msgstr "Ελέγχθηκε: %s"
+
+msgctxt "#49425"
+msgid "Nothing found so far."
+msgstr "Τίποτα μέχρι στιγμής."

@@ -90,13 +90,14 @@ service.skippy/
 ├── service_playback_context.py     # Player path / metadata snapshot for the loop
 ├── service_playback_state.py       # Per-title monitor field init / reset
 ├── remote_segments.py              # Facade: TheIntroDB / IntroDB.app / TMDB
-├── remote_http.py / remote_tmdb.py / remote_library.py / remote_lookup.py / remote_aniskip.py
+├── remote_http.py / remote_tmdb.py / remote_library.py / remote_lookup.py / remote_aniskip.py / remote_introhater.py
 ├── online_segment_upload.py        # Editor / sync uploads
 ├── skipdialog.py                   # Full / Minimal ask dialog (WindowXML)
 ├── skip_dialog_appearance.py       # Shared skip-dialog labels / layout / colours
 ├── skip_dialog_customize_ui.py     # Settings Customize modal (lazy RunScript)
 ├── segment_marker.py               # Segment Marker UX
 ├── segment_editor*.py              # Segment Editor (dialog, parser, session, …)
+├── sidecar_check*.py / sidecar_files.py / sidecar_pictures.py  # Check all sidecars: rules, service job, windows; quick reading and retiming
 ├── segment_relations.py            # Segment ids, nesting / overlap, jump-hint text
 ├── time_format.py / edl_format.py  # Shared time conversion and EDL line parsing
 ├── per_show_overrides.py / per_show_overrides_ui.py  # Per-title rules store + manage window
@@ -214,6 +215,7 @@ Use when you rarely keep local sidecars and want remote intro/recap data before 
 - **Title rules**: always skip, ask or never skip a segment type for one show or film, whatever the general setting says, keyed on its **TMDB id** so the rule follows the title across other versions of the same file. Skippy can also offer to save one after you confirm a skip (opt-in). See **Title rules** below.
 - **Binge mode** (opt-in, default off): the intro plays on the first episode of a sitting and is skipped automatically from the second on; optionally the recap too. See **Binge mode** below.
 - **Statistics**: Time saved, segments skipped in total, per type and per show or film, and online segments downloaded / uploaded. See **Statistics** below.
+- **Check all sidecars**: goes through the TV library in the background and lists the episodes whose credits or intro do not match the rest of their season, with pictures and better times to choose from. See **Check all sidecars** below.
 - **Current video** window: where the playing video's segments came from, what each one will do and why, the binge run and the last error. See **Current video** below.
 - **Next episode** (opt-in, default off): Near the end of a TV episode, a toast offers the next episode, or Skippy starts it for you at a time you choose. See **Next episode** below.
 
@@ -237,6 +239,8 @@ Turn on **Resolve missing TMDB / IMDb via TMDB API** when you use online lookup 
 Under **Segment sources**, **TV episodes** and **Movies** each have **online API priority** (TheIntroDB first vs IntroDB.app first). That controls which API wins when both return a segment for the same time window; the other can still add non-overlapping segments. For movies, IntroDB.app currently returns no data, so this usually matches TheIntroDB-only behavior.
 
 **AniSkip for anime** (**Also look on AniSkip (anime)** under TV episodes, default **off**, needs online segment lookup): [AniSkip](https://github.com/aniskip/aniskip-api) has openings, endings and recaps timed by anime viewers. Skippy uses them as **Intro**, **Credits** and **Recap** wherever TheIntroDB and IntroDB.app have nothing; an opening or ending with story told over it is left out. AniSkip counts episodes per MyAnimeList entry, so Skippy sends the show's TVDB id (or TMDB id) to `arm.haglund.dev` and, when a season is split or numbered differently there, the MyAnimeList id to `api.ani.zip`; AniSkip itself gets the MyAnimeList id, the episode number and the length. When the episode cannot be matched for certain, nothing is used. For a show that is not anime this is one short request per Kodi session.
+
+**IntroHater** (**Also look on IntroHater** under TV episodes, default **off**, needs online segment lookup): [IntroHater](https://introhater.com) is a community database of skip segments that also covers many lesser-known shows. Its data is available under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/). Some of its times are wrong, so Skippy treats it as a **last resort**. It is only asked, and only used, when nothing else knows the episode: no local sidecar, no chapters in the file that name known segments, and nothing at TheIntroDB, IntroDB.app or AniSkip. That also holds with **Online first**. If one of those sources cannot be reached, IntroHater is not used either, because that source might have had the right times. Its times are never written to a sidecar (**Save online segments**), so they cannot replace times you already have, and **Sync local → online** never offers them for upload. Skippy also leaves out entries that cannot be right: shorter than five seconds, longer than five minutes or a quarter of the episode, an intro in the second half or credits in the first, an intro of exactly 90 seconds (a guess), one time meant for every episode of a show, entries its users voted down or reported, and in later seasons a time that season 1's episode of the same number also has. Anime is not looked up there, because many of its times for anime are wrong (use **AniSkip**); Skippy takes a show for anime when your library gives it the genre Anime, or an animation genre and a Japanese original title. There is next to nothing for movies, so they are not looked up either. Skippy sends the show's IMDb id, the season and the episode; no key or account is needed. For an episode it does not know, IntroHater first searches elsewhere itself, which can take some ten seconds the first time; Skippy waits at most three seconds for it, or longer in the background.
 
 **Segment source priority** (label **Prefer when both local and online are enabled**, under TV episodes and Movies): **Local first** (default) or **Online first**. When both local sidecars and online lookup are on, Skippy uses the preferred source when it has data, otherwise the other. **Local first** uses sidecar segments immediately when present, and also the file's own chapters when they name known segments (Recap, Intro, End Credits, ...); with neither, online lookup runs in the background and skip dialogs appear when that fetch completes (not after a blocking wait on the main thread). **Online first** waits for TheIntroDB / IntroDB network calls before the first skip dialog can show — usually a few seconds, and **up to about 10 seconds** on a cold start or slow network. Use **Local first** if you care about the recap/intro prompt appearing as soon as playback starts.
 
@@ -418,6 +422,33 @@ Editor saves use **`userdata/keymaps/skippy_editor.xml`** — independent of the
 **Overlapping segments**: With **Ignore overlapping segments** off, **Open Segment Editor when overlaps are detected** (Segment Settings) can launch the editor once per file when overlapping or nested segments remain after parse. Per-row **Fix overlap** in the editor trims the selected segment manually.
 
 Advanced: `RunScript(service.skippy,open_segment_editor)`, `discover_editor_button`, and `install_editor_keymap` are supported the same way as marker script arguments (see `segment_marker.py` dispatch). External automation can also broadcast an IPC message containing **`open_segment_editor`**.
+
+---
+
+## Check all sidecars
+
+**Settings > Segment Editor > Check all sidecars** (`RunScript(service.skippy,check_sidecars)`) looks for episodes whose `.edl` or chapters file has wrong times. It does not need the Segment Editor to be on.
+
+**How it knows.** In one season the credits nearly always start the same number of seconds before the end of the file, and the intros are equally long. An episode that is far from the middle of its season is listed; with fewer than four other episodes in the season it is compared with the whole show. Two or more other episodes with the same odd value count as made that way. It needs no internet. With **online segment lookup** for TV on, TheIntroDB is also asked about the episodes that were found (at most one a second and 1000 a day): one it confirms is not listed, unless its credits start more than 4 minutes too early in a steady season. Then it is listed further down, for you to look at, because the same wrong time may be online too. The next check of the whole library uses its answers of the last 30 days and asks about the others.
+
+**What it lists**, the surest first:
+
+| Group | Meaning |
+| --- | --- |
+| Credits start too early (almost certain) | More than 4 minutes before the usual place, in a season whose episodes agree to within a few seconds, and Kodi and the sidecar agree on the length of the file; or 1 to 4 minutes, when TheIntroDB names the season's time too. Never when TheIntroDB names a clearly later time than the season's, or one before the sidecar's own. Skipping them cuts the story |
+| Credits start earlier / later than usual | A smaller difference, or a season that varies. A last episode with longer credits can be right |
+| Intro longer / shorter than usual | |
+| Times after the end of the file | The sidecar was made for another version of the episode |
+
+**OK on an episode** shows two pictures, the last one that is still shown and the first one that is skipped, for the row you are on: **Keep as it is** (it is not listed again while its times stay the same), **As the rest of the season**, the times of **TheIntroDB** and **IntroDB.app**, and for an intro **Remove this intro**. The pictures come from a `.bif` thumbnail file beside the video when there is one, else from the video itself, which needs `ffmpeg` (on CoreELEC and LibreELEC the add-on **FFmpeg Tools**).
+
+**Fix all almost certain ones** gives the first group their season's usual time, after a question. Where TheIntroDB does not confirm the new time, Skippy looks at pictures of the episode first (one or a few seconds each). When they show credits at the old time, light letters on a plain ground, that time is right after all; when the video ends before the new time, Kodi has a wrong length. In both cases nothing is changed and the episode stays in the list. Without `ffmpeg` the times alone decide.
+
+**What is changed.** Only the times, in the `.edl` and in the chapters file when an episode has both; ids, languages, comments and the other segments stay as they are, and the segment that touches the changed one follows. The old files are kept beside the new ones as `.bck`. When another segment is in the way nothing is changed: play the episode and use the editor.
+
+**While it runs.** The check runs in Skippy's service: it goes on when the window is closed, waits while something plays, and shows how far it is. **Stop** keeps what was found, and **Continue where it stopped** goes on later. A large library takes an hour or more, and network drives stay awake that long. **One show…** checks a single show.
+
+**What it cannot see.** Films, specials and streams are not checked, nor episodes whose video is gone while Kodi still lists them; of a file with several episodes only the intro is, as Kodi can have the length of one of them. A season whose times are all wrong in the same way looks normal.
 
 ---
 
@@ -761,6 +792,7 @@ Skippy assigns each option a **visibility level** (Basic through Expert) for Kod
 | binge_mode_skip_recap | Binge mode: skip the recap too from the second episode (default on) |
 | binge_mode_gap_minutes | Advanced, binge mode: a run ends after this many minutes with nothing of the show playing (1–240, default 10) |
 | segment_editor_offer_cut | After a start or end is set in the Segment Editor, offer to move it to a nearby cut (default on; needs ffmpeg) |
+| settings_action_check_sidecars | Button: list the episodes whose sidecar times do not match the rest of their season |
 | open_segment_editor_on_overlap | Open Segment Editor once per file when overlaps/nesting remain (requires editor enabled; **Ignore overlapping segments** off) |
 | tv_prefetch_next_episode | **Online first** only: prefetch online segments for the library next TV episode |
 | sync_local_to_online | Expert upload: **Ask** to upload local segment types missing online (requires upload keys) |
@@ -1475,6 +1507,13 @@ Ensures full compatibility with Skippy’s behavior mappings
 Not affiliated with Jellyfin, Kodi, MPlayer or Matroska
 
 white.png background courtesy of im85288 (Up Next add-on)
+
+Online segment times come from these community databases. Thank you to the people who run them and to everyone who adds times:
+
+- [TheIntroDB](https://theintrodb.org)
+- [IntroDB.app](https://introdb.app)
+- [AniSkip](https://github.com/aniskip/aniskip-api) (anime)
+- [IntroHater](https://introhater.com), data under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/)
 
 ___________________________________________________________________________________
 

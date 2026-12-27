@@ -18,6 +18,7 @@ class _File:
         self._path = path
         self._mode = mode
         self._buffer = b""
+        self._at = 0
         if "w" in mode:
             # A path in ``fail_writes_to`` fails that many writes (a dropped connection, say).
             # (keys compared as OS paths: Skippy writes "C:/a/b" where a test may name "C:\a\b")
@@ -39,9 +40,16 @@ class _File:
             data = handle.read()
         return data.decode("utf-8", errors="replace")
 
-    def readBytes(self, *_size):
+    def readBytes(self, size=0):
         with open(self._path, "rb") as handle:
-            return bytearray(handle.read())
+            handle.seek(self._at)
+            data = handle.read(size) if size else handle.read()
+        self._at += len(data)
+        return bytearray(data)
+
+    def seek(self, offset, _whence=0):
+        self._at = offset
+        return offset
 
     def write(self, data):
         if isinstance(data, str):

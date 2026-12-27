@@ -84,6 +84,11 @@ def main():
 
             xbmc.executebuiltin("NotifyAll(service.skippy,skip_current)")
             return
+        if command == "check_sidecars":
+            from sidecar_check_ui import show_sidecar_check
+
+            show_sidecar_check()
+            return
         if command == "show_diagnostics":
             from skippy_diagnostics_ui import show_diagnostics_modal
 
