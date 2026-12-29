@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 import xbmcgui
 
 from online_segment_upload import (
+    HISTORY_BUCKETS,
     _HISTORY_VERSION,
     load_upload_submission_history,
     merge_upload_submission_history,
@@ -46,10 +47,9 @@ def _normalize_history_blob(raw) -> dict:
         raise ValueError("Backup has no online_upload_submissions object.")
     out = {
         "v": int(raw.get("v") or _HISTORY_VERSION),
-        "theintrodb": [],
-        "introdb": [],
+        **{bucket: [] for bucket in HISTORY_BUCKETS},
     }
-    for bucket in ("theintrodb", "introdb"):
+    for bucket in HISTORY_BUCKETS:
         lst = raw.get(bucket) or []
         if not isinstance(lst, list):
             continue
@@ -91,9 +91,7 @@ def _normalize_overrides_blob(raw) -> dict:
 def export_to_path(addon, dest_json_path: str) -> dict:
     """Write profile-data backup; returns counts dict for logging/UI."""
     history = load_upload_submission_history()
-    fingerprint_count = len(history.get("theintrodb") or []) + len(
-        history.get("introdb") or []
-    )
+    fingerprint_count = sum(len(history.get(bucket) or []) for bucket in HISTORY_BUCKETS)
     overrides = export_all_overrides()
     stats = load_statistics()
     catalog = export_catalog()

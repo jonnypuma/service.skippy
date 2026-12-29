@@ -18,7 +18,7 @@ class _Addon:
         self.settings = {
             "online_upload_enabled": "true",
             "sync_local_to_online": "Ask",
-            "online_upload_default_target": "Both",
+            "online_upload_to_theintrodb": "true",
             "online_upload_theintrodb_api_key": "tidb-key",
             "online_upload_introdb_api_key": "",
         }
@@ -54,9 +54,6 @@ class PolicyTests(unittest.TestCase):
         self.assertFalse(sync.sync_local_to_online_enabled(_Addon(sync_local_to_online="Off")))
         self.assertFalse(sync.sync_local_to_online_enabled(None))
 
-    def test_an_unknown_target_falls_back_to_both(self):
-        self.assertEqual(sync._upload_target_from_settings(_Addon(online_upload_default_target="TheIntroDB")), "TheIntroDB")
-        self.assertEqual(sync._upload_target_from_settings(_Addon(online_upload_default_target="nope")), "Both")
 
 
 class CandidateTests(unittest.TestCase):
@@ -123,12 +120,12 @@ class PromptTests(unittest.TestCase):
     def prompt(self):
         sync.maybe_prompt_sync_local_to_online("/v.mkv", "episode", _local(), [], self.monitor)
 
-    def test_yes_uploads_to_the_default_target_and_asks_once(self):
+    def test_yes_uploads_to_the_sources_that_are_on_and_asks_once(self):
         self.prompt()
         self.assertEqual(len(self.uploads), 1)
         args, kwargs = self.uploads[0]
         self.assertEqual(args[0], "/v.mkv")
-        self.assertEqual(args[2], "Both")
+        self.assertEqual(args[2], ["theintrodb"])
         self.assertEqual(kwargs, {"show_empty_message": False, "show_result": True})
         heading, body = self.asked[0]
         self.assertEqual(heading, "Sync local segments to online?")
@@ -143,8 +140,8 @@ class PromptTests(unittest.TestCase):
         self.assertEqual(self.uploads, [])
         self.assertEqual(self.monitor.local_to_online_sync_suppressed_path, "/v.mkv")
 
-    def test_no_key_for_the_chosen_target_means_no_question(self):
-        self.addon.settings["online_upload_default_target"] = "IntroDBApp"
+    def test_no_key_for_the_source_that_is_on_means_no_question(self):
+        self.addon.settings.update(online_upload_to_theintrodb="false", online_upload_to_introdb="true")
         self.prompt()
         self.assertEqual(self.asked, [])
 
@@ -160,7 +157,23 @@ class PromptTests(unittest.TestCase):
         body = sync._format_sync_prompt_body([SegmentItem(5, 40, "recap")], [SegmentItem(10, 60, "intro")])
         self.assertIn("Some segment types from your local sidecar are not online yet.", body)
         self.assertIn("recap", body)
-        self.assertTrue(body.endswith("Upload these using your default upload target?"))
+        self.assertTrue(body.endswith("Upload these to the sources that are turned on?"))
+
+
+class ProbeTests(unittest.TestCase):
+    """What a source left out of the lookup has must not be offered to it as missing."""
+
+    def test_a_source_left_out_is_asked_all_the_same(self):
+        kept = {"theirs": 1}
+        monitor = types.SimpleNamespace(remote_segment_cache=kept)
+        player = types.SimpleNamespace(getTotalTime=lambda: 1400.0)
+        for order, also, same_cache in ((("TheIntroDB", "IntroDB.app", "AniSkip"), [], True), (("IntroHater", "IntroDB.app"), ["TheIntroDB"], False)):
+            with patch.object(sync, "tv_source_order", lambda: order), patch.object(
+                sync, "fetch_remote_tv_segments", return_value=[]
+            ) as fetch:
+                sync.probe_remote_segments_for_sync("episode", monitor, player)
+            self.assertEqual(fetch.call_args.kwargs["also"], also)
+            self.assertEqual(fetch.call_args.args[1] is kept, same_cache)
 
 
 class GuardTests(unittest.TestCase):

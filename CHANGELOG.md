@@ -1,5 +1,40 @@
 # Changelog
 
+## [8.47.0] - 2026-12-29
+
+### Changed
+
+- **A switch for every upload source** (settings, Upload to online sources) instead of the default upload target: TheIntroDB.org, IntroDB.app and IntroHater. The row for a source's API key is only there while the source is on. The segment editor offers the sources that are on, all together or one at a time; Sync local to online uploads to all that are on. A source that was the target before and has a key is turned on.
+- After an upload the editor says when a source is on but has no key.
+
+## [8.46.0] - 2026-12-29
+
+### Added
+
+- **Upload to IntroHater** (settings, Upload to online sources; also in the segment editor's upload list). It needs an API key that may submit, which IntroHater gives on request; keys made on its website can only read. TV episodes only. Skippy sends the length of the file along, and IntroHater reviews what is sent before others see it. A segment it already has counts as uploaded.
+- **AniSkip has a place in the order of the online sources**, and the sidecar check can use its times for anime.
+
+### Changed
+
+- **The order of the online sources is four rows now**, 1st to 4th online source, instead of one list of orders. **None** leaves a place empty. A source has one place: choose one that stands elsewhere and the two change places. A choice of IntroDB.app first is carried over.
+- **The switches Also look on IntroHater and Also look on AniSkip (anime) are gone.** A source is used when it is in the order. Both are in it by default, in the 3rd and 4th place, so with online segment lookup on they are now asked where the others have nothing. To leave one out, set its row to None. As before, IntroHater is only asked after TheIntroDB and IntroDB.app when nothing else is found, never for anime, and never counts beside a sidecar or named chapters.
+- The sidecar check's episode window says when a source is left out in the settings.
+- **Use online segment lookup** (TV episodes and Movies) no longer names two of the sources in its label.
+
+## [8.45.0] - 2026-12-28
+
+### Added
+
+- **Order of the online sources** (Segment sources, TV episodes; was: online API priority). TheIntroDB, IntroDB.app and IntroHater can be your first, second and third choice in any order. The first source that has a segment type counts, the next ones are for what it does not have. It is used with Local first, with Online first and by the sidecar check. The default is as before. IntroHater still needs its own switch; in the last place it is only asked when the others have nothing, placed higher it is asked like the others. A sidecar and named chapters in the file always go before it.
+
+### Changed
+
+- **Check all sidecars never writes the season's usual time any more.** That time is an estimate. It still tells which episodes are out of line, and can be compared in the episode's window (dimmed), but only a time that an online source has for that very episode is written.
+  - **Fix all almost certain ones** searches the online sources in your order. An episode that none of them has a time for is not changed, nor one whose source did not answer. An online time that is not near the season's is checked with pictures or left for you to look at. At the end Skippy says how many have no time online.
+  - The window of an episode lists all three sources, in your order.
+  - For IntroDB.app it reads the daily open data, as its API is not meant for many episodes in a row.
+- When two online sources both have an intro (or credits, ...) at different times, only the one of the first source is used. Before, both were, and the episode had two intros.
+
 ## [8.44.0] - 2026-12-25
 
 ### Added

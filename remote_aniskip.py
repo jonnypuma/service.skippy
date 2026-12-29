@@ -18,9 +18,7 @@ from urllib.parse import urlencode
 
 from remote_http import _rlog, fetch_remote_json
 from segment_item import SegmentItem
-from settings_utils import addon_get_bool
 
-SETTING = "tv_use_aniskip"
 SKIP_TIMES_URL = "https://api.aniskip.com/v2/skip-times"
 SHOW_IDS_URL = "https://arm.haglund.dev/api/v2"
 EPISODE_IDS_URL = "https://api.ani.zip/mappings"
@@ -31,10 +29,6 @@ _MAX_CACHED = 64
 
 _show_rows: dict = {}
 _episode_maps: dict = {}
-
-
-def aniskip_enabled(addon) -> bool:
-    return bool(addon) and addon_get_bool(addon, SETTING, False)
 
 
 def clear_cache() -> None:

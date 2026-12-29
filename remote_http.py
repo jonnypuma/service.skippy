@@ -20,11 +20,28 @@ from settings_utils import (
 )
 ADDON_ID = "service.skippy"
 
-# Settings tv_online_merge_priority / movie_online_merge_priority — UI labels them
-# "online API priority"; ids use "merge" because the code merges two API responses and
-# this chooses which source wins when both define the same time window.
+# Setting movie_online_merge_priority: which of the two sources for films counts first.
 ONLINE_MERGE_THEINTRODB_FIRST = "TheIntroDBFirst"
 ONLINE_MERGE_INTRODB_FIRST = "IntroDBFirst"
+THEINTRODB, INTRODB, INTROHATER, ANISKIP = "TheIntroDB", "IntroDB.app", "IntroHater", "AniSkip"
+# Settings tv_online_source_1 to _4, with their defaults: the user's order for TV episodes. The first source that has
+# a segment type wins; the next ones only add what is missing. NO_SOURCE leaves a place empty.
+TV_SOURCES = (THEINTRODB, INTRODB, INTROHATER, ANISKIP)
+TV_SOURCE_SETTINGS = tuple("tv_online_source_%d" % place for place in range(1, len(TV_SOURCES) + 1))
+NO_SOURCE = "None"
+
+
+def tv_source_order(addon=None):
+    """The names of the online sources for TV episodes that may be asked, the user's first choice first."""
+    addon = addon or get_addon()
+    order = []
+    for setting, default in zip(TV_SOURCE_SETTINGS, TV_SOURCES):
+        name = addon_get_setting_text(addon, setting, default) if addon else default
+        if name != NO_SOURCE and name not in TV_SOURCES:
+            name = default
+        if name != NO_SOURCE and name not in order:
+            order.append(name)
+    return tuple(order)
 
 # Keys TheIntroDB / IntroDB may expose (see API docs). Order is display/priority preference.
 REMOTE_SEGMENT_PAYLOAD_KEYS = (

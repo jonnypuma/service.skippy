@@ -19,6 +19,7 @@ import sidecar_check_ui as ui
 import sidecar_files
 import skippy_panel_ui as panel
 
+HATER_LAST = ("TheIntroDB", "IntroDB.app", "IntroHater")
 
 class Home:
     def __init__(self):
@@ -73,7 +74,10 @@ class JobCase(unittest.TestCase):
             self.rows[show], segments = library(show, count, odd)
             self.segments.update(segments)
         self.asked, self.online = [], False
+        self.exports, self.answers = [], {}
+        self.order = ("TheIntroDB", "IntroDB.app")
         self.looked, self.pictures = [], {}
+        self.fetches, self.export = [], "the open data"
         self.plays = [False]
         self.calls = []
         for target, name, value in (
@@ -87,6 +91,8 @@ class JobCase(unittest.TestCase):
             (job, "ask_source", self.ask),
             (job, "pictures_against", self.look),
             (job, "ASK_GAP", 0.0),
+            (job, "tv_source_order", lambda _addon: self.order),
+            (job.introdb_export, "fetch", lambda: self.fetches.append(1) or self.export),
             (job.files, "read_segments", lambda _folder, path: self.segments[path]),
             (job.Job, "_plays", lambda _self: self.plays.pop(0) if len(self.plays) > 1 else self.plays[0]),
         ):
@@ -107,11 +113,12 @@ class JobCase(unittest.TestCase):
             return {"limits": {"start": 0, "end": 1, "total": len(rows)}}
         return {"episodes": rows}
 
-    def ask(self, name, finding):
+    def ask(self, name, finding, export=None):
         self.asked.append((name, finding["episode"]))
-        return []
+        self.exports.append(export)
+        return self.answers.get(name, lambda _finding: [])(finding)
 
-    def look(self, finding, cancelled):
+    def look(self, finding, _start, cancelled):
         self.looked.append(finding["file"])
         seen = self.pictures.get(finding["file"], [""])
         return seen.pop(0) if len(seen) > 1 else seen[0]
@@ -274,60 +281,137 @@ class JobTests(JobCase):
             self.run_job(do="start")
         self.assertEqual([f.get("online") for f in job.open_findings()], [None, None])
 
-    def test_fixing_the_sure_ones(self):
-        self.run_job(do="start")
-        changed = []
+    def near(self, seconds):
+        """An answer so many seconds from the season's time."""
+        return lambda finding: [(finding["usual"][0] + seconds, finding["end"])]
 
-        def retime(path, kind, old, new):
-            changed.append((path, kind, old))
-            if path.startswith("/tv/2"):
+    def fix(self, fail=""):
+        """What is written: {episode's file: start}."""
+        written = {}
+
+        def retime(path, _kind, old, new):
+            self.assertEqual(old, (2000.0, 3000.0))
+            if fail and path.startswith(fail):
                 raise sidecar_files.NotChanged("in the way")
+            written[path] = new[0]
 
         with patch.object(job.files, "retime", retime):
             self.run_job(do="fix")
-        self.assertEqual(sorted(changed), [("/tv/1/e3.mkv", "credits", (2000.0, 3000.0)), ("/tv/2/e5.mkv", "credits", (2000.0, 3000.0))])
-        self.assertEqual([(f["show"], f["sure"]) for f in job.open_findings()], [("Two", False)])  # stays, to be looked at
-        self.assertEqual(job.notify_skippy.call_args[0][1], "1 of 2 sidecars fixed")
-        self.assertEqual(job.load_results()["done"], 13)
-        self.assertEqual(sorted(self.looked), ["/tv/1/e3.mkv", "/tv/2/e5.mkv"])
+        return written
 
-    def test_what_the_pictures_speak_against_is_not_changed(self):
+    def left(self):
+        return [(f["show"], f["sure"]) for f in job.open_findings()]
+
+    def said(self):
+        return job.notify_skippy.call_args[0][1]
+
+    def usual(self, episode):
+        return next(f["usual"][0] for f in job.load_results()["findings"].values() if f["file"] == episode)
+
+    ONE, TWO = "/tv/1/e3.mkv", "/tv/2/e5.mkv"
+
+    def test_the_online_time_is_written_and_not_the_seasons(self):
+        self.online, self.answers = True, {"TheIntroDB": self.near(-3.0)}
         self.run_job(do="start")
-        self.pictures["/tv/1/e3.mkv"] = ["credits"]
-        changed = []
-        with patch.object(job.files, "retime", lambda path, *_a: changed.append(path)):
-            self.run_job(do="fix")
-        self.assertEqual(changed, ["/tv/2/e5.mkv"])
-        self.assertEqual([(f["show"], f["sure"]) for f in job.open_findings()], [("One", False)])
-        self.assertEqual(job.notify_skippy.call_args[0][1], "1 of 2 sidecars fixed")
-        self.run_job(do="start")  # and the next check remembers it
-        self.assertEqual([(f["show"], f["sure"]) for f in job.open_findings()], [("Two", True), ("One", False)])
+        wanted = {path: self.usual(path) - 3.0 for path in (self.ONE, self.TWO)}
+        self.assertEqual(self.fix(), wanted)
+        self.assertEqual((self.left(), self.looked, self.fetches), ([], [], []))  # the season agrees: no look, no other source
+        self.assertEqual(self.said(), "2 of 2 sidecars fixed")
+        self.assertEqual(job.load_results()["done"], 13)
 
-    def test_no_look_at_those_theintrodb_confirms(self):
+    def test_without_a_time_online_nothing_is_written(self):
         self.online = True
-        with patch.object(job, "ask_source", lambda _name, finding: [(finding["usual"][0] + 2.0, finding["end"])]):
+        self.run_job(do="start")
+        self.assertEqual(self.fix(), {})
+        self.assertEqual(self.said(), "0 of 2 sidecars fixed. No online source has a time for 2.")
+        self.assertEqual(self.left(), [("One", True), ("Two", True)])
+        self.assertEqual(ui.fixable_ones(job.open_findings()), [])  # there is nothing to try again
+        self.online = False
+        self.run_job(do="start")
+        self.assertEqual((self.fix(), ui.fixable_ones(job.open_findings())), ({}, []))  # lookup is off
+
+    def test_the_next_source_is_for_what_the_first_does_not_have(self):
+        self.online, self.order = True, HATER_LAST
+        self.answers = {"IntroDB.app": lambda f: self.near(4.0)(f) if f["show"] == "One" else [], "IntroHater": self.near(6.0)}
+        self.run_job(do="start")
+        wanted = {self.ONE: self.usual(self.ONE) + 4.0, self.TWO: self.usual(self.TWO) + 6.0}
+        self.asked, self.exports = [], []
+        self.assertEqual(self.fix(), wanted)
+        self.assertEqual(self.asked, [("IntroDB.app", 3), ("IntroDB.app", 5), ("IntroHater", 5)])
+        self.assertEqual(self.exports, ["the open data", "the open data", None])  # never its API
+        self.assertEqual(len(self.fetches), 1)
+
+    def test_the_users_first_choice_wins(self):
+        self.online, self.order = True, HATER_LAST
+        self.answers = {"TheIntroDB": self.near(1.0), "IntroDB.app": self.near(2.0), "IntroHater": self.near(3.0)}
+        for order, seconds in ((("IntroDB.app", "TheIntroDB", "IntroHater"), 2.0), (("IntroHater", "IntroDB.app", "TheIntroDB"), 3.0)):
+            self.order = order
+            self.run_job(do="start", shows=[1])
+            wanted = {self.ONE: self.usual(self.ONE) + seconds}
+            self.assertEqual(self.fix(), wanted)
+
+    def test_a_source_that_is_off_is_left_out(self):
+        self.online, self.answers = True, {"IntroHater": self.near(0.0)}
+        self.run_job(do="start")
+        self.assertEqual(self.fix(), {})
+        self.assertNotIn("IntroHater", [name for name, _episode in self.asked])
+
+    def test_when_a_source_does_not_answer_no_later_one_takes_its_place(self):
+        self.online, self.order = True, HATER_LAST
+        self.export, self.answers = None, {"IntroHater": self.near(0.0)}
+        self.run_job(do="start")
+        self.assertEqual(self.fix(), {})
+        self.assertEqual((len(self.fetches), self.said()), (1, "0 of 2 sidecars fixed"))
+        self.assertEqual(len(ui.fixable_ones(job.open_findings())), 2)  # can be tried again
+
+    def test_an_online_time_away_from_the_season_is_looked_at_first(self):
+        self.online, self.answers = True, {"TheIntroDB": self.near(-100.0)}
+        self.run_job(do="start")
+        self.pictures[self.ONE] = ["credits"]
+        wanted = {self.TWO: self.usual(self.TWO) - 100.0}
+        self.assertEqual(self.fix(), wanted)
+        self.assertEqual(self.left(), [("One", False)])
+        self.assertEqual(sorted(self.looked), [self.ONE, self.TWO])
+        self.run_job(do="start")  # and the next check remembers it
+        self.assertEqual(self.left(), [("Two", True), ("One", False)])
+
+    def test_introhater_alone_is_not_enough_away_from_the_season(self):
+        self.online, self.order = True, HATER_LAST
+        self.answers = {"IntroHater": self.near(-100.0)}
+        self.run_job(do="start")
+        self.assertEqual((self.fix(), self.looked), ({}, []))
+        self.assertEqual(self.left(), [("One", False), ("Two", False)])
+
+    def test_the_sidecars_own_time_or_a_later_one_is_not_written_unseen(self):
+        self.online = True
+        for start in (2003.0, 1500.0, 2950.0):
+            self.answers = {"IntroDB.app": lambda _finding, start=start: [(start, 3000.0)]}
             self.run_job(do="start")
-        with patch.object(job.files, "retime", lambda *_a: None):
-            self.run_job(do="fix")
-        self.assertEqual((self.looked, self.found()), ([], []))
+            self.assertEqual((self.fix(), self.looked), ({}, []))
+            self.assertEqual(self.left(), [("One", False), ("Two", False)])
+
+    def test_a_file_that_cannot_be_changed_stays_listed(self):
+        self.online, self.answers = True, {"TheIntroDB": self.near(0.0)}
+        self.run_job(do="start")
+        self.assertEqual(list(self.fix(fail="/tv/2")), [self.ONE])
+        self.assertEqual((self.left(), self.said()), ([("Two", False)], "1 of 2 sidecars fixed"))
 
     def test_when_something_starts_to_play_it_looks_again_afterwards(self):
+        self.online, self.answers = True, {"TheIntroDB": self.near(-100.0)}
         self.run_job(do="start", shows=[1])
-        self.pictures["/tv/1/e3.mkv"] = [None, "end"]  # the first look was cut short
+        self.pictures[self.ONE] = [None, "end"]  # the first look was cut short
         self.plays = [False, False, True, True, False]
-        with patch.object(job.files, "retime", lambda *_a: self.fail("changed")):
-            self.run_job(do="fix")
+        self.assertEqual(self.fix(), {})
         self.assertEqual(len(self.looked), 2)
 
     def test_when_no_picture_comes_nothing_is_changed(self):
+        self.online, self.answers = True, {"TheIntroDB": self.near(-100.0)}
         self.run_job(do="start", shows=[1])
-        self.pictures["/tv/1/e3.mkv"] = [None]
-        with patch.object(job.files, "retime", lambda *_a: self.fail("changed")):
-            self.run_job(do="fix")
-        self.assertEqual(len(self.looked), 1)
-        self.assertEqual([f["sure"] for f in job.open_findings()], [False])
+        self.pictures[self.ONE] = [None]
+        self.assertEqual(self.fix(), {})
+        self.assertEqual((len(self.looked), self.left()), (1, [("One", False)]))
         self.run_job(do="start", shows=[1])  # the next check tries again
-        self.assertEqual([f["sure"] for f in job.open_findings()], [True])
+        self.assertEqual(self.left(), [("One", True)])
 
     def test_what_was_kept_is_not_listed_until_its_times_change(self):
         self.run_job(do="start")
@@ -395,7 +479,8 @@ class WindowTests(unittest.TestCase):
             (ui, "get_addon", MagicMock()),
             (ui, "get_localized", lambda _addon, _id, default, *args: default % args if args else default),
             (ui, "_amount", lambda seconds: "%ds" % seconds),
-            (ui, "addon_get_bool", lambda *_a: self.online),
+            (ui, "tv_source_order", lambda _addon: ("TheIntroDB", "IntroDB.app", "IntroHater")),
+            (ui.job, "sources_in_order", lambda: ["TheIntroDB", "IntroDB.app"] if self.online else []),
         ):
             patcher = patch.object(target, name, value)
             patcher.start()
@@ -413,6 +498,10 @@ class WindowTests(unittest.TestCase):
         self.assertTrue(rows[0].enabled)
         self.assertFalse(ui.list_rows([finding()], running=True)[0][0].enabled)
         self.assertFalse(ui.list_rows([late])[0][0].enabled)
+        nowhere = finding(online={"TheIntroDB": [], "IntroDB.app": []})
+        self.assertEqual([(r.label2, r.enabled) for r in ui.list_rows([nowhere])[0][:1]], [("0", False)])
+        self.online = False
+        self.assertEqual([(r.label2, r.enabled) for r in ui.list_rows([finding()])[0][:1]], [("lookup is off", False)])
 
     def test_an_empty_list(self):
         self.assertEqual([ui.list_rows([], running)[0][0].label for running in (False, True)], ["Nothing is out of line.", "Nothing found so far."])
@@ -436,21 +525,23 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(ui.status_line({}, {"last": "One", "state": "open"}), "Checked: One")
 
     def test_the_times_of_an_online_source(self):
-        self.assertEqual(ui.pair_for(finding(), [(100.0, 130.0), (2910.0, 2990.0)]), [2910.0, 3000.0])
-        self.assertIsNone(ui.pair_for(finding(), [(3500.0, 3600.0)]))  # another cut of the episode
+        self.assertEqual(rules.pair_for(finding(), [(100.0, 130.0), (2910.0, 2990.0)]), [2910.0, 3000.0])
+        self.assertIsNone(rules.pair_for(finding(), [(3500.0, 3600.0)]))  # another cut of the episode
         intro = finding(type="intro", start=60.0, end=200.0)
-        self.assertEqual(ui.pair_for(intro, [(62.0, 150.0)]), [62.0, 150.0])
+        self.assertEqual(rules.pair_for(intro, [(62.0, 150.0)]), [62.0, 150.0])
 
     def test_the_rows_of_an_episode(self):
         rows = ui._Episode(finding()).panel_rows()
         self.assertEqual([(r.label, r.label2, r.enabled) for r in rows], [
-            ("Keep as it is", "33:20", True), ("As the rest of the season", "48:22", True),
-            ("TheIntroDB", "asking…", False), ("IntroDB.app", "asking…", False)])
+            ("Keep as it is", "33:20", True), ("As the rest of the season", "48:22, estimate", False),
+            ("TheIntroDB", "asking…", False), ("IntroDB.app", "asking…", False), ("IntroHater", "left out in the settings", False),
+            ("AniSkip", "left out in the settings", False)])
         self.online = False
         rows = ui._Episode(finding(type="intro", fault=rules.LONG, start=60.0, end=200.0, usual=None)).panel_rows()
         self.assertEqual([(r.label, r.label2, r.enabled) for r in rows], [
             ("Keep as it is", "1:00 – 3:20", True), ("As the rest of the season", "not known", False),
-            ("TheIntroDB", "lookup is off", False), ("IntroDB.app", "lookup is off", False), ("Remove this intro", "", True)])
+            ("TheIntroDB", "lookup is off", False), ("IntroDB.app", "lookup is off", False),
+            ("IntroHater", "lookup is off", False), ("AniSkip", "lookup is off", False), ("Remove this intro", "", True)])
 
     def choose(self, row, one=None, error=None):
         one = ui._Episode(one or finding())
@@ -461,21 +552,19 @@ class WindowTests(unittest.TestCase):
 
     def test_what_a_row_does(self):
         self.assertEqual(self.choose(0), ("done", None, True, False))
-        self.assertEqual(self.choose(1)[1][0], ("/tv/1/e3.mkv", "credits", (2000.0, 3000.0), [2902.0, 3000.0]))
-        self.assertEqual(self.choose(3)[1][0][3], [2905.0, 3000.0])
-        removed = self.choose(4, finding(type="intro", fault=rules.LONG, usual=None))
+        self.assertEqual(self.choose(1), ("", None, False, False))  # the season's time is never written
+        self.assertEqual(self.choose(3)[1][0], ("/tv/1/e3.mkv", "credits", (2000.0, 3000.0), [2905.0, 3000.0]))
+        removed = self.choose(5, finding(type="intro", fault=rules.LONG, usual=None))
         self.assertEqual((removed[0], removed[1][0][3]), ("done", None))
 
     def test_a_file_that_cannot_be_changed_stays_in_the_list(self):
-        self.assertEqual(self.choose(1, error=sidecar_files.NotChanged("x")), ("", unittest.mock.ANY, False, True))
+        self.assertEqual(self.choose(3, error=sidecar_files.NotChanged("x")), ("", unittest.mock.ANY, False, True))
 
     def test_the_sources_are_asked_one_at_a_time(self):
         one = ui._Episode(finding(online={"TheIntroDB": [[2904.0, 3000.0]]}))
         window = MagicMock()
         with patch.object(ui.job, "ask_source", return_value=None) as ask:
-            self.assertFalse(one._ask_next(window))
-            ask.assert_not_called()  # the check knew this one already
-            window.set_value.assert_called_with(2, "48:24", True)
+            self.assertEqual(one.rows[2][2:], ["48:24", [2904.0, 3000.0]])  # the check knew this one already
             self.assertFalse(one._ask_next(window))
             window.set_value.assert_called_with(3, "no answer", False)
             self.assertTrue(one._ask_next(window))

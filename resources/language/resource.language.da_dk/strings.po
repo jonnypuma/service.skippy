@@ -474,8 +474,8 @@ msgid "Use local chapter / EDL files"
 msgstr "Brug lokale kapitel / EDL-filer"
 
 msgctxt "#32029"
-msgid "Use online segment lookup (TheIntroDB / IntroDB.app)"
-msgstr "Brug online segmentopslag (TheIntroDB / IntroDB.app)"
+msgid "Use online segment lookup"
+msgstr "Brug online segmentopslag"
 
 msgctxt "#32030"
 msgid "Prefer when both local and online are enabled"
@@ -522,8 +522,8 @@ msgid "When enabled, TV episodes load skip segments from sidecar chapters.xml or
 msgstr "Når aktiveret, indlæser TV-afsnit springsegmenter fra sidecar chapters.xml eller .edl ved siden af videoen."
 
 msgctxt "#32062"
-msgid "When enabled, TV episodes can load intro/recap timing from TheIntroDB and IntroDB.app. Requires season/episode and TMDB/IMDb-style IDs from Kodi’s library (scraper uniqueid). SxxExx in the filename is only a fallback when the item is not in the library."
-msgstr "Når aktiveret, kan TV-afsnit indlæse intro/resumé-timing fra TheIntroDB og IntroDB.app. Kræver sæson/afsnit og TMDB/IMDb-stil ID'er fra Kodis bibliotek (scraper uniqueid). SxxExx i filnavnet er kun en backup når emnet ikke er i biblioteket."
+msgid "When enabled, TV episodes can load intro/recap timing from the online sources you choose below. Requires season/episode and TMDB/IMDb-style IDs from Kodi’s library (scraper uniqueid). SxxExx in the filename is only a fallback when the item is not in the library."
+msgstr "Når aktiveret, kan TV-afsnit indlæse intro/resumé-timing fra de onlinekilder, du vælger nedenfor. Kræver sæson/afsnit og TMDB/IMDb-stil ID'er fra Kodis bibliotek (scraper uniqueid). SxxExx i filnavnet er kun en backup når emnet ikke er i biblioteket."
 
 msgctxt "#32063"
 msgid "When both local files and online lookup are enabled for TV episodes: prefer segments from the chosen source when it has data; otherwise use the other. Online first waits for network lookup before the first skip dialog can appear (typically a few seconds, up to about 10 seconds on a cold start or slow network). Local first uses sidecar data immediately when present."
@@ -533,13 +533,9 @@ msgctxt "#32064"
 msgid "When enabled, movies can load intro/recap timing from TheIntroDB only (not IntroDB.app). Requires TMDB and/or IMDb movie ids from Kodi’s library (uniqueid), or the global TMDB API settings above when ids are missing."
 msgstr "Når aktiveret, kan film indlæse intro/resumé-timing fra TheIntroDB kun (ikke IntroDB.app). Kræver TMDB og/eller IMDb film-ID'er fra Kodis bibliotek (uniqueid), eller de globale TMDB API-indstillinger ovenfor når ID'er mangler."
 
-msgctxt "#32065"
-msgid "TV episodes: online API priority"
-msgstr "TV-afsnit: online API-prioritet"
-
 msgctxt "#32066"
-msgid "When TheIntroDB and IntroDB.app both return a segment for the same time range, the API you list first wins for that window; the other’s overlapping entry is omitted. The other API can still add segments that do not overlap that window."
-msgstr "Når TheIntroDB og IntroDB.app begge returnerer et segment for samme tidsinterval, vinder den API du lister først for det vindue; den andens overlappende post udelades. Den anden API kan stadig tilføje segmenter der ikke overlapper det vindue."
+msgid "The sources are used from the 1st to the 4th: a later one only adds what the earlier ones do not have. None leaves a source out. The sidecar check uses this order too. AniSkip only knows anime. After TheIntroDB and IntroDB.app, IntroHater is only asked when the others have nothing; playback never saves its times."
+msgstr "Kilderne bruges fra den 1. til den 4.: en senere tilføjer kun det, de tidligere ikke har. Ingen udelader en kilde. Sidecar-kontrollen bruger også denne rækkefølge. AniSkip kender kun anime. Efter TheIntroDB og IntroDB.app spørges IntroHater kun, når de andre intet har; afspilning gemmer aldrig dens tider."
 
 msgctxt "#32067"
 msgid "Movies: online API priority"
@@ -1020,8 +1016,8 @@ msgid "Default upload target"
 msgstr "Standard uploadmål"
 
 msgctxt "#39002"
-msgid "Pre-selects the destination in the Segment Editor upload dialog. You can still pick another option each time."
-msgstr "Forvælger destinationen i segmentredigeringens upload-dialog. Du kan stadig vælge en anden indstilling hver gang."
+msgid "Uploads from the segment editor and from Sync local to online go to the sources that are on. Each one needs its own API key: the row for it appears below when the source is on. In the editor you can also pick one of them each time."
+msgstr "Upload fra segmentredigeringen og fra Synkroniser lokal til online går til de kilder, der er slået til. Hver kræver sin egen API-nøgle: rækken til den vises nedenfor, når kilden er slået til. I redigeringen kan du også vælge én af dem hver gang."
 
 msgctxt "#39003"
 msgid "TheIntroDB.org API key"
@@ -1047,14 +1043,6 @@ msgctxt "#39010"
 msgid "Both"
 msgstr "Begge"
 
-msgctxt "#39011"
-msgid "TheIntroDB.org only"
-msgstr "Kun TheIntroDB.org"
-
-msgctxt "#39012"
-msgid "IntroDB.app only"
-msgstr "Kun IntroDB.app"
-
 msgctxt "#39013"
 msgid "Segment upload"
 msgstr "Segmentupload"
@@ -1064,8 +1052,8 @@ msgid "No segments are defined for this video."
 msgstr "Ingen segmenter er defineret for denne video."
 
 msgctxt "#39015"
-msgid "No API key for the chosen destination. Turn on Enable upload to online sources and paste the required key(s) under Expert → Upload to online sources."
-msgstr "Ingen API-nøgle for den valgte destination. Aktiver Aktiver upload til onlinekilder og indsæt påkrævet(e) nøgle(r) under Ekspert → Upload til onlinekilder."
+msgid "No source to upload to is turned on. Turn one on and enter its API key under Settings → Expert → Upload to online sources."
+msgstr "Ingen kilde til upload er slået til. Slå en til, og indtast dens API-nøgle under Indstillinger → Ekspert → Upload til onlinekilder."
 
 msgctxt "#39016"
 msgid "Could not resolve TMDB/IMDb for this file. Is it in the Kodi library with proper unique IDs?"
@@ -1100,8 +1088,8 @@ msgid "Enable upload to online sources"
 msgstr "Aktiver upload til onlinekilder"
 
 msgctxt "#39026"
-msgid "When enabled, the Segment Editor shows Upload so you can submit segments to TheIntroDB.org and/or IntroDB.app. You still need valid API keys below."
-msgstr "Når aktiveret, viser segmentredigeringen Upload så du kan indsende segmenter til TheIntroDB.org og/eller IntroDB.app. Du har stadig brug for gyldige API-nøgler nedenfor."
+msgid "When enabled, the Segment Editor shows Upload so you can submit segments to TheIntroDB.org, IntroDB.app and/or IntroHater. You still need valid API keys below."
+msgstr "Når aktiveret, viser segmentredigeringen Upload så du kan indsende segmenter til TheIntroDB.org, IntroDB.app og/eller IntroHater. Du har stadig brug for gyldige API-nøgler nedenfor."
 
 msgctxt "#39028"
 msgid "Paste your TheIntroDB.org API key under Settings → Expert → Upload to online sources (Bearer token from your account)."
@@ -1212,8 +1200,8 @@ msgid "Local sidecar has segments not found online:"
 msgstr "Lokal sidecar har segmenter ikke fundet online:"
 
 msgctxt "#39063"
-msgid "Upload these using your default upload target?"
-msgstr "Upload disse ved hjælp af dit standard uploadmål?"
+msgid "Upload these to the sources that are turned on?"
+msgstr "Upload disse til de kilder, der er slået til?"
 
 msgctxt "#36000"
 msgid "Enable Segment Marker"
@@ -4967,14 +4955,6 @@ msgctxt "#48401"
 msgid "EDL"
 msgstr "EDL"
 
-msgctxt "#49319"
-msgid "Also look on AniSkip (anime)"
-msgstr "Søg også på AniSkip (anime)"
-
-msgctxt "#49320"
-msgid "For anime, AniSkip fills in the openings, endings and recaps that TheIntroDB and IntroDB.app do not have. To find the episode, the show's TVDB or TMDB id goes to arm.haglund.dev and, for some shows, its MyAnimeList id to api.ani.zip. Works only while online segment lookup is on."
-msgstr "For anime udfylder AniSkip de introer, sluttekster og resuméer, som TheIntroDB og IntroDB.app ikke har. For at finde afsnittet sendes seriens TVDB- eller TMDB-id til arm.haglund.dev og for nogle serier dens MyAnimeList-id til api.ani.zip. Virker kun, når online segmentopslag er slået til."
-
 msgctxt "#49321"
 msgid "As in Segment types (%s)"
 msgstr "Som i Segmenttyper (%s)"
@@ -5191,14 +5171,6 @@ msgctxt "#49374"
 msgid "Undo"
 msgstr "Fortryd"
 
-msgctxt "#49375"
-msgid "Also look on IntroHater"
-msgstr "Søg også på IntroHater"
-
-msgctxt "#49376"
-msgid "Needs online segment lookup. Last resort, as some of its times are wrong: only used when neither a sidecar nor another source knows the episode, and never saved to a sidecar. Sends the show's IMDb id, season and episode to introhater.com. Data: IntroHater (ODbL)."
-msgstr "Kræver online segmentopslag. Sidste udvej, da nogle tider er forkerte: bruges kun, når hverken en sidecar-fil eller en anden kilde kender afsnittet, og gemmes aldrig. Sender seriens IMDb-id, sæson og afsnit til introhater.com. Data: IntroHater (ODbL)."
-
 msgctxt "#49377"
 msgid "Check all sidecars"
 msgstr "Tjek alle sidecar-filer"
@@ -5376,8 +5348,8 @@ msgid "No show of that name."
 msgstr "Ingen serie med det navn."
 
 msgctxt "#49421"
-msgid "Give the credits of %s episodes their season's usual time?\n\nThey start more than 4 minutes earlier than in the rest of the season, or TheIntroDB names the season's time too. Skippy looks at pictures first, and leaves an episode as it is when its credits really start that early. The new times are usually right to within 15 seconds.\n\nEvery old file is kept beside the new one as .bck."
-msgstr "Give credits i %s afsnit sæsonens normale tid?\n\nDe starter mere end 4 minutter tidligere end i resten af sæsonen, eller TheIntroDB har også sæsonens tid. Skippy ser først på billeder og lader et afsnit være, når dets credits virkelig starter så tidligt. De nye tider passer som regel på 15 sekunder nær.\n\nHver gammel fil gemmes ved siden af den nye som .bck."
+msgid "Look up the credits of %s episodes online and write those times?\n\nSearched in this order: %s. An episode that none of them has a time for stays as it is. So does one whose online time does not look right; it stays in the list for you to check.\n\nEvery old file is kept beside the new one as .bck."
+msgstr "Slå credits for %s afsnit op online og skriv de tider?\n\nDer søges i denne rækkefølge: %s. Et afsnit, som ingen af dem har en tid til, forbliver, som det er. Det gør et afsnit, hvis onlinetid ikke ser rigtig ud, også; det bliver på listen, så du kan se på det.\n\nHver gammel fil gemmes ved siden af den nye som .bck."
 
 msgctxt "#49422"
 msgid "Fix them"
@@ -5394,3 +5366,79 @@ msgstr "Tjekket: %s"
 msgctxt "#49425"
 msgid "Nothing found so far."
 msgstr "Intet fundet endnu."
+
+msgctxt "#49426"
+msgid "%s, estimate"
+msgstr "%s, skøn"
+
+msgctxt "#49427"
+msgid "No online source has a time for %s."
+msgstr "Ingen onlinekilde har en tid til %s."
+
+msgctxt "#49428"
+msgid "1st online source"
+msgstr "1. onlinekilde"
+
+msgctxt "#49429"
+msgid "2nd online source"
+msgstr "2. onlinekilde"
+
+msgctxt "#49430"
+msgid "3rd online source"
+msgstr "3. onlinekilde"
+
+msgctxt "#49431"
+msgid "4th online source"
+msgstr "4. onlinekilde"
+
+msgctxt "#49432"
+msgid "Upload to TheIntroDB.org"
+msgstr "Upload til TheIntroDB.org"
+
+msgctxt "#49433"
+msgid "Upload to IntroDB.app"
+msgstr "Upload til IntroDB.app"
+
+msgctxt "#49434"
+msgid "Upload to IntroHater"
+msgstr "Upload til IntroHater"
+
+msgctxt "#49435"
+msgid "IntroHater API key"
+msgstr "IntroHater API-nøgle"
+
+msgctxt "#49436"
+msgid "Only for uploading. IntroHater gives a key that may submit on request (introhaterapp@gmail.com); keys made on its website can only read. What you send is reviewed there before others see it. TV episodes only."
+msgstr "Kun til upload. IntroHater giver en nøgle, der må indsende, efter anmodning (introhaterapp@gmail.com); nøgler lavet på webstedet kan kun læse. Det, du sender, gennemgås, før andre ser det. Kun tv-afsnit."
+
+msgctxt "#49437"
+msgid "Paste an IntroHater API key that may submit under Settings → Expert → Upload to online sources. IntroHater gives one on request; keys made on its website can only read."
+msgstr "Indsæt en IntroHater API-nøgle, der må indsende, under Indstillinger → Ekspert → Upload til onlinekilder. IntroHater giver en efter anmodning; nøgler lavet på webstedet kan kun læse."
+
+msgctxt "#49438"
+msgid "IntroHater denied access (unauthorized or forbidden). Check that your API key is correct and still active in IntroHater."
+msgstr "IntroHater nægtede adgang (uautoriseret eller forbudt). Kontroller at din API-nøgle er korrekt og stadig aktiv i IntroHater."
+
+msgctxt "#49439"
+msgid "IntroHater rejected this submission. Check segment times and their API rules."
+msgstr "IntroHater afviste denne indsendelse. Kontroller segmenttider og deres API-regler."
+
+msgctxt "#49440"
+msgid "IntroHater only takes TV episodes with the show's IMDb id, a season and an episode number"
+msgstr "IntroHater tager kun tv-afsnit med seriens IMDb-ID, sæson og afsnitsnummer"
+
+msgctxt "#49441"
+msgid "left out in the settings"
+msgstr "udeladt i indstillingerne"
+
+msgctxt "#48402"
+msgid "TheIntroDB"
+msgstr "TheIntroDB"
+
+msgctxt "#48403"
+msgid "IntroHater"
+msgstr "IntroHater"
+
+msgctxt "#48404"
+msgid "AniSkip"
+msgstr "AniSkip"

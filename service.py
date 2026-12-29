@@ -159,6 +159,13 @@ class PlayerMonitor(xbmc.Monitor):
             log(f"⚠️ Failed to refresh skip dialog skin textures after settings change: {exc}")
 
         try:
+            from online_source_order import settle
+
+            settle(get_addon())
+        except Exception as exc:
+            log(f"⚠️ Failed to check the order of the online sources after settings change: {exc}")
+
+        try:
             from next_episode_limits import enforce_popup_duration_limit
 
             enforce_popup_duration_limit()
@@ -167,6 +174,13 @@ class PlayerMonitor(xbmc.Monitor):
 
 monitor = PlayerMonitor()
 player = xbmc.Player()
+
+try:
+    from online_source_order import settle as _settle_online_sources
+
+    _settle_online_sources(get_addon())
+except Exception as exc:
+    log(f"⚠️ Failed to check the order of the online sources: {exc}")
 
 try:
     warm_skip_dialog_skin_textures(get_addon())

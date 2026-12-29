@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Submit segment timestamps to TheIntroDB.org and IntroDB.app from the Segment Editor."""
+"""Submit segment timestamps to TheIntroDB.org, IntroDB.app and IntroHater from the Segment Editor."""
 from __future__ import annotations
 
 import hashlib
@@ -28,9 +28,19 @@ from skippy_stats import record_online_segment_uploaded
 THEINTRODB_SUBMIT_URL = "https://api.theintrodb.org/v4/submit"
 INTRODB_SUBMIT_URL = "https://api.introdb.app/submit"
 
-TARGET_BOTH = "Both"
-TARGET_THEINTRODB = "TheIntroDB"
-TARGET_INTRODB_APP = "IntroDBApp"
+INTROHATER_SUBMIT_URL = "https://introhater.com/api/v1/segments"
+
+# name (also in the history file and the fingerprints), name shown, text for a missing key. The settings of a service
+# are its switch online_upload_to_<name> and its key online_upload_<name>_api_key.
+_SERVICES = (
+    ("theintrodb", "TheIntroDB.org", 39028),
+    ("introdb", "IntroDB.app", 39029),
+    ("introhater", "IntroHater", 49437),
+)
+SHOWN_NAMES = {name: shown for name, shown, _no_key in _SERVICES}
+_NO_KEY_TEXTS = {name: no_key for name, _shown, no_key in _SERVICES}
+HISTORY_BUCKETS = tuple(row[0] for row in _SERVICES)
+_INTROHATER_LABELS = {"intro": "Intro", "recap": "Recap", "credits": "Credits", "preview": "Preview"}
 
 _HISTORY_VERSION = 1
 _MAX_HISTORY_ENTRIES_PER_API = 4000
@@ -199,23 +209,20 @@ def _history_path():
 
 def _load_history() -> dict:
     path = _history_path()
-    if not path or not os.path.isfile(path):
-        return {"v": _HISTORY_VERSION, "theintrodb": [], "introdb": []}
-    try:
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-        if not isinstance(data, dict):
-            return {"v": _HISTORY_VERSION, "theintrodb": [], "introdb": []}
-        data.setdefault("v", _HISTORY_VERSION)
-        data.setdefault("theintrodb", [])
-        data.setdefault("introdb", [])
-        if not isinstance(data["theintrodb"], list):
-            data["theintrodb"] = []
-        if not isinstance(data["introdb"], list):
-            data["introdb"] = []
-        return data
-    except (OSError, TypeError, ValueError, json.JSONDecodeError):
-        return {"v": _HISTORY_VERSION, "theintrodb": [], "introdb": []}
+    data = None
+    if path and os.path.isfile(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, TypeError, ValueError, json.JSONDecodeError):
+            data = None
+    if not isinstance(data, dict):
+        data = {}
+    data.setdefault("v", _HISTORY_VERSION)
+    for bucket in HISTORY_BUCKETS:
+        if not isinstance(data.get(bucket), list):
+            data[bucket] = []
+    return data
 
 
 def _save_history(data: dict) -> None:
@@ -226,7 +233,7 @@ def _save_history(data: dict) -> None:
         os.makedirs(os.path.dirname(path), exist_ok=True)
     except OSError:
         pass
-    for key in ("theintrodb", "introdb"):
+    for key in HISTORY_BUCKETS:
         lst = data.get(key) or []
         if len(lst) > _MAX_HISTORY_ENTRIES_PER_API:
             data[key] = lst[-_MAX_HISTORY_ENTRIES_PER_API :]
@@ -248,7 +255,7 @@ def merge_upload_submission_history(incoming: dict) -> tuple[int, int]:
     data = _load_history()
     added = 0
     already = 0
-    for bucket in ("theintrodb", "introdb"):
+    for bucket in HISTORY_BUCKETS:
         inc = (incoming or {}).get(bucket) or []
         if not isinstance(inc, list):
             continue
@@ -633,6 +640,41 @@ def _submit_introdb_app(
     return False, msg
 
 
+def _submit_introhater(ctx: dict, bucket: str, start_sec: float, end_sec: float, api_key: str) -> tuple[bool, str]:
+    """
+    IntroHater POST /api/v1/segments with X-API-Key. Its operators give a key that may write on request; the ones from
+    their website can only read. They want ``sourceDuration``, the length of the file the times are from, whenever it
+    is known. What is sent waits for their review before others see it. HTTP 409: they have this segment already.
+    """
+    key = (api_key or "").strip()
+    if not key:
+        _up_log_err("IntroHater submit: API key not set")
+        return False, _translate(49437)
+    imdb = normalize_imdb_id(ctx.get("show_imdb_id") or ctx.get("imdb_id"))
+    season, episode = _positive_int(ctx.get("season"), 999), _positive_int(ctx.get("episode"), 9999)
+    if not imdb or not season or not episode:
+        _up_log_err("IntroHater submit: needs the show's IMDb id, a season and an episode (type=%s)" % ctx.get("type"))
+        return False, _translate(49440)
+    body = {
+        "videoId": "%s:%d:%d" % (imdb, season, episode),
+        "start": round(float(start_sec), 2),
+        "end": round(float(end_sec), 2),
+        "label": _INTROHATER_LABELS[bucket],
+    }
+    duration = ctx.get("playback_duration_seconds")
+    if duration:
+        body["sourceDuration"] = round(float(duration), 2)
+    code, parsed, raw_err = _http_post_json(INTROHATER_SUBMIT_URL, {"X-API-Key": key}, body)
+    if 200 <= code < 300 or code == 409:
+        return True, "ok"
+    msg = _submit_http_user_message("introhater", code, parsed, raw_err)
+    _up_log_err("IntroHater submit failed HTTP %s %s %s: %s" % (code, body["videoId"], bucket, msg.replace("\n", " | ")))
+    return False, msg
+
+
+_SUBMIT = {"theintrodb": _submit_theintrodb, "introdb": _submit_introdb_app, "introhater": _submit_introhater}
+
+
 def _translate(id_: int) -> str:
     try:
         return xbmcaddon.Addon(ADDON_ID).getLocalizedString(id_)
@@ -707,7 +749,7 @@ def _submit_http_user_message(
     """User-facing explanation for a failed HTTP response."""
     detail = _detail_from_parsed(parsed, raw_err)
     if code in (401, 403):
-        head = _translate(39030) if api == "theintrodb" else _translate(39031)
+        head = _translate({"theintrodb": 39030, "introdb": 39031, "introhater": 49438}[api])
     elif code == 429:
         head = _translate(39032)
     elif code == 0:
@@ -715,7 +757,7 @@ def _submit_http_user_message(
     elif code in (301, 302, 303, 307, 308):
         head = _translate(39033)
     elif 400 <= code < 500:
-        head = _translate(39041) if api == "theintrodb" else _translate(39042)
+        head = _translate({"theintrodb": 39041, "introdb": 39042, "introhater": 49439}[api])
     else:
         head = _translate(39034) % (code if code else "?")
     if detail and detail.lower() not in head.lower():
@@ -723,30 +765,39 @@ def _submit_http_user_message(
     return head
 
 
-def segment_has_pending_upload(
-    seg,
-    target: str,
-    media_key: str,
-    t_db_key: str,
-    idb_key: str,
-) -> bool:
-    """True if ``seg`` would be POSTed to at least one API (not history-skipped)."""
-    label_norm = getattr(seg, "segment_type_label", "") or ""
-    mapped = classify_segment_label_normalized(label_norm)
+def chosen_services(addon) -> list:
+    """The services that are turned on in the settings, in the order they are sent to."""
+    return [name for name in SHOWN_NAMES if addon.getSetting("online_upload_to_%s" % name) == "true"]
+
+
+def services_with_key(names, addon) -> dict:
+    """``{service: its API key}`` for those of ``names`` that have a key."""
+    keys = {name: (addon.getSetting("online_upload_%s_api_key" % name) or "").strip() for name in names}
+    return {name: key for name, key in keys.items() if key}
+
+
+def _name_there(service: str, mapped, ctx_type: str | None):
+    """What the service calls this type of segment, or None when it does not take it."""
+    bucket, introdb_name = mapped
+    if service == "introdb":
+        return introdb_name
+    if service == "introhater" and ctx_type == "movie":
+        return None
+    return bucket
+
+
+def segment_has_pending_upload(seg, services: dict, media_key: str) -> bool:
+    """True if ``seg`` would be POSTed to at least one of ``services`` (not history-skipped)."""
+    mapped = classify_segment_label_normalized(getattr(seg, "segment_type_label", "") or "")
     if mapped is None:
         return False
-    tidb_seg, idb_seg = mapped
-    start = float(seg.start_seconds)
-    end = float(seg.end_seconds)
-    do_tidb = target in (TARGET_BOTH, TARGET_THEINTRODB) and (t_db_key or "").strip()
-    do_idb = target in (TARGET_BOTH, TARGET_INTRODB_APP) and (idb_key or "").strip()
-    if do_tidb:
-        fp = _fingerprint("theintrodb", media_key, tidb_seg, start, end)
-        if not _history_contains("theintrodb", fp):
-            return True
-    if do_idb and idb_seg is not None:
-        fp_i = _fingerprint("introdb", media_key, idb_seg, start, end)
-        if not _history_contains("introdb", fp_i):
+    ctx_type = "movie" if media_key.startswith("m|") else "tv"
+    for service in services:
+        there = _name_there(service, mapped, ctx_type)
+        if there is None:
+            continue
+        fp = _fingerprint(service, media_key, there, float(seg.start_seconds), float(seg.end_seconds))
+        if not _history_contains(service, fp):
             return True
     return False
 
@@ -754,14 +805,14 @@ def segment_has_pending_upload(
 def upload_segments_subset(
     video_path,
     segments,
-    target: str,
+    names,
     *,
     show_empty_message: bool = True,
     show_result: bool = True,
 ) -> None:
     """
     Upload ``segments`` (SegmentItem list) for ``video_path``.
-    ``target`` is TARGET_* constant matching settings stored values.
+    ``names``: the services to send them to (``chosen_services``).
     """
     addon = xbmcaddon.Addon(ADDON_ID)
     if not segments:
@@ -789,42 +840,18 @@ def upload_segments_subset(
         ctx["playback_duration_seconds"] = float(dur_sec)
 
     media_key = _media_key(ctx)
-    t_db_key = (addon.getSetting("online_upload_theintrodb_api_key") or "").strip()
-    idb_key = (addon.getSetting("online_upload_introdb_api_key") or "").strip()
-
-    do_tidb = target in (TARGET_BOTH, TARGET_THEINTRODB)
-    do_idb = target in (TARGET_BOTH, TARGET_INTRODB_APP)
-    need_tidb = do_tidb
-    need_idb = do_idb
-    if do_tidb and not t_db_key:
-        do_tidb = False
-    if do_idb and not idb_key:
-        do_idb = False
-    if not do_tidb and not do_idb:
+    services = services_with_key(names, addon)
+    without_key = [name for name in names if name not in services]
+    if not services:
         if show_result:
-            body_parts = []
-            if need_tidb and not t_db_key:
-                body_parts.append(_translate(39028))
-            if need_idb and not idb_key:
-                body_parts.append(_translate(39029))
-            body = "\n\n".join(body_parts) if body_parts else _translate(39015)
-            show_editor_ok(
-                _translate(39037),
-                body,
-            )
+            texts = [_translate(_NO_KEY_TEXTS[name]) for name in without_key]
+            show_editor_ok(_translate(39037), "\n\n".join(texts) or _translate(39015))
         _up_log_err("Upload aborted (missing API keys)")
         return
 
     lines_ok = []
-    lines_skip = []
+    lines_skip = ["%s — %s" % (SHOWN_NAMES[name], _translate(_NO_KEY_TEXTS[name])) for name in without_key]
     lines_err = []
-    lbl_tidb = _translate(39054)
-    lbl_idb = _translate(39055)
-    if not (lbl_tidb or "").strip():
-        lbl_tidb = "TheIntroDB.org"
-    if not (lbl_idb or "").strip():
-        lbl_idb = "IntroDB.app"
-
     for seg in segments:
         label_norm = getattr(seg, "segment_type_label", "") or ""
         mapped = classify_segment_label_normalized(label_norm)
@@ -840,79 +867,32 @@ def upload_segments_subset(
                 % (raw, label_norm, media_key)
             )
             continue
-        tidb_seg, idb_seg = mapped
         start = float(seg.start_seconds)
         end = float(seg.end_seconds)
         raw = getattr(seg, "raw_label", label_norm)
 
-        if do_tidb:
-            fp = _fingerprint("theintrodb", media_key, tidb_seg, start, end)
-            if _history_contains("theintrodb", fp):
-                lines_skip.append(
-                    "%s — %s (%s) — %s — %s"
-                    % (lbl_tidb, raw, tidb_seg, tr, _translate(39021))
-                )
-                _up_log_info(
-                    "skip TheIntroDB (already in local submit history): %r segment=%s %.3f-%.3f fp=%s %s"
-                    % (raw, tidb_seg, start, end, _fp_short(fp), media_key)
-                )
+        for service, key in services.items():
+            shown = SHOWN_NAMES[service]
+            there = _name_there(service, mapped, ctx.get("type"))
+            what = "%s — %s (%s) — %s" % (shown, raw, there or mapped[0], tr)
+            if there is None:
+                reason = _translate(39056 if service == "introdb" else 49440)
+                lines_skip.append("%s — %s" % (what, reason))
+                _up_log_info("skip %s (not accepted there): %r %s %s" % (shown, raw, mapped[0], media_key))
+                continue
+            fp = _fingerprint(service, media_key, there, start, end)
+            about = "%r segment=%s %.3f-%.3f fp=%s %s" % (raw, there, start, end, _fp_short(fp), media_key)
+            if _history_contains(service, fp):
+                lines_skip.append("%s — %s" % (what, _translate(39021)))
+                _up_log_info("skip %s (already in local submit history): %s" % (shown, about))
+                continue
+            ok, err = _SUBMIT[service](ctx, there, start, end, key)
+            if ok:
+                _history_record(service, fp)
+                lines_ok.append(what)
+                _up_log_info("ok %s: %s" % (shown, about))
             else:
-                ok, err = _submit_theintrodb(ctx, tidb_seg, start, end, t_db_key)
-                if ok:
-                    _history_record("theintrodb", fp)
-                    lines_ok.append(
-                        "%s — %s (%s) — %s"
-                        % (lbl_tidb, raw, tidb_seg, tr)
-                    )
-                    _up_log_info(
-                        "ok TheIntroDB: %r segment=%s %.3f-%.3f fp=%s %s"
-                        % (raw, tidb_seg, start, end, _fp_short(fp), media_key)
-                    )
-                else:
-                    lines_err.append(
-                        "%s — %s (%s) — %s — %s"
-                        % (lbl_tidb, raw, tidb_seg, tr, err)
-                    )
-            xbmc.sleep(200)
-
-        if do_idb:
-            if idb_seg is None:
-                lines_skip.append(
-                    "%s — %s (%s) — %s — %s"
-                    % (lbl_idb, raw, tidb_seg, tr, _translate(39056))
-                )
-                _up_log_info(
-                    "skip IntroDB.app (segment type not accepted): %r tidb=%s %s"
-                    % (raw, tidb_seg, media_key)
-                )
-            else:
-                fp_i = _fingerprint("introdb", media_key, idb_seg, start, end)
-                if _history_contains("introdb", fp_i):
-                    lines_skip.append(
-                        "%s — %s (%s) — %s — %s"
-                        % (lbl_idb, raw, idb_seg, tr, _translate(39021))
-                    )
-                    _up_log_info(
-                        "skip IntroDB.app (already in local submit history): %r segment_type=%s %.3f-%.3f fp=%s %s"
-                        % (raw, idb_seg, start, end, _fp_short(fp_i), media_key)
-                    )
-                else:
-                    ok, err = _submit_introdb_app(ctx, idb_seg, start, end, idb_key)
-                    if ok:
-                        _history_record("introdb", fp_i)
-                        lines_ok.append(
-                            "%s — %s (%s) — %s"
-                            % (lbl_idb, raw, idb_seg, tr)
-                        )
-                        _up_log_info(
-                            "ok IntroDB.app: %r segment_type=%s %.3f-%.3f fp=%s %s"
-                            % (raw, idb_seg, start, end, _fp_short(fp_i), media_key)
-                        )
-                    else:
-                        lines_err.append(
-                            "%s — %s (%s) — %s — %s"
-                            % (lbl_idb, raw, idb_seg, tr, err)
-                        )
+                lines_err.append("%s — %s" % (what, err))
             xbmc.sleep(200)
 
     if not show_result:
@@ -957,12 +937,12 @@ def upload_segments_subset(
             _up_log_info("err lines: ... +%d more" % (len(lines_err) - 12))
 
 
-def upload_all_segments(video_path, segments, target: str) -> None:
+def upload_all_segments(video_path, segments, names) -> None:
     """Upload every uploadable segment from ``segments`` (Segment Editor)."""
     upload_segments_subset(
         video_path,
         segments,
-        target,
+        names,
         show_empty_message=True,
         show_result=True,
     )

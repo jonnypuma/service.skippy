@@ -474,8 +474,8 @@ msgid "Use local chapter / EDL files"
 msgstr "Χρήση τοπικών αρχείων κεφαλαίου / EDL"
 
 msgctxt "#32029"
-msgid "Use online segment lookup (TheIntroDB / IntroDB.app)"
-msgstr "Χρήση διαδικτυακής αναζήτησης τμημάτων (TheIntroDB / IntroDB.app)"
+msgid "Use online segment lookup"
+msgstr "Χρήση διαδικτυακής αναζήτησης τμημάτων"
 
 msgctxt "#32030"
 msgid "Prefer when both local and online are enabled"
@@ -522,8 +522,8 @@ msgid "When enabled, TV episodes load skip segments from sidecar chapters.xml or
 msgstr "Όταν ενεργοποιηθεί, τα επεισόδια TV φορτώνουν τμήματα παράλειψης από sidecar chapters.xml ή .edl δίπλα στο βίντεο."
 
 msgctxt "#32062"
-msgid "When enabled, TV episodes can load intro/recap timing from TheIntroDB and IntroDB.app. Requires season/episode and TMDB/IMDb-style IDs from Kodi’s library (scraper uniqueid). SxxExx in the filename is only a fallback when the item is not in the library."
-msgstr "Όταν ενεργοποιηθεί, τα επεισόδια TV μπορούν να φορτώσουν χρονισμό intro/recap από TheIntroDB και IntroDB.app. Απαιτεί season/episode και αναγνωριστικά τύπου TMDB/IMDb από τη βιβλιοθήκη του Kodi (scraper uniqueid). Το SxxExx στο όνομα αρχείου είναι μόνο εναλλακτική όταν το στοιχείο δεν είναι στη βιβλιοθήκη."
+msgid "When enabled, TV episodes can load intro/recap timing from the online sources you choose below. Requires season/episode and TMDB/IMDb-style IDs from Kodi’s library (scraper uniqueid). SxxExx in the filename is only a fallback when the item is not in the library."
+msgstr "Όταν ενεργοποιηθεί, τα επεισόδια TV μπορούν να φορτώσουν χρονισμό intro/recap από τις διαδικτυακές πηγές που επιλέγετε παρακάτω. Απαιτεί season/episode και αναγνωριστικά τύπου TMDB/IMDb από τη βιβλιοθήκη του Kodi (scraper uniqueid). Το SxxExx στο όνομα αρχείου είναι μόνο εναλλακτική όταν το στοιχείο δεν είναι στη βιβλιοθήκη."
 
 msgctxt "#32063"
 msgid "When both local files and online lookup are enabled for TV episodes: prefer segments from the chosen source when it has data; otherwise use the other. Online first waits for network lookup before the first skip dialog can appear (typically a few seconds, up to about 10 seconds on a cold start or slow network). Local first uses sidecar data immediately when present."
@@ -533,13 +533,9 @@ msgctxt "#32064"
 msgid "When enabled, movies can load intro/recap timing from TheIntroDB only (not IntroDB.app). Requires TMDB and/or IMDb movie ids from Kodi’s library (uniqueid), or the global TMDB API settings above when ids are missing."
 msgstr "Όταν ενεργοποιηθεί, οι ταινίες μπορούν να φορτώσουν χρονισμό intro/recap μόνο από TheIntroDB (όχι IntroDB.app). Απαιτεί αναγνωριστικά ταινιών TMDB και/ή IMDb από τη βιβλιοθήκη του Kodi (uniqueid), ή τις παγκόσμιες ρυθμίσεις TMDB API παραπάνω όταν λείπουν τα αναγνωριστικά."
 
-msgctxt "#32065"
-msgid "TV episodes: online API priority"
-msgstr "Επεισόδια TV: προτεραιότητα διαδικτυακού API"
-
 msgctxt "#32066"
-msgid "When TheIntroDB and IntroDB.app both return a segment for the same time range, the API you list first wins for that window; the other’s overlapping entry is omitted. The other API can still add segments that do not overlap that window."
-msgstr "Όταν και το TheIntroDB και το IntroDB.app επιστρέφουν ένα τμήμα για το ίδιο εύρος χρόνου, το API που αναφέρετε πρώτο κερδίζει για αυτό το παράθυρο· η επικαλυπτόμενη καταχώρηση του άλλου παραλείπεται. Το άλλο API μπορεί ακόμα να προσθέσει τμήματα που δεν επικαλύπτονται σε αυτό το παράθυρο."
+msgid "The sources are used from the 1st to the 4th: a later one only adds what the earlier ones do not have. None leaves a source out. The sidecar check uses this order too. AniSkip only knows anime. After TheIntroDB and IntroDB.app, IntroHater is only asked when the others have nothing; playback never saves its times."
+msgstr "Οι πηγές χρησιμοποιούνται από την 1η ως την 4η: μια επόμενη προσθέτει μόνο ό,τι δεν έχουν οι προηγούμενες. Το Καμία αφήνει μια πηγή έξω. Ο έλεγχος των sidecar χρησιμοποιεί επίσης αυτή τη σειρά. Το AniSkip ξέρει μόνο anime. Μετά τα TheIntroDB και IntroDB.app, το IntroHater ρωτιέται μόνο όταν οι άλλες δεν έχουν τίποτα· η αναπαραγωγή δεν αποθηκεύει ποτέ τους χρόνους του."
 
 msgctxt "#32067"
 msgid "Movies: online API priority"
@@ -1020,8 +1016,8 @@ msgid "Default upload target"
 msgstr "Προεπιλεγμένος στόχος ανεβάσματος"
 
 msgctxt "#39002"
-msgid "Pre-selects the destination in the Segment Editor upload dialog. You can still pick another option each time."
-msgstr "Προεπιλέγει τον προορισμό στον διάλογο ανεβάσματος Segment Editor. Μπορείτε ακόμα να επιλέξετε άλλη επιλογή κάθε φορά."
+msgid "Uploads from the segment editor and from Sync local to online go to the sources that are on. Each one needs its own API key: the row for it appears below when the source is on. In the editor you can also pick one of them each time."
+msgstr "Τα ανεβάσματα από τον Segment Editor και τον συγχρονισμό τοπικού σε διαδικτυακό πηγαίνουν στις ενεργές πηγές. Καθεμία χρειάζεται δικό της κλειδί API: η γραμμή του εμφανίζεται από κάτω όταν η πηγή είναι ενεργή. Στον editor μπορείτε επίσης να επιλέξετε μία κάθε φορά."
 
 msgctxt "#39003"
 msgid "TheIntroDB.org API key"
@@ -1047,14 +1043,6 @@ msgctxt "#39010"
 msgid "Both"
 msgstr "Και τα δύο"
 
-msgctxt "#39011"
-msgid "TheIntroDB.org only"
-msgstr "Μόνο TheIntroDB.org"
-
-msgctxt "#39012"
-msgid "IntroDB.app only"
-msgstr "Μόνο IntroDB.app"
-
 msgctxt "#39013"
 msgid "Segment upload"
 msgstr "Ανέβασμα τμήματος"
@@ -1064,8 +1052,8 @@ msgid "No segments are defined for this video."
 msgstr "Δεν ορίζονται τμήματα για αυτό το βίντεο."
 
 msgctxt "#39015"
-msgid "No API key for the chosen destination. Turn on Enable upload to online sources and paste the required key(s) under Expert → Upload to online sources."
-msgstr "Κανένα κλειδί API για τον επιλεγμένο προορισμό. Ενεργοποιήστε Ενεργοποίηση ανεβάσματος σε διαδικτυακές πηγές και επικολλήστε τα απαιτούμενα κλειδιά στο Ειδικού → Ανέβασμα σε διαδικτυακές πηγές."
+msgid "No source to upload to is turned on. Turn one on and enter its API key under Settings → Expert → Upload to online sources."
+msgstr "Καμία πηγή για ανέβασμα δεν είναι ενεργή. Ενεργοποιήστε μία και δώστε το κλειδί API της στο Settings → Ειδικού → Ανέβασμα σε διαδικτυακές πηγές."
 
 msgctxt "#39016"
 msgid "Could not resolve TMDB/IMDb for this file. Is it in the Kodi library with proper unique IDs?"
@@ -1100,8 +1088,8 @@ msgid "Enable upload to online sources"
 msgstr "Ενεργοποίηση ανεβάσματος σε διαδικτυακές πηγές"
 
 msgctxt "#39026"
-msgid "When enabled, the Segment Editor shows Upload so you can submit segments to TheIntroDB.org and/or IntroDB.app. You still need valid API keys below."
-msgstr "Όταν ενεργοποιηθεί, ο Segment Editor εμφανίζει Ανέβασμα ώστε να μπορείτε να υποβάλετε τμήματα στο TheIntroDB.org και/ή IntroDB.app. Χρειάζεστε ακόμα έγκυρα κλειδιά API παρακάτω."
+msgid "When enabled, the Segment Editor shows Upload so you can submit segments to TheIntroDB.org, IntroDB.app and/or IntroHater. You still need valid API keys below."
+msgstr "Όταν ενεργοποιηθεί, ο Segment Editor εμφανίζει Ανέβασμα ώστε να μπορείτε να υποβάλετε τμήματα στο TheIntroDB.org, IntroDB.app και/ή IntroHater. Χρειάζεστε ακόμα έγκυρα κλειδιά API παρακάτω."
 
 msgctxt "#39028"
 msgid "Paste your TheIntroDB.org API key under Settings → Expert → Upload to online sources (Bearer token from your account)."
@@ -1212,8 +1200,8 @@ msgid "Local sidecar has segments not found online:"
 msgstr "Το τοπικό sidecar έχει τμήματα που δεν βρέθηκαν διαδικτυακά:"
 
 msgctxt "#39063"
-msgid "Upload these using your default upload target?"
-msgstr "Να ανέβουν αυτά χρησιμοποιώντας τον προεπιλεγμένο στόχο ανεβάσματός σας;"
+msgid "Upload these to the sources that are turned on?"
+msgstr "Να ανέβουν αυτά στις ενεργές πηγές;"
 
 msgctxt "#36000"
 msgid "Enable Segment Marker"
@@ -4967,14 +4955,6 @@ msgctxt "#48401"
 msgid "EDL"
 msgstr "EDL"
 
-msgctxt "#49319"
-msgid "Also look on AniSkip (anime)"
-msgstr "Αναζήτηση και στο AniSkip (anime)"
-
-msgctxt "#49320"
-msgid "For anime, AniSkip fills in the openings, endings and recaps that TheIntroDB and IntroDB.app do not have. To find the episode, the show's TVDB or TMDB id goes to arm.haglund.dev and, for some shows, its MyAnimeList id to api.ani.zip. Works only while online segment lookup is on."
-msgstr "Για anime, το AniSkip συμπληρώνει τις εισαγωγές, τους τίτλους τέλους και τις ανακεφαλαιώσεις που δεν έχουν το TheIntroDB και το IntroDB.app. Για να βρεθεί το επεισόδιο, το TVDB ή TMDB id της σειράς στέλνεται στο arm.haglund.dev και, για ορισμένες σειρές, το MyAnimeList id της στο api.ani.zip. Λειτουργεί μόνο όταν είναι ενεργή η διαδικτυακή αναζήτηση τμημάτων."
-
 msgctxt "#49321"
 msgid "As in Segment types (%s)"
 msgstr "Όπως στους Τύπους τμημάτων (%s)"
@@ -5191,14 +5171,6 @@ msgctxt "#49374"
 msgid "Undo"
 msgstr "Αναίρεση"
 
-msgctxt "#49375"
-msgid "Also look on IntroHater"
-msgstr "Αναζήτηση και στο IntroHater"
-
-msgctxt "#49376"
-msgid "Needs online segment lookup. Last resort, as some of its times are wrong: only used when neither a sidecar nor another source knows the episode, and never saved to a sidecar. Sends the show's IMDb id, season and episode to introhater.com. Data: IntroHater (ODbL)."
-msgstr "Χρειάζεται τη διαδικτυακή αναζήτηση τμημάτων. Τελευταία λύση, γιατί κάποιοι χρόνοι είναι λάθος: μόνο όταν ούτε αρχείο sidecar ούτε άλλη πηγή ξέρει το επεισόδιο· δεν αποθηκεύεται ποτέ. Στέλνει IMDb id, σεζόν και επεισόδιο στο introhater.com. Δεδομένα: IntroHater (ODbL)."
-
 msgctxt "#49377"
 msgid "Check all sidecars"
 msgstr "Έλεγχος όλων των αρχείων sidecar"
@@ -5376,8 +5348,8 @@ msgid "No show of that name."
 msgstr "Καμία σειρά με αυτό το όνομα."
 
 msgctxt "#49421"
-msgid "Give the credits of %s episodes their season's usual time?\n\nThey start more than 4 minutes earlier than in the rest of the season, or TheIntroDB names the season's time too. Skippy looks at pictures first, and leaves an episode as it is when its credits really start that early. The new times are usually right to within 15 seconds.\n\nEvery old file is kept beside the new one as .bck."
-msgstr "Να πάρουν οι τίτλοι τέλους %s επεισοδίων τον συνηθισμένο χρόνο της σεζόν τους;\n\nΑρχίζουν πάνω από 4 λεπτά νωρίτερα από την υπόλοιπη σεζόν, ή και το TheIntroDB δίνει τον χρόνο της σεζόν. Το Skippy κοιτάζει πρώτα εικόνες και αφήνει ένα επεισόδιο όπως είναι, όταν οι τίτλοι του αρχίζουν πράγματι τόσο νωρίς. Οι νέοι χρόνοι είναι συνήθως σωστοί με ακρίβεια 15 δευτερολέπτων.\n\nΚάθε παλιό αρχείο μένει δίπλα στο νέο ως .bck."
+msgid "Look up the credits of %s episodes online and write those times?\n\nSearched in this order: %s. An episode that none of them has a time for stays as it is. So does one whose online time does not look right; it stays in the list for you to check.\n\nEvery old file is kept beside the new one as .bck."
+msgstr "Να αναζητηθούν στο διαδίκτυο οι τίτλοι τέλους %s επεισοδίων και να γραφτούν αυτοί οι χρόνοι;\n\nΣειρά αναζήτησης: %s. Ένα επεισόδιο για το οποίο καμία δεν έχει χρόνο μένει όπως είναι. Το ίδιο και όταν ο διαδικτυακός χρόνος δεν φαίνεται σωστός· μένει στη λίστα για να το ελέγξετε.\n\nΚάθε παλιό αρχείο μένει δίπλα στο νέο ως .bck."
 
 msgctxt "#49422"
 msgid "Fix them"
@@ -5394,3 +5366,79 @@ msgstr "Ελέγχθηκε: %s"
 msgctxt "#49425"
 msgid "Nothing found so far."
 msgstr "Τίποτα μέχρι στιγμής."
+
+msgctxt "#49426"
+msgid "%s, estimate"
+msgstr "%s, εκτίμηση"
+
+msgctxt "#49427"
+msgid "No online source has a time for %s."
+msgstr "Καμία διαδικτυακή πηγή δεν έχει χρόνο για %s."
+
+msgctxt "#49428"
+msgid "1st online source"
+msgstr "1η διαδικτυακή πηγή"
+
+msgctxt "#49429"
+msgid "2nd online source"
+msgstr "2η διαδικτυακή πηγή"
+
+msgctxt "#49430"
+msgid "3rd online source"
+msgstr "3η διαδικτυακή πηγή"
+
+msgctxt "#49431"
+msgid "4th online source"
+msgstr "4η διαδικτυακή πηγή"
+
+msgctxt "#49432"
+msgid "Upload to TheIntroDB.org"
+msgstr "Ανέβασμα στο TheIntroDB.org"
+
+msgctxt "#49433"
+msgid "Upload to IntroDB.app"
+msgstr "Ανέβασμα στο IntroDB.app"
+
+msgctxt "#49434"
+msgid "Upload to IntroHater"
+msgstr "Ανέβασμα στο IntroHater"
+
+msgctxt "#49435"
+msgid "IntroHater API key"
+msgstr "Κλειδί API IntroHater"
+
+msgctxt "#49436"
+msgid "Only for uploading. IntroHater gives a key that may submit on request (introhaterapp@gmail.com); keys made on its website can only read. What you send is reviewed there before others see it. TV episodes only."
+msgstr "Μόνο για ανέβασμα. Το IntroHater δίνει κλειδί που μπορεί να υποβάλλει κατόπιν αιτήματος (introhaterapp@gmail.com)· τα κλειδιά από τον ιστότοπό του μόνο διαβάζουν. Ό,τι στέλνετε ελέγχεται εκεί πριν το δουν άλλοι. Μόνο επεισόδια TV."
+
+msgctxt "#49437"
+msgid "Paste an IntroHater API key that may submit under Settings → Expert → Upload to online sources. IntroHater gives one on request; keys made on its website can only read."
+msgstr "Επικολλήστε ένα κλειδί API IntroHater που μπορεί να υποβάλλει στο Settings → Ειδικού → Ανέβασμα σε διαδικτυακές πηγές. Το IntroHater το δίνει κατόπιν αιτήματος· τα κλειδιά από τον ιστότοπό του μόνο διαβάζουν."
+
+msgctxt "#49438"
+msgid "IntroHater denied access (unauthorized or forbidden). Check that your API key is correct and still active in IntroHater."
+msgstr "Το IntroHater αρνήθηκε την πρόσβαση (unauthorized ή forbidden). Ελέγξτε ότι το κλειδί API σας είναι σωστό και ακόμα ενεργό στο IntroHater."
+
+msgctxt "#49439"
+msgid "IntroHater rejected this submission. Check segment times and their API rules."
+msgstr "Το IntroHater απέρριψε αυτήν την υποβολή. Ελέγξτε τους χρόνους τμημάτων και τους κανόνες API τους."
+
+msgctxt "#49440"
+msgid "IntroHater only takes TV episodes with the show's IMDb id, a season and an episode number"
+msgstr "Το IntroHater δέχεται μόνο επεισόδια TV με το αναγνωριστικό IMDb της σειράς, σεζόν και αριθμό επεισοδίου"
+
+msgctxt "#49441"
+msgid "left out in the settings"
+msgstr "εκτός στις ρυθμίσεις"
+
+msgctxt "#48402"
+msgid "TheIntroDB"
+msgstr "TheIntroDB"
+
+msgctxt "#48403"
+msgid "IntroHater"
+msgstr "IntroHater"
+
+msgctxt "#48404"
+msgid "AniSkip"
+msgstr "AniSkip"

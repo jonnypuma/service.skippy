@@ -7,17 +7,17 @@ import xbmc
 import xbmcgui
 
 from online_segment_upload import (
-    TARGET_BOTH,
-    TARGET_INTRODB_APP,
-    TARGET_THEINTRODB,
     _media_key,
     _upload_time_range,
+    chosen_services,
     classify_segment_label_normalized,
     local_label_to_online_bucket,
     remote_payload_label_to_online_bucket,
     segment_has_pending_upload,
+    services_with_key,
     upload_segments_subset,
 )
+from remote_http import INTRODB, THEINTRODB, tv_source_order
 from remote_introhater import without_introhater
 from remote_segments import (
     build_upload_context,
@@ -71,20 +71,23 @@ def probe_remote_segments_for_sync(playback_type, segment_monitor, segment_playe
         total_time = 0
     cache = segment_monitor.remote_segment_cache
     if playback_type == "episode":
-        return without_introhater(fetch_remote_tv_segments(total_time, cache, last_resort=False))
+        left_out = {THEINTRODB, INTRODB} - set(tv_source_order())
+        if left_out:  # asked all the same, or all their types would seem to be missing; not kept for the skips
+            cache = {}
+        return without_introhater(fetch_remote_tv_segments(total_time, cache, last_resort=False, also=sorted(left_out)))
     if playback_type == "movie":
         return fetch_remote_movie_segments(total_time, cache) or []
     return []
 
 
-# Sources that uploads do not go to: what only they have is still missing from TheIntroDB and IntroDB.app.
-_NOT_UPLOAD_TARGETS = ("aniskip", "introhater")
+# What only these have is still missing from TheIntroDB and IntroDB.app.
+_NOT_COUNTED = ("aniskip", "introhater")
 
 
 def _remote_buckets(remote_items) -> set[str]:
     buckets = set()
     for seg in remote_items or []:
-        if getattr(seg, "source", None) in _NOT_UPLOAD_TARGETS:
+        if getattr(seg, "source", None) in _NOT_COUNTED:
             continue
         lab = getattr(seg, "segment_type_label", "") or ""
         b = remote_payload_label_to_online_bucket(lab)
@@ -102,12 +105,6 @@ def _pick_local_for_bucket(local_items, bucket: str):
     if not candidates:
         return None
     return min(candidates, key=lambda s: float(getattr(s, "start_seconds", 0) or 0))
-
-
-def _upload_target_from_settings(addon) -> str:
-    order = [TARGET_BOTH, TARGET_THEINTRODB, TARGET_INTRODB_APP]
-    raw = addon_get_setting_text(addon, "online_upload_default_target", TARGET_BOTH) or TARGET_BOTH
-    return raw if raw in order else TARGET_BOTH
 
 
 def compute_local_to_online_upload_candidates(
@@ -128,10 +125,8 @@ def compute_local_to_online_upload_candidates(
         _log_sync_detail("Sync upload: no TMDB/library context")
         return []
 
-    target = _upload_target_from_settings(addon)
+    services = services_with_key(chosen_services(addon), addon)
     media_key = _media_key(ctx)
-    t_db_key = (addon.getSetting("online_upload_theintrodb_api_key") or "").strip()
-    idb_key = (addon.getSetting("online_upload_introdb_api_key") or "").strip()
 
     remote_b = _remote_buckets(remote_items)
     local_buckets = set()
@@ -146,7 +141,7 @@ def compute_local_to_online_upload_candidates(
         seg = _pick_local_for_bucket(local_items, bucket)
         if not seg:
             continue
-        if not segment_has_pending_upload(seg, target, media_key, t_db_key, idb_key):
+        if not segment_has_pending_upload(seg, services, media_key):
             continue
         candidates.append(seg)
 
@@ -188,7 +183,7 @@ def _format_sync_prompt_body(candidates, remote_items) -> str:
     if addon:
         footer = addon.getLocalizedString(39063) or ""
     if not footer.strip():
-        footer = "Upload these using your default upload target?"
+        footer = "Upload these to the sources that are turned on?"
 
     return intro + "\n\n" + header + "\n\n" + "\n".join(lines) + "\n\n" + footer
 
@@ -278,13 +273,9 @@ def maybe_prompt_sync_local_to_online(
         _log_sync_detail("Sync upload: no pending candidates")
         return
 
-    t_db_key = (addon.getSetting("online_upload_theintrodb_api_key") or "").strip()
-    idb_key = (addon.getSetting("online_upload_introdb_api_key") or "").strip()
-    target = _upload_target_from_settings(addon)
-    do_tidb = target in (TARGET_BOTH, TARGET_THEINTRODB) and bool(t_db_key)
-    do_idb = target in (TARGET_BOTH, TARGET_INTRODB_APP) and bool(idb_key)
-    if not do_tidb and not do_idb:
-        _log_sync_detail("Sync upload skipped: no API keys for chosen target")
+    services = chosen_services(addon)
+    if not services_with_key(services, addon):
+        _log_sync_detail("Sync upload skipped: no source turned on that has an API key")
         return
 
     heading = addon.getLocalizedString(39059) if addon else ""
@@ -305,7 +296,7 @@ def maybe_prompt_sync_local_to_online(
     upload_segments_subset(
         video_path,
         candidates,
-        target,
+        services,
         show_empty_message=False,
         show_result=True,
     )

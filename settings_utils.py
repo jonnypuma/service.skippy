@@ -549,7 +549,10 @@ def log_playback_settings_snapshot(addon=None):
             "tv_use_local_chapter_edl=%s" % bo("tv_use_local_chapter_edl", True),
             "tv_use_online_segment_lookup=%s" % bo("tv_use_online_segment_lookup", False),
             "tv_segment_source_priority=%s" % tx("tv_segment_source_priority", "LocalFirst"),
-            "tv_online_merge_priority=%s" % tx("tv_online_merge_priority", "TheIntroDBFirst"),
+            "tv_online_sources=%s" % "/".join(
+                tx("tv_online_source_%d" % place, name)
+                for place, name in enumerate(("TheIntroDB", "IntroDB.app", "IntroHater", "AniSkip"), 1)
+            ),
             "movie_use_local_chapter_edl=%s" % bo("movie_use_local_chapter_edl", True),
             "movie_use_online_segment_lookup=%s" % bo("movie_use_online_segment_lookup", False),
             "movie_segment_source_priority=%s" % tx("movie_segment_source_priority", "LocalFirst"),

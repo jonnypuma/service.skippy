@@ -132,14 +132,22 @@ class RuleTests(unittest.TestCase):
         self.assertTrue(finding["sure"])
         agreed = rules.with_opinion(finding, "TheIntroDB", [(2401.0, 3000.0)])  # Arrow 3x09: wrong in both
         self.assertEqual((agreed["sure"], agreed["online"]), (False, {"TheIntroDB": [[2401.0, 3000.0]]}))
-        self.assertFalse(rules.confirmed(agreed))
+        self.assertTrue(rules.is_doubtful(agreed, [2401.0, 3000.0]))
 
-    def test_confirmed_is_the_same_time_from_a_source(self):
+    def test_which_ones_can_be_fixed(self):
         finding = rules.judge_show(with_credits([2900, 2901, 2899, 2400, 2902, 2900, 2900]))[0]
-        self.assertFalse(rules.confirmed(finding))
-        self.assertTrue(rules.confirmed(rules.with_opinion(finding, "TheIntroDB", [(2905.0, 3000.0)])))
-        self.assertFalse(rules.confirmed(rules.with_opinion(finding, "TheIntroDB", [(2700.0, 3000.0)])))
-        self.assertFalse(rules.confirmed(rules.with_opinion(finding, "TheIntroDB", [])))
+        both = ("TheIntroDB", "IntroDB.app")
+        self.assertTrue(rules.can_be_fixed(finding, both))  # not asked yet
+        self.assertFalse(rules.can_be_fixed(finding, ()))
+        self.assertFalse(rules.can_be_fixed(dict(finding, sure=False), both))
+        self.assertTrue(rules.can_be_fixed(dict(finding, online={"TheIntroDB": []}), both))
+        self.assertFalse(rules.can_be_fixed(dict(finding, online={"TheIntroDB": [], "IntroDB.app": [[3500.0, 3600.0]]}), both))
+        self.assertTrue(rules.can_be_fixed(dict(finding, online={"TheIntroDB": [], "IntroDB.app": [[2905.0, 3000.0]]}), both))
+
+    def test_what_the_season_says_about_an_online_time(self):
+        finding = rules.judge_show(with_credits([2900, 2901, 2899, 2400, 2902, 2900, 2900]))[0]
+        for start, agrees, doubtful in ((2905.0, True, False), (2700.0, False, False), (2410.0, False, True), (2300.0, False, True), (2950.0, False, True)):
+            self.assertEqual((rules.as_the_season(finding, [start, 3000.0]), rules.is_doubtful(finding, [start, 3000.0])), (agrees, doubtful), start)
 
     def test_order(self):
         found = rules.in_order(rules.judge_show(with_credits([2900, 2901, 2899, 2400, 2902, 2900, 2810, 2300])))

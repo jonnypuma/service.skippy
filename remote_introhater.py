@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
-"""IntroHater lookup (introhater.com, data under the ODbL): the last resort.
+"""IntroHater lookup (introhater.com, data under the ODbL): the last resort, unless the user places it higher.
 
 It knows many lesser-known shows that TheIntroDB and IntroDB.app do not have, but part of its data is
-wrong. So it only counts when nothing else knows the episode: no sidecar, no chapters in the file that
-name known types, and none of the other online sources. What it says is never written to a sidecar, where
-it would pass for the user's own times. And what cannot be right is left out:
+wrong. So it never counts beside a sidecar or chapters in the file that name known types, and after TheIntroDB
+and IntroDB.app in the user's order (the default) only when no other online source knows the episode either.
+During playback nothing it says is written to a sidecar, where it would pass for the user's own times. The
+sidecar check may write it: unseen only where the rest of the season agrees, else when the user picks it. What
+cannot be right is left out:
 
 - an "intro" of most of the episode, a second long, or credits in the first half;
 - an intro of exactly 90 seconds: a guess (checked on 107 episodes: all five such intros with a known
@@ -25,9 +27,7 @@ from __future__ import annotations
 
 from remote_http import _rlog, fetch_remote_json, normalize_imdb_id, parse_int
 from segment_item import SegmentItem
-from settings_utils import addon_get_bool
 
-SETTING = "tv_use_introhater"
 SOURCE = "introhater"
 SEGMENTS_URL = "https://introhater.com/api/v1/segments"
 
@@ -43,13 +43,13 @@ MAX_SHARE = 0.25  # of the episode
 GUESSED_INTRO = 90.0
 
 
-def introhater_enabled(addon) -> bool:
-    return bool(addon) and addon_get_bool(addon, SETTING, False)
-
-
 def without_introhater(segments) -> list:
-    """The segments that did not come from IntroHater: all that may count beside local ones."""
-    return [s for s in segments or () if getattr(s, "source", None) != SOURCE]
+    """The segments that did not come from IntroHater: all that may count beside local ones.
+
+    With IntroHater placed higher, the times of the other sources that it stood in for come back."""
+    out = [s for s in segments or () if getattr(s, "source", None) != SOURCE]
+    back = [b for s in segments or () if getattr(s, "source", None) == SOURCE for b in getattr(s, "instead", ())]
+    return sorted(out + back, key=lambda s: s.start_seconds) if back else out
 
 
 def _number(value):

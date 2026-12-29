@@ -12,7 +12,8 @@ import time
 import sidecar_check as rules
 import sidecar_check_job as job
 import sidecar_files as files
-from settings_utils import addon_get_bool, get_addon, get_localized, log, log_always
+from remote_http import TV_SOURCES, tv_source_order
+from settings_utils import get_addon, get_localized, log, log_always
 from skippy_panel_ui import (
     RESULT_BUTTON,
     RESULT_CANCEL,
@@ -25,6 +26,7 @@ from skippy_panel_ui import (
 )
 
 REFRESH = "refresh"
+USUAL = "usual"
 FIX_ALL = "fix all"  # stands for the first row of the list
 MAX_ROWS = 300  # more than this in one list is slow to fill and nobody reads it; the rest follows as these are done
 RECENT_SHOWS = 60
@@ -38,7 +40,6 @@ FAULT_TEXTS = {
     (rules.SHORT, False): (49398, "Intro shorter than usual"),
     (rules.PAST, False): (49399, "Times after the end of the file"),
 }
-SOURCES = ("TheIntroDB", "IntroDB.app")
 
 
 def _t(number, default, *args):
@@ -65,8 +66,9 @@ def episode_name(finding) -> str:
 # ----------------------------------------------------------------------
 # The list
 # ----------------------------------------------------------------------
-def sure_ones(findings) -> list:
-    return [finding for finding in findings if finding["sure"] and finding["usual"]]
+def fixable_ones(findings) -> list:
+    order = job.sources_in_order()
+    return [finding for finding in findings if rules.can_be_fixed(finding, order)]
 
 
 def list_rows(findings, running=False):
@@ -74,8 +76,9 @@ def list_rows(findings, running=False):
     if not findings:
         words = _t(49425, "Nothing found so far.") if running else _t(49393, "Nothing is out of line.")
         return [PanelRow(words, "", False, False)], [None]
-    sure = len(sure_ones(findings))
-    rows, behind, last = [PanelRow(_t(49386, "Fix all almost certain ones"), str(sure), False, bool(sure) and not running)], [FIX_ALL], None
+    count = len(fixable_ones(findings))
+    said = str(count) if job.sources_in_order() else _t(49406, "lookup is off")  # only online times are written
+    rows, behind, last = [PanelRow(_t(49386, "Fix all almost certain ones"), said, False, bool(count) and not running)], [FIX_ALL], None
     for finding in findings[:MAX_ROWS]:
         kind = (finding["fault"], bool(finding["sure"]))
         if kind != last:
@@ -180,18 +183,6 @@ class _List:
 # ----------------------------------------------------------------------
 # One episode
 # ----------------------------------------------------------------------
-def pair_for(finding, times):
-    """The segment as it would be with the times of an online source; None when they do not fit the file."""
-    end = finding["duration"] if finding["duration"] > 0 else finding["end"]
-    fit = [(a, min(b, end)) for a, b in times if a < end - 1.0]
-    if not fit:
-        return None
-    if finding["type"] == rules.INTRO:
-        return list(min(fit))
-    start = max(fit)[0]
-    return [start, finding["end"] if start < finding["end"] - 1.0 and finding["end"] <= end + rules.PAST_END else end]
-
-
 def _edge(finding, pair) -> float:
     """What counts: where the credits begin, where the intro ends."""
     return pair[0] if finding["type"] == rules.CREDITS else pair[1]
@@ -207,19 +198,25 @@ class _Episode:
         now = [finding["start"], finding["end"]]
         self.rows = [["keep", _t(49401, "Keep as it is"), _said(finding, now), now]]
         usual = finding["usual"]
-        self.rows.append(["usual", _t(49402, "As the rest of the season"), _said(finding, usual) if usual else _t(49404, "not known"), usual])
-        online = addon_get_bool(get_addon(), "tv_use_online_segment_lookup", False)
-        for name in SOURCES:
-            self.rows.append([name, name, _t(49405, "asking…") if online else _t(49406, "lookup is off"), None])
-        self.online = online
+        # an estimate: its pictures can be looked at, but it is never written
+        self.rows.append([USUAL, _t(49402, "As the rest of the season"),
+                          _t(49426, "%s, estimate", _said(finding, usual)) if usual else _t(49404, "not known"), usual])
+        self.sources = job.sources_in_order()
+        order = tv_source_order(get_addon())
+        for name in order + tuple(name for name in TV_SOURCES if name not in order):
+            said = _t(49405, "asking…") if name in self.sources else _t(49441, "left out in the settings") if self.sources else _t(49406, "lookup is off")
+            self.rows.append([name, name, said, None])
+        for index, row in enumerate(self.rows):
+            if row[0] in self.sources and row[0] in (finding.get("online") or {}):
+                self._answer(index, finding["online"][row[0]])  # the check knows this one already
         if finding["type"] == rules.INTRO:
             self.rows.append(["remove", _t(49403, "Remove this intro"), "", now])
 
     def panel_rows(self):
-        return [PanelRow(label, value, False, pair is not None) for _kind, label, value, pair in self.rows]
+        return [PanelRow(label, value, False, pair is not None and kind != USUAL) for kind, label, value, pair in self.rows]
 
     def _answer(self, index, times) -> None:
-        pair = pair_for(self.finding, times) if times else None
+        pair = rules.pair_for(self.finding, times) if times else None
         self.rows[index][3] = pair
         self.rows[index][2] = _said(self.finding, pair) if pair else (_t(49407, "no answer") if times is None else _t(49408, "has none"))
 
@@ -231,7 +228,7 @@ class _Episode:
         try:
             if not pictures.source:
                 panel.set_pictures("", _t(49409, "No picture"), "", _t(49410, "needs the add-on FFmpeg Tools"))
-            asked, shown = not self.online, None
+            asked, shown = not self.sources, None
             while panel.wait(0.1):
                 row = panel.selected()
                 pair = self.rows[row][3] if 0 <= row < len(self.rows) else None
@@ -262,9 +259,8 @@ class _Episode:
     def _ask_next(self, panel) -> bool:
         """One source at a time, so that the pictures do not have to wait for both. True when all have answered."""
         for index, row in enumerate(self.rows):
-            if row[0] in SOURCES and row[3] is None and row[2] == _t(49405, "asking…"):
-                known = (self.finding.get("online") or {}).get(row[0])
-                self._answer(index, known if known is not None else job.ask_source(row[0], self.finding))
+            if row[0] in self.sources and row[3] is None and row[2] == _t(49405, "asking…"):
+                self._answer(index, job.ask_source(row[0], self.finding))
                 panel.set_value(index, self.rows[index][2], self.rows[index][3] is not None)
                 return False
         return True
@@ -273,12 +269,15 @@ class _Episode:
         """"done": dealt with; "" = back to the list with nothing changed."""
         finding = self.finding
         subtitle = "%s · %s" % (_t(*FAULT_TEXTS[(finding["fault"], False)]), _amount(finding["seconds"]))
+        first = next((index for index, row in enumerate(self.rows) if row[0] in self.sources and row[3]), 0)
         kind, index = show_panel(
             "%s  %s" % (episode_name(finding), finding["title"]), rows=self.panel_rows(), subtitle=subtitle,
-            buttons=[_t(49413, "Back")], preselect=1 if finding["usual"] else 0, pictures=True, worker=self.work)
+            buttons=[_t(49413, "Back")], preselect=first, pictures=True, worker=self.work)
         if kind != RESULT_ROW:
             return ""
         what, pair = self.rows[index][0], self.rows[index][3]
+        if what == USUAL:
+            return ""
         if what != "keep":
             try:
                 files.retime(finding["file"], finding["type"], (finding["start"], finding["end"]), None if what == "remove" else pair)
@@ -372,9 +371,10 @@ def _first_time() -> bool:
 
 
 def _fix_all() -> None:
-    sure = sure_ones(job.open_findings())
-    if sure and show_panel_yesno(_t(49386, "Fix all almost certain ones"), _t(
-            49421, "Give the credits of %s episodes their season's usual time?\n\nThey start more than 4 minutes earlier than in the rest of the season, or TheIntroDB names the season's time too. Skippy looks at pictures first, and leaves an episode as it is when its credits really start that early. The new times are usually right to within 15 seconds.\n\nEvery old file is kept beside the new one as .bck.", len(sure)),
+    fixable = fixable_ones(job.open_findings())
+    if fixable and show_panel_yesno(_t(49386, "Fix all almost certain ones"), _t(
+            49421, "Look up the credits of %s episodes online and write those times?\n\nSearched in this order: %s. An episode that none of them has a time for stays as it is. So does one whose online time does not look right; it stays in the list for you to check.\n\nEvery old file is kept beside the new one as .bck.",
+            len(fixable), ", ".join(job.sources_in_order())),
             _t(49422, "Fix them"), _t(35019, "Cancel")):
         _order(do="fix")
 

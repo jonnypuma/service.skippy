@@ -1446,21 +1446,15 @@ def main():
     g = ET.SubElement(cat, "group", id="g_tv1", label="32059")
     bool_setting(g, "tv_use_local_chapter_edl", 0, "32028", "32061", True)
     bool_setting(g, "tv_use_online_segment_lookup", 0, "32029", "32062", False)
-    labelenum_setting(
-        g,
-        "tv_online_merge_priority",
-        0,
-        "32065",
-        "32066",
-        "TheIntroDBFirst",
-        enum_a(
-            "TheIntroDB first|IntroDB.app first", "TheIntroDBFirst|IntroDBFirst"
-        ),
-    )
-    bool_setting(g, "tv_use_aniskip", 0, "49319", "49320", False,
-                 en=[("tv_use_online_segment_lookup", "true")])
-    bool_setting(g, "tv_use_introhater", 0, "49375", "49376", False,
-                 en=[("tv_use_online_segment_lookup", "true")])
+    # Names and defaults as in remote_http.TV_SOURCES. The service keeps a source from standing in two places.
+    sources = [(name, name) for name in ("TheIntroDB", "IntroDB.app", "IntroHater", "AniSkip")] + [("49052", "None")]
+    lookup_on = [("tv_use_online_segment_lookup", "true")]
+    labelenum_setting(g, "tv_online_source_1", 0, "49428", "32066", "TheIntroDB", sources, en=lookup_on)
+    labelenum_setting(g, "tv_online_source_2", 0, "49429", "32066", "IntroDB.app", sources, en=lookup_on)
+    labelenum_setting(g, "tv_online_source_3", 0, "49430", "32066", "IntroHater", sources, en=lookup_on)
+    labelenum_setting(g, "tv_online_source_4", 0, "49431", "32066", "AniSkip", sources, en=lookup_on)
+    # Up to 8.44: which of two sources came first. online_source_order.py carries it over.
+    string_setting(g, "tv_online_merge_priority", 0, "49428", "32066", "TheIntroDBFirst", stored=True)
     labelenum_setting(
         g,
         "tv_segment_source_priority",
@@ -1801,36 +1795,14 @@ def main():
         "39026",
         False,
     )
-    labelenum_setting(
-        g,
-        "online_upload_default_target",
-        3,
-        "39001",
-        "39002",
-        "Both",
-        enum_a(
-            "Both|TheIntroDB.org|IntroDB.app",
-            "Both|TheIntroDB|IntroDBApp",
-        ),
-    )
-    string_setting(
-        g,
-        "online_upload_theintrodb_api_key",
-        3,
-        "39003",
-        "39004",
-        default="",
-        hidden=True,
-    )
-    string_setting(
-        g,
-        "online_upload_introdb_api_key",
-        3,
-        "39005",
-        "39006",
-        default="",
-        hidden=True,
-    )
+    bool_setting(g, "online_upload_to_theintrodb", 3, "49432", "39002", False, en=[("online_upload_enabled", "true")])
+    string_setting(g, "online_upload_theintrodb_api_key", 3, "39003", "39004", hidden=True, vis=[("online_upload_to_theintrodb", "true")])
+    bool_setting(g, "online_upload_to_introdb", 3, "49433", "39002", False, en=[("online_upload_enabled", "true")])
+    string_setting(g, "online_upload_introdb_api_key", 3, "39005", "39006", hidden=True, vis=[("online_upload_to_introdb", "true")])
+    bool_setting(g, "online_upload_to_introhater", 3, "49434", "39002", False, en=[("online_upload_enabled", "true")])
+    string_setting(g, "online_upload_introhater_api_key", 3, "49435", "49436", hidden=True, vis=[("online_upload_to_introhater", "true")])
+    # Up to 8.44: one target for all uploads. online_source_order.py turns it into the switches above.
+    string_setting(g, "online_upload_default_target", 3, "39001", "39002", "Both", stored=True)
     labelenum_setting(
         g,
         "sync_local_to_online",

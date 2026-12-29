@@ -2471,14 +2471,9 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
             )
 
     def upload_segments_online(self):
-        """POST segments to TheIntroDB.org / IntroDB.app (optional APIs)."""
+        """POST segments to TheIntroDB.org / IntroDB.app / IntroHater (optional APIs)."""
         try:
-            from online_segment_upload import (
-                TARGET_BOTH,
-                TARGET_INTRODB_APP,
-                TARGET_THEINTRODB,
-                upload_all_segments,
-            )
+            from online_segment_upload import SHOWN_NAMES, chosen_services, upload_all_segments
             from skippy_editor_modal_skin import show_editor_list_pick, show_editor_ok
         except Exception as exc:
             log_error("online_segment_upload import failed: %s" % exc)
@@ -2495,25 +2490,17 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
             except Exception:
                 pass
             return
-        order = [TARGET_BOTH, TARGET_THEINTRODB, TARGET_INTRODB_APP]
-        raw = addon.getSetting("online_upload_default_target") or TARGET_BOTH
-        try:
-            pre = order.index(raw)
-        except ValueError:
-            pre = 0
-        labels = [
-            addon.getLocalizedString(39010),
-            addon.getLocalizedString(39011),
-            addon.getLocalizedString(39012),
-        ]
+        services = chosen_services(addon)
+        if not services:
+            show_editor_ok(addon.getLocalizedString(39013), addon.getLocalizedString(39015))
+            return
+        choices = ([services] if len(services) > 1 else []) + [[name] for name in services]
+        labels = [", ".join(SHOWN_NAMES[name] for name in names) for names in choices]
         heading = addon.getLocalizedString(39009)
         try:
-            idx = show_editor_list_pick(heading, labels, preselect=pre)
+            idx = show_editor_list_pick(heading, labels, preselect=0)
         except Exception:
-            try:
-                idx = xbmcgui.Dialog().select(heading, labels, preselect=pre)
-            except TypeError:
-                idx = xbmcgui.Dialog().select(heading, labels)
+            idx = xbmcgui.Dialog().select(heading, labels)
         if idx < 0:
             return
-        upload_all_segments(self.video_path, self.segments, order[idx])
+        upload_all_segments(self.video_path, self.segments, choices[idx])

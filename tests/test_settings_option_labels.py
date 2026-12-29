@@ -24,7 +24,6 @@ NAME_SETTINGS = {
     "next_episode_popup_bar_style",
     "next_episode_popup_text_color",
     "next_episode_popup_heading_color",
-    "online_upload_default_target",
     "modal_style",
     "skip_card_style",
     "skip_dialog_layout",

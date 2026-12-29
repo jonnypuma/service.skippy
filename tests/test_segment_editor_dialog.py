@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """The Segment Editor window: list, selection, every segment operation, marking, undo and save."""
 
+import importlib
 import sys
 import types
 import unittest
@@ -880,47 +881,50 @@ class SaveTests(_EditorTest):
 class UploadTests(_EditorTest):
     def _modules(self, picked):
         upload = types.ModuleType("online_segment_upload")
-        upload.TARGET_BOTH, upload.TARGET_THEINTRODB, upload.TARGET_INTRODB_APP = "both", "tidb", "app"
+        real = importlib.import_module("online_segment_upload")
+        upload.SHOWN_NAMES, upload.chosen_services = real.SHOWN_NAMES, real.chosen_services
         upload.upload_all_segments = MagicMock()
         skin = types.ModuleType("skippy_editor_modal_skin")
         skin.show_editor_list_pick = MagicMock(return_value=picked)
         skin.show_editor_ok = MagicMock()
         return upload, skin
 
-    def _addon(self, enabled, target=""):
+    def _addon(self, enabled, services=()):
         addon = MagicMock()
         addon.getSetting.side_effect = lambda key: {
             "online_upload_enabled": "true" if enabled else "false",
-            "online_upload_default_target": target,
-        }[key]
+        }.get(key, "true" if key.replace("online_upload_to_", "") in services else "false")
         addon.getLocalizedString.side_effect = lambda sid: "s%d" % sid
         return addon
 
-    def run_upload(self, d, enabled, target, picked):
+    def run_upload(self, d, enabled, services, picked):
         upload, skin = self._modules(picked)
         with patch.dict(sys.modules, {"online_segment_upload": upload,
                                       "skippy_editor_modal_skin": skin}), \
-                patch.object(self.m, "get_addon", return_value=self._addon(enabled, target)):
+                patch.object(self.m, "get_addon", return_value=self._addon(enabled, services)):
             d.upload_segments_online()
         return upload, skin
 
     def test_disabled_upload_explains_and_stops(self):
         d = self.editor(self.seg(0, 10))
-        upload, skin = self.run_upload(d, False, "", 0)
+        upload, skin = self.run_upload(d, False, ["introdb"], 0)
         skin.show_editor_ok.assert_called_once_with("s39013", "s39040")
         upload.upload_all_segments.assert_not_called()
 
-    def test_upload_preselects_the_default_target(self):
+    def test_it_offers_the_sources_that_are_on(self):
         d = self.editor(self.seg(0, 10))
-        upload, skin = self.run_upload(d, True, "app", 1)
-        skin.show_editor_list_pick.assert_called_once_with(
-            "s39009", ["s39010", "s39011", "s39012"], preselect=2)
-        upload.upload_all_segments.assert_called_once_with("/videos/movie.mkv", d.segments, "tidb")
+        both, first, second = "TheIntroDB.org, IntroHater", "TheIntroDB.org", "IntroHater"
+        for picked, names in ((0, ["theintrodb", "introhater"]), (2, ["introhater"])):
+            upload, skin = self.run_upload(d, True, ["introhater", "theintrodb"], picked)
+            skin.show_editor_list_pick.assert_called_once_with("s39009", [both, first, second], preselect=0)
+            upload.upload_all_segments.assert_called_once_with("/videos/movie.mkv", d.segments, names)
+        upload, skin = self.run_upload(d, True, ["introdb"], -1)
+        skin.show_editor_list_pick.assert_called_once_with("s39009", ["IntroDB.app"], preselect=0)
+        upload.upload_all_segments.assert_not_called()
 
-    def test_upload_cancel_and_unknown_default(self):
-        d = self.editor(self.seg(0, 10))
-        upload, skin = self.run_upload(d, True, "nonsense", -1)
-        self.assertEqual(skin.show_editor_list_pick.call_args.kwargs["preselect"], 0)
+    def test_no_source_turned_on(self):
+        upload, skin = self.run_upload(self.editor(self.seg(0, 10)), True, [], 0)
+        skin.show_editor_ok.assert_called_once_with("s39013", "s39015")
         upload.upload_all_segments.assert_not_called()
 
 

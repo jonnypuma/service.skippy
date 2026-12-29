@@ -6,10 +6,13 @@ far it is in a property of the Home window. What it finds goes into ``sidecar_ch
 only the job writes; what the user has dealt with goes into ``sidecar_check_kept.json``, which only the window
 writes. So neither can overwrite the other's work.
 
-Reading is local. The one question to the internet is TheIntroDB's opinion on an episode that is out of line, at
-most one a second and ``ASK_PER_DAY`` a day (its limit is 5000 a day), and only with online lookup on. IntroDB.app
-is not asked here: its terms forbid going through many episodes that way. The window asks it about the one
-episode that is open.
+Reading is local. While checking, the one question to the internet is TheIntroDB's opinion on an episode that is out
+of line, at most one a second and ``ASK_PER_DAY`` a day (its limit is 5000 a day), and only with online lookup on.
+
+Fixing writes only what an online source has for the very episode, never the season's usual time. The sources are
+gone through in the user's order (``remote_http.tv_source_order``): the next one only when the one before has
+nothing. IntroDB.app's terms forbid going through many episodes with its API, so its open data is used here
+(``introdb_export``); the window asks the API about the one episode that is open.
 """
 from __future__ import annotations
 
@@ -20,9 +23,10 @@ import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
+import introdb_export
 import sidecar_check as rules
 import sidecar_files as files
-from remote_http import source_rests
+from remote_http import ANISKIP, INTRODB, INTROHATER, THEINTRODB, source_rests, tv_source_order
 from settings_utils import addon_get_bool, get_addon, get_localized, log, log_always, notify_skippy
 from skippy_profile_store import file_stamp, profile_path, read_json, write_json
 
@@ -199,6 +203,7 @@ class Job(threading.Thread):
         self._player = None
         self._before = {}  # the findings of the last check
         self._before_at = 0.0
+        self._export = None  # IntroDB.app's open data: None before it is needed, False when it did not come
 
     # -- keeping time --------------------------------------------------------
 
@@ -387,16 +392,15 @@ class Job(threading.Thread):
 
     # -- TheIntroDB ----------------------------------------------------------
 
-    def _may_ask(self) -> bool:
-        addon = get_addon()
-        if not addon or not addon_get_bool(addon, "tv_use_online_segment_lookup", False):
+    def _may_ask(self, name=THEINTRODB) -> bool:
+        if name not in sources_in_order():
             return False
         today = time.strftime("%Y-%m-%d")
         asked = self.results.get("asked") or {}
         if asked.get("day") != today:
             asked = {"day": today, "count": 0}
         self.results["asked"] = asked
-        return asked["count"] < ASK_PER_DAY and not source_rests("TheIntroDB")
+        return asked["count"] < ASK_PER_DAY and not source_rests(name)
 
     def _second_opinion(self, finding):
         """The finding with what is known from elsewhere; None when TheIntroDB says the sidecar is right."""
@@ -415,18 +419,22 @@ class Job(threading.Thread):
         return finding
 
     def _ask(self, finding):
-        if not self._may_ask():
+        times = self._times_from(THEINTRODB, finding)
+        if times is None:  # no answer: nothing is known about it
             return finding
+        return rules.with_opinion(dict(finding, asked_at=int(time.time())), "TheIntroDB", times)
+
+    def _times_from(self, name, finding):
+        """What ``ask_source`` says, with a pause between two questions; None when it may not be asked now either."""
+        if not self._may_ask(name):
+            return None
         self.breathe()
         wait = self._asked_at + ASK_GAP - time.time()
         if wait > 0 and self.monitor.waitForAbort(wait):
             raise _Stopped()
         self._asked_at = time.time()
         self.results["asked"]["count"] += 1
-        times = ask_source("TheIntroDB", finding)
-        if times is None:  # no answer: nothing is known about it
-            return finding
-        return rules.with_opinion(dict(finding, asked_at=int(time.time())), "TheIntroDB", times)
+        return ask_source(name, finding)
 
     def _ask_the_rest(self, show_ids) -> None:
         """TheIntroDB rests for minutes after a failure. Those that came up meanwhile get their turn at the end."""
@@ -444,14 +452,34 @@ class Job(threading.Thread):
 
     # -- fixing the sure ones --------------------------------------------------
 
-    def _against(self, finding) -> str:
+    def _online_time(self, finding):
+        """(source, [start, end]) from the first source in the user's order that has a time for this episode;
+        (None, None) when none has. None when one of them did not answer: a later one must not take its place."""
+        known = finding.setdefault("online", {})
+        for name in sources_in_order():
+            if name not in known:
+                if name == INTRODB:
+                    if self._export is None:
+                        self._export = introdb_export.fetch() or False
+                    times = ask_source(name, finding, self._export) if self._export else None
+                else:
+                    times = self._times_from(name, finding)
+                if times is None:
+                    return None
+                known[name] = [list(pair) for pair in times]
+            pair = rules.pair_for(finding, known[name])
+            if pair:
+                return name, pair
+        return None, None
+
+    def _against(self, finding, start) -> str:
         """The pictures have the last word (see ``Pictures.against``); "unseen" when none came."""
         def interrupted():
             return self.stopped or self.monitor.abortRequested() or self._plays()
 
         while True:
             self.breathe()
-            seen = pictures_against(finding, interrupted)
+            seen = pictures_against(finding, start, interrupted)
             if seen is not None:
                 return seen
             if not interrupted():
@@ -459,39 +487,69 @@ class Job(threading.Thread):
 
     def _fix(self) -> str:
         self.results = load_results()
-        todo = [finding for finding in open_findings(self.results) if finding["sure"] and finding["usual"]]
+        order = sources_in_order()
+        todo = [finding for finding in open_findings(self.results) if rules.can_be_fixed(finding, order)]
         self.total = len(todo)
         self._since = self._saved = time.time()
         self.publish(force=True)
-        changed = 0
+        changed = nowhere = 0
         for finding in todo:
             self.breathe()
-            against = "" if rules.confirmed(finding) else self._against(finding)
-            if against:
-                log("Sidecar check: %s %dx%02d not changed: %s" % (finding["show"], finding["season"], finding["episode"], against))
-                finding["sure"] = False  # it stays in the list, to be looked at
-                if against != "unseen":
-                    finding["against"] = against
-            else:
-                try:
-                    files.retime(finding["file"], finding["type"], (finding["start"], finding["end"]), finding["usual"])
-                    self.results["findings"].pop(rules.key_of(finding), None)
-                    changed += 1
-                except Exception as error:
-                    log_always("Sidecar check: %s %dx%02d not changed: %s" % (finding["show"], finding["season"], finding["episode"], error))
-                    finding["sure"] = False
+            found = self._online_time(finding)
+            name = "%s %dx%02d" % (finding["show"], finding["season"], finding["episode"])
+            if found is None:
+                log("Sidecar check: %s not changed: a source did not answer" % name)  # it can be tried again
+            elif found[1] is None:
+                log("Sidecar check: %s not changed: no time online" % name)
+                nowhere += 1
+            elif self._fix_one(finding, name, *found):
+                changed += 1
             self.done += 1
             self.publish()
             if time.time() - self._saved > SAVE_EVERY:
                 self.save()
-        return get_localized(get_addon(), 49418, "%s of %s sidecars fixed", changed, self.total)
+        done = get_localized(get_addon(), 49418, "%s of %s sidecars fixed", changed, self.total)
+        if nowhere:
+            done += ". " + get_localized(get_addon(), 49427, "No online source has a time for %s.", nowhere)
+        return done
+
+    def _fix_one(self, finding, name, source, pair) -> bool:
+        """Writes the online time, unless something speaks against it: then it stays listed, to be looked at."""
+        against = ""
+        if rules.is_doubtful(finding, pair):
+            against = "doubtful"
+        elif not rules.as_the_season(finding, pair):
+            against = "doubtful" if source == INTROHATER else self._against(finding, pair[0])
+        if against:
+            log("Sidecar check: %s not changed: %s (%s: %.1f)" % (name, against, source, pair[0]))
+            finding["sure"] = False
+            if against not in ("unseen", "doubtful"):
+                finding["against"] = against
+            return False
+        try:
+            files.retime(finding["file"], finding["type"], (finding["start"], finding["end"]), pair)
+        except Exception as error:
+            log_always("Sidecar check: %s not changed: %s" % (name, error))
+            finding["sure"] = False
+            return False
+        log("Sidecar check: %s now starts at %.1f (%s)" % (name, pair[0], source))
+        self.results["findings"].pop(rules.key_of(finding), None)
+        return True
 
 
 # ----------------------------------------------------------------------
 # One episode
 # ----------------------------------------------------------------------
-def pictures_against(finding, cancelled):
-    """``Pictures.against`` for the finding's old and suggested time."""
+def sources_in_order() -> list:
+    """The online sources that may be asked, the user's first choice first. Empty with online lookup off."""
+    addon = get_addon()
+    if not addon or not addon_get_bool(addon, "tv_use_online_segment_lookup", False):
+        return []
+    return list(tv_source_order(addon))
+
+
+def pictures_against(finding, start, cancelled):
+    """``Pictures.against`` for the credits' old and new start."""
     import xbmcvfs
 
     from sidecar_pictures import Pictures
@@ -500,7 +558,7 @@ def pictures_against(finding, cancelled):
     try:
         pictures = Pictures(finding["file"], folder, log)
         try:
-            return pictures.against(finding["start"], finding["usual"][0], cancelled)
+            return pictures.against(finding["start"], start, cancelled)
         finally:
             pictures.close()
     except Exception as error:
@@ -508,15 +566,21 @@ def pictures_against(finding, cancelled):
         return None
 
 
-def ask_source(name, finding):
-    """[(start, end)] this source has for the finding's type, [] when it has none, None when it did not answer."""
+def ask_source(name, finding, export=None):
+    """[(start, end)] this source has for the finding's type, [] when it has none, None when it did not answer.
+    ``export``: IntroDB.app's open data, to be used instead of its API."""
     import remote_lookup
-    from remote_library import _fetch_episode_details, build_tv_episode_context
+    from remote_library import _fetch_episode_details, build_tv_episode_context, is_anime_show
 
-    fetch = {"TheIntroDB": remote_lookup.fetch_theintrodb_segments, "IntroDB.app": remote_lookup.fetch_introdb_segments}[name]
+    fetch = export.segments if export else {
+        THEINTRODB: remote_lookup.fetch_theintrodb_segments, INTRODB: remote_lookup.fetch_introdb_segments,
+        INTROHATER: remote_lookup.fetch_introhater_segments, ANISKIP: remote_lookup.fetch_aniskip_segments}[name]
     try:
         row, _error = _fetch_episode_details(finding["id"])
-        context = build_tv_episode_context(dict(row or {}, type="episode", id=finding["id"]))
+        item = dict(row or {}, type="episode", id=finding["id"])
+        if name == INTROHATER and is_anime_show(item):
+            return []  # its times for anime are often wrong
+        context = build_tv_episode_context(item)
         found = fetch(context, finding["duration"]) if context else []
     except Exception as error:
         log("Sidecar check: %s: %r" % (name, error))

@@ -8,7 +8,8 @@ import xbmcvfs
 
 from edl_format import parse_edl_line
 from playback_segment_cache import publish_parse_cache
-from remote_introhater import without_introhater
+from remote_http import TV_SOURCE_SETTINGS
+from remote_introhater import SOURCE as INTROHATER_TAG, without_introhater
 from remote_segments import (
     fetch_remote_movie_segments,
     fetch_remote_tv_segments,
@@ -204,7 +205,7 @@ def _source_settings_signature(addon, playback_type):
             "tv_use_local_chapter_edl",
             "tv_use_online_segment_lookup",
             "tv_segment_source_priority",
-            "tv_online_merge_priority",
+            *TV_SOURCE_SETTINGS,
         )
     elif playback_type == "movie":
         keys = (
@@ -528,13 +529,13 @@ def _parse_source_segments_uncached(
             ) or []
         if tv_online and not defer_remote:
             remote_list = _fetch_tv_remote_segments(segment_player, segment_monitor, bool(local_list)) or []
-            if len(without_introhater(remote_list)) < len(remote_list):
+            if any(getattr(s, "source", None) == INTROHATER_TAG for s in remote_list):
                 # Online first is meant for the sources that are usually right: IntroHater gives way to
                 # a sidecar and to the file's own chapters.
                 if not local_list:
                     chapters_local = _known_embedded(addon, segment_player, segment_monitor, path)
                 if local_list or chapters_local:
-                    log("📺 OnlineFirst — only IntroHater knows this episode: using the local segments")
+                    log("📺 OnlineFirst — IntroHater gives way to the local segments")
                     remote_list = without_introhater(remote_list)
             if remote_list:
                 on_remote_segments_saved(path, remote_list)

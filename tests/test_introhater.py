@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """IntroHater: which of its entries are used, and that everything else that knows the episode beats it."""
 
+import copy
 import io
 import socket
 import time
@@ -12,6 +13,7 @@ from tests.kodi_stubs import install_kodi_stubs
 
 install_kodi_stubs()
 
+import remote_http  # noqa: E402
 import remote_introhater as hater  # noqa: E402
 import remote_lookup  # noqa: E402
 import service_local_to_online_sync as sync  # noqa: E402
@@ -20,6 +22,7 @@ import service_segment_sources as sources  # noqa: E402
 from segment_item import SegmentItem  # noqa: E402
 
 LENGTH = 1400.0
+ORDER = remote_http.TV_SOURCES
 
 
 def _row(start, end, label="Intro", **more):
@@ -135,18 +138,16 @@ FOUND = [_seg(1300, 1390, "credits", "introhater")]
 class LastResortTests(unittest.TestCase):
     CONTEXT = {"type": "tv", "tvdb_id": 1, "show_imdb_id": "tt1", "season": 1, "episode": 1}
 
-    def lookup(self, found=FOUND, the=(), app=(), ani=None, enabled=True, cache=None, anime=False, **kwargs):
-        fetch = found if callable(found) else (lambda *_args: found)
+    def lookup(self, found=FOUND, the=(), app=(), ani=(), cache=None, anime=False, order=ORDER, **kwargs):
+        fetch = found if callable(found) else (lambda *_args: copy.deepcopy(found))
         as_list = lambda x: x if x is None else list(x)  # noqa: E731
         with patch.object(remote_lookup, "build_tv_episode_context", return_value=self.CONTEXT), patch.object(
             remote_lookup, "fetch_theintrodb_segments", return_value=as_list(the)
         ), patch.object(remote_lookup, "fetch_introdb_segments", return_value=as_list(app)), patch.object(
-            remote_lookup, "_online_merge_introdb_primary", return_value=False
+            remote_lookup, "tv_source_order", return_value=order
         ), patch.object(remote_lookup, "record_online_segments_downloaded"), patch.object(
-            remote_lookup, "aniskip_enabled", return_value=ani is not None
-        ), patch.object(
             remote_lookup, "fetch_aniskip_segments", return_value=None if ani == "failed" else ani
-        ), patch.object(remote_lookup, "introhater_enabled", return_value=enabled), patch.object(
+        ), patch.object(
             remote_lookup, "is_anime_show", return_value=anime
         ), patch.object(
             remote_lookup, "fetch_introhater_segments", side_effect=fetch
@@ -174,7 +175,7 @@ class LastResortTests(unittest.TestCase):
                 self.assertEqual(cache, {})
 
     def test_not_asked_when_off_or_when_the_video_has_its_own(self):
-        self.assertEqual(self.lookup(enabled=False), ([], 0))
+        self.assertEqual(self.lookup(order=("TheIntroDB", "IntroDB.app", "AniSkip")), ([], 0))
         self.assertEqual(self.lookup(last_resort=False), ([], 0))
 
     def test_not_asked_about_anime(self):
@@ -220,6 +221,25 @@ class LastResortTests(unittest.TestCase):
             self.assertEqual(self.lookup(slow, cache=cache), ([], 1))
             self.assertEqual(len(cache), 1)  # not asked again for this video
             self.assertEqual(self.lookup(slow, in_background=True), ([("credits", "introhater")], 1))
+
+
+    def test_placed_higher_it_is_asked_like_the_others(self):
+        first, second = ("IntroHater", "TheIntroDB", "IntroDB.app"), ("TheIntroDB", "IntroHater", "IntroDB.app")
+        the, app = [_seg(1310, 1390, "credits", "theintrodb")], [_seg(1280, 1390, "credits", "introdb")]
+        self.assertEqual(self.lookup(the=the, app=app, order=first), ([("credits", "introhater")], 1))
+        self.assertEqual(self.lookup(the=the, app=app, order=second), ([("credits", "theintrodb")], 1))
+        self.assertEqual(self.lookup(app=app, order=second), ([("credits", "introhater")], 1))
+        self.assertEqual(self.lookup([], app=app, order=first), ([("credits", "introdb")], 1))
+        self.assertEqual(self.lookup(the=the, order=first, last_resort=False), ([("credits", "theintrodb")], 0))
+        self.assertEqual(self.lookup(the=the, order=("TheIntroDB",)), ([("credits", "theintrodb")], 0))
+        self.assertEqual(self.lookup(the=the, order=first, anime=True), ([("credits", "theintrodb")], 0))
+
+    def test_what_it_stood_in_for_comes_back_where_it_may_not_count(self):
+        merge, one = remote_lookup.merge_remote_segments, _seg(1300, 1390, "credits", "introhater")
+        others = [_seg(1200, 1250, "credits", "theintrodb"), _seg(5, 40, "recap", "theintrodb")]
+        merged = merge(merge([one], others), [_seg(1201, 1251, "credits", "introdb")])
+        self.assertEqual([s.source for s in merged], ["theintrodb", "introhater"])
+        self.assertEqual([(s.source, s.start_seconds) for s in hater.without_introhater(merged)], [("theintrodb", 5.0), ("theintrodb", 1200.0)])
 
 
 class LocalSegmentsTests(unittest.TestCase):

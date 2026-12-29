@@ -9,6 +9,7 @@ from tests.kodi_stubs import install_kodi_stubs
 install_kodi_stubs()
 
 import remote_aniskip as ani  # noqa: E402
+import remote_http  # noqa: E402
 import remote_lookup  # noqa: E402
 from segment_item import SegmentItem  # noqa: E402
 
@@ -116,15 +117,13 @@ class AniSkipTests(unittest.TestCase):
 class MergeTests(unittest.TestCase):
     CONTEXT = {"type": "tv", "tvdb_id": 1, "tmdb_id": 2, "season": 1, "episode": 1}
 
-    def lookup(self, ani_segs, enabled=True, cache=None):
+    def lookup(self, ani_segs, order=remote_http.TV_SOURCES, cache=None):
         intro = [SegmentItem(60.0, 150.0, "intro", source="theintrodb")]
         with patch.object(remote_lookup, "build_tv_episode_context", return_value=self.CONTEXT), patch.object(
             remote_lookup, "fetch_theintrodb_segments", return_value=intro
         ), patch.object(remote_lookup, "fetch_introdb_segments", return_value=[]), patch.object(
-            remote_lookup, "_online_merge_introdb_primary", return_value=False
-        ), patch.object(remote_lookup, "record_online_segments_downloaded"), patch.object(
-            remote_lookup, "aniskip_enabled", return_value=enabled
-        ), patch.object(remote_lookup, "fetch_aniskip_segments", return_value=ani_segs) as fetch:
+            remote_lookup, "tv_source_order", return_value=order
+        ), patch.object(remote_lookup, "record_online_segments_downloaded"), patch.object(remote_lookup, "fetch_aniskip_segments", return_value=ani_segs) as fetch:
             out = remote_lookup.fetch_remote_tv_segments_core({"type": "episode"}, 1400.0, {} if cache is None else cache)
         return [(s.segment_type_label, s.source) for s in out], fetch
 
@@ -133,8 +132,12 @@ class MergeTests(unittest.TestCase):
         out, _ = self.lookup(found)
         self.assertEqual(out, [("intro", "theintrodb"), ("credits", "aniskip")])
 
-    def test_off_asks_nothing(self):
-        out, fetch = self.lookup([], enabled=False)
+    def test_first_it_goes_before_the_others(self):
+        found = [SegmentItem(58.0, 148.0, "intro", source="aniskip")]
+        self.assertEqual(self.lookup(found, ("AniSkip", "TheIntroDB"))[0], [("intro", "aniskip")])
+
+    def test_left_out_it_is_not_asked(self):
+        out, fetch = self.lookup([], ("TheIntroDB", "IntroDB.app"))
         fetch.assert_not_called()
         self.assertEqual(out, [("intro", "theintrodb")])
 

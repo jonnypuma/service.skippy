@@ -13,21 +13,26 @@ from settings_utils import (
     log_service_detail,
 )
 
-from remote_aniskip import aniskip_enabled, fetch_aniskip_segments
-from remote_introhater import fetch_introhater_segments, introhater_enabled
+from remote_aniskip import fetch_aniskip_segments
+from remote_introhater import SOURCE as INTROHATER_TAG, fetch_introhater_segments
 from segment_item import SegmentItem
 from skippy_stats import record_online_segments_downloaded
 from remote_http import (
+    ANISKIP,
     INTRODB_SEGMENTS_URL,
+    INTRODB,
+    INTROHATER,
     ONLINE_MERGE_INTRODB_FIRST,
     ONLINE_MERGE_THEINTRODB_FIRST,
     QUESTION_REFUSED,
     REMOTE_LOOKUP_TIMEOUT,
     REMOTE_SEGMENT_PAYLOAD_KEYS,
+    THEINTRODB,
     THEINTRODB_BASE_URL,
     _rlog,
     fetch_remote_json,
     local_label_for_remote_payload_key,
+    tv_source_order,
 )
 from remote_library import (
     build_movie_context,
@@ -342,20 +347,26 @@ def _segments_overlap(a, b, tol=1.5):
 
 
 def merge_remote_segments(primary_segs, secondary_segs):
-    """Primary wins when both sources cover the same time window; secondary adds non-overlapping only."""
+    """The primary source wins for every segment type it has; the secondary only adds other types that do not overlap."""
     out = list(primary_segs)
+    known = {s.segment_type_label for s in out}
     for b in secondary_segs:
         hit = next((a for a in out if _segments_overlap(b, a)), None)
-        if hit is None:
+        if hit is None and b.segment_type_label not in known:
             out.append(b)
-        elif (
-            abs(b.start_seconds - hit.start_seconds) <= 1.5
+            continue
+        if (
+            hit is not None
+            and abs(b.start_seconds - hit.start_seconds) <= 1.5
             and abs(b.end_seconds - hit.end_seconds) <= 1.5
         ):
             # Both online sources agree: remember the second one for the source picker.
             hit.corroboration = list(getattr(hit, "corroboration", [])) + [
                 (getattr(b, "source", ""), b.start_seconds, b.end_seconds)
             ]
+        winner = hit or next(a for a in out if a.segment_type_label == b.segment_type_label)
+        if winner.source == INTROHATER_TAG:  # where IntroHater may not count, this one does (without_introhater)
+            winner.instead = merge_remote_segments(getattr(winner, "instead", ()), [b])
     return sorted(out, key=lambda s: s.start_seconds)
 
 
@@ -388,60 +399,35 @@ def _answer_within(seconds, fetch, *args):
     return None
 
 
-def _merge_remote_sources_for_cache(
-    cache, key, the_segs, intro_segs, introdb_primary, ani_segs=(), hater_segs=()
-):
-    """Merge TheIntroDB + IntroDB.app. Cache only when both fetches completed (not cooldown/error).
+def _merge_remote_sources_for_cache(cache, key, answers):
+    """Merge ``answers``, [(source name, segments)] with the first choice first. Cached only when all are complete.
 
     ``None`` from a fetch means the request was skipped or failed. Empty list is a
     real no-match (including HTTP 404) and is cacheable.
     """
-    incomplete = the_segs is None or intro_segs is None or ani_segs is None or hater_segs is None
-    the_list = the_segs if the_segs is not None else []
-    intro_list = intro_segs if intro_segs is not None else []
-    if introdb_primary:
-        merged = merge_remote_segments(intro_list, the_list)
-    else:
-        merged = merge_remote_segments(the_list, intro_list)
-    if ani_segs:
-        merged = merge_remote_segments(merged, ani_segs)  # AniSkip only fills what both others lack
-    if hater_segs:
-        merged = list(hater_segs)  # only asked when the others have nothing
-    if incomplete:
-        _rlog(
-            "not caching remote merge: a source fetch failed or is in cooldown "
-            "(TheIntroDB=%s, IntroDB.app=%s, AniSkip=%s, IntroHater=%s)"
-            % (
-                "miss" if the_segs is None else len(the_list),
-                "miss" if intro_segs is None else len(intro_list),
-                "miss" if ani_segs is None else len(ani_segs),
-                "miss" if hater_segs is None else len(hater_segs),
-            )
-        )
-        return list(merged)
+    merged = []
+    for _name, segments in answers:
+        merged = merge_remote_segments(merged, segments or ()) if merged else list(segments or ())
+    if any(segments is None for _name, segments in answers):
+        _rlog("not caching remote merge: a source fetch failed or is in cooldown (%s)" % _counts(answers))
+        return merged
     cache[key] = merged
     if merged:
         record_online_segments_downloaded(len(merged))
     return list(merged)
 
 
-def _online_merge_introdb_primary(playback_kind):
-    """
-    playback_kind: 'tv' or 'movie' — which setting key to read.
-    Returns True if IntroDB.app should win overlapping windows vs TheIntroDB.
-    """
+def _counts(answers):
+    return ", ".join("%s=%s" % (name, "miss" if found is None else len(found)) for name, found in answers)
+
+
+def _movie_introdb_first():
+    """True when IntroDB.app comes before TheIntroDB for movies."""
     addon = get_addon()
-    key = (
-        "tv_online_merge_priority"
-        if playback_kind == "tv"
-        else "movie_online_merge_priority"
+    chosen = (
+        addon_get_setting_text(addon, "movie_online_merge_priority", ONLINE_MERGE_THEINTRODB_FIRST) if addon else ""
     )
-    raw = (
-        addon_get_setting_text(addon, key, ONLINE_MERGE_THEINTRODB_FIRST)
-        if addon
-        else ONLINE_MERGE_THEINTRODB_FIRST
-    )
-    return (raw or "").strip() == ONLINE_MERGE_INTRODB_FIRST
+    return (chosen or "").strip() == ONLINE_MERGE_INTRODB_FIRST
 
 
 def fetch_remote_movie_segments(total_time, cache, snapshot=None):
@@ -470,37 +456,33 @@ def fetch_remote_movie_segments(total_time, cache, snapshot=None):
         _rlog("Remote movie segments skipped: total time not available yet")
         return []
 
-    the_segs = fetch_theintrodb_segments(context, tt)
-    intro_segs = fetch_introdb_segments(context, tt)
-    introdb_primary = _online_merge_introdb_primary("movie")
-    the_n = "miss" if the_segs is None else len(the_segs)
-    intro_n = "miss" if intro_segs is None else len(intro_segs)
-    if introdb_primary:
-        _rlog(
-            "Remote movie segments: merge order IntroDB.app primary (TheIntroDB=%s, IntroDB=%s pre-merge)"
-            % (the_n, intro_n)
-        )
-    else:
-        _rlog(
-            "Remote movie segments: merge order TheIntroDB primary (TheIntroDB=%s, IntroDB=%s pre-merge)"
-            % (the_n, intro_n)
-        )
-    merged = _merge_remote_sources_for_cache(
-        cache, key, the_segs, intro_segs, introdb_primary
-    )
-    if merged:
-        _rlog("TheIntroDB/IntroDB merge (movie): using %d segment(s)" % len(merged))
-    else:
-        _rlog("TheIntroDB/IntroDB merge (movie): empty")
+    answers = [(THEINTRODB, fetch_theintrodb_segments(context, tt)), (INTRODB, fetch_introdb_segments(context, tt))]
+    if _movie_introdb_first():
+        answers.reverse()
+    merged = _merge_remote_sources_for_cache(cache, key, answers)
+    _rlog("Remote movie segments: using %d (first choice first: %s)" % (len(merged), _counts(answers)))
     return merged
 
 
-def fetch_remote_tv_segments_core(item, total_time, cache, in_background=False, last_resort=True):
+def _introhaters_turn(order, found) -> bool:
+    """After TheIntroDB and IntroDB.app it is only asked when the others have nothing. A failed lookup (None) is not
+    "nothing": the well-known shows are where IntroHater is wrong. Placed before one of them, the user wants it asked."""
+    if INTROHATER not in order:
+        return False
+    after = order[order.index(INTROHATER) + 1:]
+    if THEINTRODB in after or INTRODB in after:
+        return True
+    return not any(segments is None or segments for segments in found.values())
+
+
+def fetch_remote_tv_segments_core(item, total_time, cache, in_background=False, last_resort=True, also=()):
     """
     Fetch intro/recap SegmentItems for TV ``item`` (library episode dict).
     Uses ``cache`` (typically ``remote_segment_cache`` or a fresh ``{}`` for prefetch-only fetches).
     ``in_background``: nothing is held up by this lookup, so it may take longer.
-    ``last_resort``: False when the video has segments of its own, so that IntroHater is not asked.
+    ``last_resort``: False when the video has segments of its own: IntroHater is not asked then, wherever it stands
+    in the user's order.
+    ``also``: sources to ask even when the user's order leaves them out.
     """
     if not item or (item.get("type") or "").lower() != "episode":
         _rlog("Remote TV segments core: not an episode item")
@@ -523,36 +505,20 @@ def fetch_remote_tv_segments_core(item, total_time, cache, in_background=False, 
         _rlog("Remote TV segments skipped: total time not available yet")
         return []
 
-    the_segs = fetch_theintrodb_segments(context, tt)
-    intro_segs = fetch_introdb_segments(context, tt)
-    ani_segs = fetch_aniskip_segments(context, tt) if aniskip_enabled(get_addon()) else ()
-    hater_segs = ()
-    # A failed lookup (None) is not "they have nothing": the well-known shows are where IntroHater is wrong.
-    nobody_knows = not any(found is None or found for found in (the_segs, intro_segs, ani_segs))
-    if last_resort and nobody_knows and introhater_enabled(get_addon()):
+    addon = get_addon()
+    order = tv_source_order(addon)
+    order += tuple(name for name in also if name not in order)
+    fetchers = {THEINTRODB: fetch_theintrodb_segments, INTRODB: fetch_introdb_segments, ANISKIP: fetch_aniskip_segments}
+    found = {name: fetch(context, tt) for name, fetch in fetchers.items() if name in order}
+    if last_resort and _introhaters_turn(order, found):
         if is_anime_show(item):
             _rlog("IntroHater lookup skipped: its times for anime are often wrong")
         else:
             wait = LAST_RESORT_LONG_WAIT if in_background else LAST_RESORT_WAIT
-            hater_segs = _answer_within(wait, fetch_introhater_segments, context, tt)
-    introdb_primary = _online_merge_introdb_primary("tv")
-    merged = _merge_remote_sources_for_cache(
-        cache, key, the_segs, intro_segs, introdb_primary, ani_segs, hater_segs
-    )
-    the_n = "miss" if the_segs is None else len(the_segs)
-    intro_n = "miss" if intro_segs is None else len(intro_segs)
-    if introdb_primary:
-        _rlog(
-            "merged remote (TV): IntroDB.app wins overlaps — %d segment(s) total "
-            "(TheIntroDB=%s, IntroDB.app=%s pre-merge)"
-            % (len(merged), the_n, intro_n)
-        )
-    else:
-        _rlog(
-            "merged remote (TV): TheIntroDB wins overlaps — %d segment(s) total "
-            "(TheIntroDB=%s, IntroDB.app=%s pre-merge)"
-            % (len(merged), the_n, intro_n)
-        )
+            found[INTROHATER] = _answer_within(wait, fetch_introhater_segments, context, tt)
+    answers = [(name, found.get(name, ())) for name in order]
+    merged = _merge_remote_sources_for_cache(cache, key, answers)
+    _rlog("Remote TV segments: using %d (first choice first: %s)" % (len(merged), _counts(answers)))
     return merged
 
 
@@ -603,7 +569,7 @@ def _try_tv_prefetch_handoff(item, cache):
     return None
 
 
-def fetch_remote_tv_segments(total_time, cache, snapshot=None, in_background=False, last_resort=True):
+def fetch_remote_tv_segments(total_time, cache, snapshot=None, in_background=False, last_resort=True, also=()):
     """
     Fetch intro/recap SegmentItems for the current TV episode. Uses cache dict keyed by episode ids.
     Applies **prefetch** handoff when the playing file matches a stored successor fetch.
@@ -617,4 +583,4 @@ def fetch_remote_tv_segments(total_time, cache, snapshot=None, in_background=Fal
     if handoff is not None:
         return handoff
 
-    return fetch_remote_tv_segments_core(item, total_time, cache, in_background, last_resort)
+    return fetch_remote_tv_segments_core(item, total_time, cache, in_background, last_resort, also)

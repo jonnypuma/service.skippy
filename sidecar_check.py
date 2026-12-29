@@ -7,7 +7,8 @@ inside a season is 1 or 2 seconds, while 2 to 3 in 100 episodes are far off. Of 
 
 What is called sure was looked at in the picture, about 150 of the 700 in a library of 67,000 episodes. In all but
 three the story was still running at the sidecar's time, and the season's usual time was within some 15 seconds of
-the credits, rarely 25 too early. The three: two episodes with much longer credits than usual, which no arithmetic
+the credits, rarely 25 too early. So the season tells which episodes are wrong, but its time is never written: that
+is an estimate. Only a time that an online source has for the very episode is (see ``pair_for``). The three: two episodes with much longer credits than usual, which no arithmetic
 can tell (so TheIntroDB is asked, and the picture is looked at before a sure one is changed, see the job), and a file
 that Kodi thinks is 23 hours long.
 
@@ -199,10 +200,34 @@ def with_opinion(finding, source, times):
     return finding
 
 
-def confirmed(finding) -> bool:
-    """An online source names the suggested time too."""
-    return bool(finding["usual"]) and any(abs(pair[0] - finding["usual"][0]) <= AGREES
-                                          for times in (finding.get("online") or {}).values() for pair in times)
+def pair_for(finding, times):
+    """The segment as it would be with the times of an online source; None when they do not fit the file."""
+    end = finding["duration"] if finding["duration"] > 0 else finding["end"]
+    fit = [(a, min(b, end)) for a, b in times if a < end - 1.0]
+    if not fit:
+        return None
+    if finding["type"] == INTRO:
+        return list(min(fit))
+    start = max(fit)[0]
+    return [start, finding["end"] if start < finding["end"] - 1.0 and finding["end"] <= end + PAST_END else end]
+
+
+def can_be_fixed(finding, order) -> bool:
+    """Sure to be wrong, and one of these online sources has a time for it, or was not asked yet."""
+    if not finding["sure"] or not finding["usual"]:
+        return False
+    known = finding.get("online") or {}
+    return any(name not in known or pair_for(finding, known[name]) for name in order)
+
+
+def as_the_season(finding, pair) -> bool:
+    """The online time is where the credits of the rest of the season are."""
+    return bool(finding["usual"]) and abs(pair[0] - finding["usual"][0]) <= AGREES
+
+
+def is_doubtful(finding, pair) -> bool:
+    """The online time is the sidecar's own or before it, or well after the season's: to be looked at first."""
+    return pair[0] <= finding["start"] + AGREES or pair[0] > finding["usual"][0] + AGREES
 
 
 def in_order(findings) -> list:
