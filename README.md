@@ -283,7 +283,7 @@ While a video plays, Skippy publishes what it knows on the **Home** window, so a
 | Property | Example | Meaning |
 |---|---|---|
 | `Skippy.HasSegments` | `true` | The playing video has segments |
-| `Skippy.Segment.Type` | `Intro` | Segment the playhead is in (display name; the innermost when segments nest) |
+| `Skippy.Segment.Type` | `Intro` | Segment the playhead is in (display name, in Kodi's language for the built-in types; the innermost when segments nest) |
 | `Skippy.Segment.TypeId` | `intro` | Its id in the segment-types catalog, for conditions |
 | `Skippy.Segment.Mode` | `ask` | What Skippy does with it: `auto`, `ask` or `never` (after per-title choices and binge mode) |
 | `Skippy.Segment.Start` / `.End` | `01:00` / `02:00` | Its times (`HH:MM:SS` past an hour) |
@@ -409,6 +409,10 @@ Skippy writes these choices to Kodi userdata at `userdata/keymaps/skippy_marker.
 
 Press the marker hotkey once to set **start**, then again for **end**, then choose a segment type and save. While you are between presses, Skippy shows short **Kodi notifications** (about two seconds) with the marked time — not a persistent on-screen chip. Toggle that feedback under **Toast Notifications → Enable toast notifications for segment marker**; the same setting covers cancel toasts when you back out before saving.
 
+The segment types are listed in Kodi's language, with a word of explanation where two are easy to mix up (Prologue is the story before the titles, Intro the titles themselves). The saved files always get the English names, so other programs can read them.
+
+**Videos played from a web address** cannot be marked, edited or skipped: there is no folder to put a sidecar in. Segment Marker and Segment Editor say so. **Emby for Kodi** plays from such an address (`http://127.0.0.1:57342/`) in its add-on mode. With **Native (direct paths)** Kodi gets the real file paths instead; the Emby add-on asks for that choice only when it is set up from scratch, so changing it later means setting it up again. Kodi must be able to open those paths itself, and to write in the folder if you want to save segments. Live TV and radio cannot be marked either.
+
 **Marks on the seek bar** (Segment Marker, **Show the marks on the seek bar**, default **on**): after the first press a thin bar along the foot of the video shows where the segment starts and how far it runs to the playhead; after a save it shows the saved segment in its type's colour. It is drawn on the video window itself, not as a dialog, so it takes no keys (seeking, the OSD and the second press work as usual). It never shows while a marker or editor window is open, and it goes away by itself after **Seconds the marks stay** (default 8); seeking while a start is marked brings it back.
 
 When saving marked segments, **How to save marked segments** controls how Skippy combines a new marker range with existing sidecar entries: merge only when non-overlapping, remove overlapping entries first, append anyway, replace the file, or ask each time. In **Ask each time** mode, Skippy shows the save-method picker only when at least one sidecar selected by **Save format** already exists; otherwise it goes straight to segment type selection. When shown, the picker includes an overlap warning when needed. **Back up files before marker save** follows **Save format**: EDL only backs up `.edl`, Chapters XML only backs up chapter XML, and Both backs up both existing files to `*.bck`.
@@ -433,7 +437,7 @@ Advanced: `RunScript(service.skippy,open_segment_editor)`, `discover_editor_butt
 
 **Settings > Segment Editor > Check all sidecars** (`RunScript(service.skippy,check_sidecars)`) looks for episodes whose `.edl` or chapters file has wrong times. It does not need the Segment Editor to be on.
 
-**How it knows.** In one season the credits nearly always start the same number of seconds before the end of the file, and the intros are equally long. An episode that is far from the middle of its season is listed; with fewer than four other episodes in the season it is compared with the whole show. Two or more other episodes with the same odd value count as made that way. Where an intro **starts** is not compared, because the scene before it has another length in every episode; only how **long** it is. This needs no internet.
+**How it knows.** In one season the credits nearly always start the same number of seconds before the end of the file, and the intros are equally long. An episode that is far from the middle of its season is listed; with fewer than four other episodes in the season it is compared with the whole show. Two or more other episodes with the same odd value count as made that way. An intro of more than 3 minutes is always listed, also when a whole season has them: it usually has no proper end and runs on to the credits. Where an intro **starts** is not compared, because the scene before it has another length in every episode; only how **long** it is. This needs no internet.
 
 **Double-check online.** With **online segment lookup** for TV on, the online sources are also asked about the episodes that were found: those you have turned on, in your **order of the online sources**, the next one only when the one before has no time for that episode (at most one question a second, and 1000 a day to each; for IntroDB.app its open data is read instead, and IntroHater is left out, see below). When the first one with a time confirms the sidecar, the episode is not listed, unless its credits start more than 4 minutes too early in a steady season. Then it is listed further down, for you to look at, because the same wrong time may be online too. The next check of the whole library uses the answers of the last 30 days and only asks what is missing.
 
@@ -443,7 +447,7 @@ Advanced: `RunScript(service.skippy,open_segment_editor)`, `discover_editor_butt
 | --- | --- |
 | Credits start too early (almost certain) | More than 4 minutes before the usual place, in a season whose episodes agree to within a few seconds, and Kodi and the sidecar agree on the length of the file; or 1 to 4 minutes, when an online source names the season's time too. Never when that source names a clearly later time than the season's, or one before the sidecar's own. Skipping them cuts the story |
 | Credits start earlier / later than usual | A smaller difference, or a season that varies. A last episode with longer credits can be right |
-| Intro longer / shorter than usual | |
+| Intro longer / shorter than usual | Or longer than 3 minutes: skipping it can skip most of the episode |
 | Times after the end of the file | The sidecar was made for another version of the episode |
 
 **OK on an episode** shows two pictures, the last one that is still shown and the first one that is skipped, for the row you are on: **Keep as it is** (it is not listed again while its times stay the same), **As the rest of the season** (only to compare: that time is an estimate and is never written), the times of the online sources in your order, and for an intro **Remove this intro**. The pictures come from a `.bif` thumbnail file beside the video when there is one, else from the video itself, which needs `ffmpeg` (on CoreELEC and LibreELEC the add-on **FFmpeg Tools**).
@@ -1041,6 +1045,7 @@ The skip dialog now intelligently displays the segment type in the countdown tex
 - The dialog automatically detects the segment type from your metadata files
 - Uses the segment label (e.g., "Intro", "Recap", "Credits") from your `.xml` or `.edl` files
 - If the segment type is generic or unidentified, it defaults to "Segment"
+- The built-in types are shown in Kodi's language; the file keeps the English name
 
 **Example:**
 If your segment file contains:

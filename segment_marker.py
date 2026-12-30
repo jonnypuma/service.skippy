@@ -33,13 +33,15 @@ from segment_editor_utils import (
     set_marker_second_press_flow_active,
 )
 from addon_skin_resolution import get_modal_dialog_layout, get_modal_metrics, init_window_xml_dialog
+from segment_types import picker_label_for, shown_label_for
 from settings_utils import (
     addon_get_bool,
     get_edl_label_to_action_map,
     normalize_label,
     get_custom_segment_keyword_labels,
     notify_skippy,
-    skippy_ignores_playback,
+    is_live_tv_playback,
+    no_segments_reason,
 )
 from time_format import format_clock, hms_to_seconds, seconds_to_edl, seconds_to_hms
 
@@ -80,6 +82,13 @@ _MARKER_POLICY_ASK_LABELS = {
     _MARKER_POLICY_OVERWRITE: "Overwrite overlapping",
     _MARKER_POLICY_APPEND: "Append",
     _MARKER_POLICY_REPLACE: "Replace file",
+}
+_MARKER_POLICY_STRING_IDS = {  # the same texts as in the settings
+    _MARKER_POLICY_MERGE: 30136,
+    _MARKER_POLICY_KEEP_BOTH: 30137,
+    _MARKER_POLICY_OVERWRITE: 30138,
+    _MARKER_POLICY_APPEND: 30139,
+    _MARKER_POLICY_REPLACE: 30140,
 }
 _CEC_ACTION_TO_REMOTE_TAG = {
     1: "left",
@@ -537,10 +546,12 @@ def pick_segment_type(addon):
     subtitle = get_localized(
         addon, 44045, "Choose the label for the marked segment."
     )
-    return pick_marker_option(addon, title, subtitle, keywords)
+    index = pick_marker_index(addon, title, subtitle, [picker_label_for(word) for word in keywords])
+    return None if index is None else keywords[index]  # the catalog's own name: it goes into the sidecar
 
 
-def pick_marker_option(addon, title, subtitle, options, footer=None):
+def pick_marker_index(addon, title, subtitle, options, footer=None):
+    """The place of the chosen option in ``options``, or None when cancelled."""
     if footer is None:
         footer = get_localized(
             addon, 44046, "Enter/OK selects. Back/Esc cancels."
@@ -578,7 +589,7 @@ def pick_marker_option(addon, title, subtitle, options, footer=None):
         return None
     if idx >= len(options):
         return None
-    return options[idx]
+    return idx
 
 
 def ask_marker_existing_policy(addon, overlaps):
@@ -593,14 +604,17 @@ def ask_marker_existing_policy(addon, overlaps):
     subtitle = warning + get_localized(
         addon, 44048, "Choose how Skippy should save this marked range."
     )
-    options = [_MARKER_POLICY_ASK_LABELS[key] for key in (
+    keys = (
         _MARKER_POLICY_MERGE,
         _MARKER_POLICY_KEEP_BOTH,
         _MARKER_POLICY_OVERWRITE,
         _MARKER_POLICY_APPEND,
         _MARKER_POLICY_REPLACE,
-    )]
-    choice = pick_marker_option(
+    )
+    options = [
+        get_localized(addon, _MARKER_POLICY_STRING_IDS[key], _MARKER_POLICY_ASK_LABELS[key]) for key in keys
+    ]
+    choice = pick_marker_index(
         addon,
         get_localized(addon, 44047, "How should this marker be saved?"),
         subtitle,
@@ -613,16 +627,13 @@ def ask_marker_existing_policy(addon, overlaps):
     )
     if choice is None:
         return None
-    for key, label in _MARKER_POLICY_ASK_LABELS.items():
-        if label == choice:
-            return key
-    return _MARKER_POLICY_MERGE
+    return keys[choice]
 
 
 def confirm_save(addon, start, end, label):
     """Show confirmation dialog. Returns True if user confirms."""
     title = get_localized(addon, 36011)
-    msg = f"{label}: {format_clock(start)} -> {format_clock(end)}"
+    msg = f"{shown_label_for(label)}: {format_clock(start)} -> {format_clock(end)}"
     set_marker_modal_open(True)
     try:
         return xbmcgui.Dialog().yesno(title, msg)
@@ -1070,8 +1081,13 @@ def main():
     if not video_path:
         log("Could not get video path")
         return
-    if skippy_ignores_playback(video_path):
-        log("Live TV / PVR playback — segment marker ignored")
+    reason = no_segments_reason(addon, video_path)
+    if reason:
+        log("Segment marker ignored: %s" % (
+            "live TV or radio" if is_live_tv_playback() else "played from a web address, no place for a sidecar"
+        ))
+        # a window, not a toast: a toast is gone before the text has scrolled to the end
+        xbmcgui.Dialog().ok("Segment Marker", reason)
         return
 
     if segment_editor_modal_is_open():

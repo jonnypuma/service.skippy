@@ -1,5 +1,21 @@
 # Changelog
 
+## [8.48.5] - 2026-12-30
+
+### Added
+
+- **Segment types in your language.** The names of the 11 built-in types (Intro, Recap, Prologue and so on) are now shown in Kodi's language: in Segment Marker and Segment Editor, the skip dialogs and toasts, the list of segment types and the statistics. The lists to choose from say a little more where types are easy to mix up, such as "Prologue (story before the titles)". Types you added keep the name you gave them. Files are still written with the English names, so existing sidecars and other programs are not affected. The list of ways to save in Segment Marker is translated too. ([#7](https://github.com/jonnypuma/service.skippy/issues/7))
+
+### Fixed
+
+- **Segment Marker and Segment Editor say why they cannot be used.** For a video that is played from a web address, such as Emby for Kodi in its add-on mode, Segment Marker did nothing at all and the log blamed live TV; Segment Editor said that no video was playing. Both now say that such a video has no place for a sidecar, and with Emby that its add-on has to be set up again with **Native (direct paths)**. Live TV has its own message. ([#8](https://github.com/jonnypuma/service.skippy/issues/8))
+
+## [8.48.4] - 2026-12-30
+
+### Fixed
+
+- **Check all sidecars always lists intros of more than 3 minutes.** An intro was only compared with the others of its season. When several episodes had an intro mark without a proper end, so that it ran on to the credits, the check took that for the usual length: it did not list them, and could list the correct ones as too short. Such marks no longer count when the season's usual length is worked out, and they are listed even when an episode has nothing to be compared with.
+
 ## [8.48.3] - 2026-12-30
 
 ### Fixed

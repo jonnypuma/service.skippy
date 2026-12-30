@@ -41,6 +41,7 @@ COMPANY = 2  # so many other episodes with the same odd value: that is how the s
 PAST_END = 30.0
 SAME_LENGTH = 10.0  # the last segment ends where the file does: both speak of the same version of the episode
 AGREES = 15.0  # an online source within this many seconds says the same
+LONGEST_INTRO = 180.0  # more is a mark without a proper end (it runs to the credits), however many of the season are so
 TOO_LONG = 3.0  # times its season's usual length: Kodi is wrong about the file (double episodes are twice as long)
 
 # segments: [(type id, start, end)]; duration: of the file, 0 when it is not known for certain
@@ -61,12 +62,13 @@ def _of_type(episode, kind):
 
 def _measure(episode, kind):
     """What the episodes of a season have in common: seconds from the credits' start to the end of the file,
-    or the length of the intro."""
+    or the length of the intro; one that is far too long says nothing about the others."""
     found = _of_type(episode, kind)
     if found is None:
         return None
     if kind == INTRO:
-        return found[1] - found[0]
+        length = found[1] - found[0]
+        return length if length <= LONGEST_INTRO else None
     if episode.duration <= 0 or found[0] >= episode.duration:
         return None
     return episode.duration - found[0]
@@ -126,11 +128,16 @@ def _judge_credits(episode, season, show):
 
 def _judge_intro(episode, season, show):
     found = _of_type(episode, INTRO)
-    peers = _peers(episode, INTRO, season, show) if found else []
-    if not peers:
+    if found is None:
         return None
     start, end = found
-    length, usual = end - start, median(peers)
+    length = end - start
+    peers = _peers(episode, INTRO, season, show)
+    if length > LONGEST_INTRO:
+        return _finding(episode, INTRO, LONG, length - (median(peers) if peers else 0.0), start, end)
+    if not peers:
+        return None
+    usual = median(peers)
     spread = _spread(peers, usual)
     if sum(abs(value - length) <= SAME_INTRO for value in peers) >= COMPANY:
         return None

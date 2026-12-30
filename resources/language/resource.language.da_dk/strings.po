@@ -5442,3 +5442,71 @@ msgstr "IntroHater"
 msgctxt "#48404"
 msgid "AniSkip"
 msgstr "AniSkip"
+
+msgctxt "#49442"
+msgid "Intro"
+msgstr "Intro"
+
+msgctxt "#49443"
+msgid "Recap"
+msgstr "Resumé"
+
+msgctxt "#49444"
+msgid "Commercial"
+msgstr "Reklame"
+
+msgctxt "#49445"
+msgid "Prologue"
+msgstr "Prolog"
+
+msgctxt "#49446"
+msgid "Preview"
+msgstr "Forsmag"
+
+msgctxt "#49447"
+msgid "Credits"
+msgstr "Rulletekster"
+
+msgctxt "#49448"
+msgid "Epilogue"
+msgstr "Epilog"
+
+msgctxt "#49449"
+msgid "Behind the scenes"
+msgstr "Bag kulisserne"
+
+msgctxt "#49450"
+msgid "Featurette"
+msgstr "Kortfilm"
+
+msgctxt "#49451"
+msgid "Main"
+msgstr "Hoveddel"
+
+msgctxt "#49452"
+msgid "Segment"
+msgstr "Segment"
+
+msgctxt "#49453"
+msgid "Intro (title sequence)"
+msgstr "Intro (titelsekvens)"
+
+msgctxt "#49454"
+msgid "Prologue (story before the titles)"
+msgstr "Prolog (handling før introen)"
+
+msgctxt "#49455"
+msgid "Epilogue (scene after the story)"
+msgstr "Epilog (scene efter handlingen)"
+
+msgctxt "#49456"
+msgid "Segments cannot be saved for this video: it is played from a web address."
+msgstr "Segmenter kan ikke gemmes for denne video: den afspilles fra en webadresse."
+
+msgctxt "#49457"
+msgid "Segments cannot be saved for this video: Emby plays it from a web address. To save segments, set up the Emby add-on again with Native (direct paths)."
+msgstr "Segmenter kan ikke gemmes for denne video: Emby afspiller den fra en webadresse. Det kræver, at Emby-tilføjelsen sættes op på ny med Native (direct paths)."
+
+msgctxt "#49458"
+msgid "Segments cannot be saved for live TV and radio."
+msgstr "Segmenter kan ikke gemmes for live-tv og radio."

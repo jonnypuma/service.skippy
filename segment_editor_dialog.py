@@ -50,6 +50,7 @@ from addon_skin_resolution import (
     scale_skin_coord,
     SKIN_RES_720P,
 )
+from segment_types import picker_label_for
 from settings_utils import (
     format_segment_label_for_ui,
     get_custom_segment_keyword_labels,
@@ -84,10 +85,7 @@ def _select_segment_label_from_list(options, style=None):
             path,
             "default",
             style=style,  # the editor's own look, when it has one
-            title="Select Segment Label",
-            subtitle="Choose a label from Segment keywords, or Custom to type your own.",
-            footer="Enter/OK selects. Back/Esc cancels.",
-            options=options,
+            options=options,  # title, subtitle and footer: the picker's own, in Kodi's language
         )
         dialog.doModal()
         return getattr(dialog, "selected_index", -1)
@@ -2372,7 +2370,7 @@ class SegmentEditorDialog(xbmcgui.WindowXMLDialog):
 
     def get_label_from_user(self, default=""):
         predefined = self.get_predefined_labels()
-        options = [self._T(41074, "Custom...")] + predefined
+        options = [self._T(41074, "Custom...")] + [picker_label_for(label) for label in predefined]
         selected = _select_segment_label_from_list(options, style=getattr(self, "_style", None))
         if selected is None:
             selected = xbmcgui.Dialog().select(self._T(41075, "Select Segment Label"), options)

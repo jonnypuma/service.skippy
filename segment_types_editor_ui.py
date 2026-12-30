@@ -25,7 +25,7 @@ from segment_types import (
     unused_edl_actions,
     validate_types,
 )
-from settings_utils import get_addon, get_localized, log, notify_skippy
+from settings_utils import format_segment_label_for_ui, get_addon, get_localized, log, notify_skippy
 
 ID_TITLE = 5200
 ID_SUBTITLE = 5201
@@ -78,6 +78,11 @@ class SegmentTypesEditor(xbmcgui.WindowXMLDialog):
                 return type_row
         return self._draft[0] if self._draft else None
 
+    @staticmethod
+    def _shown_name(type_row):
+        name = type_row.get("label") or type_row["id"]
+        return format_segment_label_for_ui(name) if type_row.get("builtin") else name
+
     def _refresh_list(self):
         lst = self._ctrl(ID_LIST)
         if lst is None:
@@ -90,7 +95,7 @@ class SegmentTypesEditor(xbmcgui.WindowXMLDialog):
         for i, type_row in enumerate(self._draft):
             skip = skip_mode_label(type_row.get("skip_mode"))
             label2 = "%s  ·  EDL %s" % (skip, type_row.get("edl_action"))
-            item = xbmcgui.ListItem(type_row.get("label") or type_row["id"], label2)
+            item = xbmcgui.ListItem(self._shown_name(type_row), label2)
             try:
                 item.setProperty("skippy_type_id", type_row["id"])
             except Exception:

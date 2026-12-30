@@ -75,6 +75,13 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(self.judged(with_intros([90, 91, 90, 89, 200, 90])), [(5, rules.LONG, False)])
         self.assertEqual(self.judged(with_intros([90, 91, 90, 89, 20, 90])), [(5, rules.SHORT, False)])
 
+    def test_an_intro_of_minutes_is_listed_however_many_there_are(self):
+        # Andor season 1 and Superjail!: marks that run on to the credits
+        self.assertEqual(self.judged(with_intros([2524, 2271, 2722, 2660, 17, 17, 17, 14, 14])), [(n, rules.LONG, False) for n in (1, 2, 3, 4)])
+        self.assertEqual({n for n, _fault, _sure in self.judged(with_intros([589, 642, 612, 644, 620, 622, 627, 29, 618]))}, {1, 2, 3, 4, 5, 6, 7, 9})  # not the right one
+        self.assertEqual(self.judged(with_intros([2510])), [(1, rules.LONG, False)])  # nothing to compare it with
+        self.assertEqual(self.judged(with_intros([180, 179, 178, 180, 177])), [])
+
     def test_a_long_intro_has_no_time_to_suggest(self):
         self.assertIsNone(rules.judge_show(with_intros([90, 91, 90, 89, 200, 90]))[0]["usual"])
         self.assertEqual(rules.judge_show(with_intros([90, 91, 90, 89, 20, 90]))[0]["usual"], [60.0, 150.0])

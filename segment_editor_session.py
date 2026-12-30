@@ -37,7 +37,8 @@ from segment_editor_utils import (
     set_editor_session_modal,
     segment_editor_modal_is_open,
 )
-from settings_utils import format_segment_label_for_ui, notify_skippy
+from segment_types import display_label_for
+from settings_utils import no_segments_reason, notify_skippy
 
 
 def _clone_playback_segments_for_editor(segments):
@@ -129,7 +130,7 @@ def get_initial_segments_for_segment_editor(video_path):
     editor_segments = []
     for seg in _clone_playback_segments_for_editor(raw_segs):
         try:
-            label_ui = format_segment_label_for_ui(written_name(seg))
+            label_ui = display_label_for(written_name(seg))  # the English name: it is saved to the sidecar
             src = getattr(seg, "source", None) or "online"
             editor_segments.append(
                 EditorSegmentItem(
@@ -151,6 +152,14 @@ def get_initial_segments_for_segment_editor(video_path):
     return editor_segments or None
 
 _editor_active = False
+
+
+def _why_no_video(addon):
+    """Text when a video plays that can have no sidecar (web address, live TV), else ""."""
+    try:
+        return no_segments_reason(addon, xbmc.Player().getPlayingFile())
+    except RuntimeError:
+        return ""
 
 
 def open_segment_editor(video_path=None):
@@ -206,7 +215,7 @@ def open_segment_editor(video_path=None):
 
     if not video_path:
         log_always("No video file available for editing")
-        xbmcgui.Dialog().ok("Segment Editor", "No video is currently playing.")
+        xbmcgui.Dialog().ok("Segment Editor", _why_no_video(addon) or "No video is currently playing.")
         set_editor_modal_open(False)
         set_editor_session_modal(False)
         return

@@ -199,6 +199,27 @@ del _spec
 
 BUILTIN_BY_ID = {spec["id"]: spec for spec in _BUILTIN_SPECS}
 
+# strings.po ids of the built-in names. Only for what is shown: sidecars always get the English label.
+NAME_STRING_IDS = {
+    "intro": 49442,
+    "recap": 49443,
+    "commercial": 49444,
+    "prologue": 49445,
+    "preview": 49446,
+    "credits": 49447,
+    "epilogue": 49448,
+    "behind_the_scenes": 49449,
+    "featurette": 49450,
+    "main": 49451,
+    "segment": 49452,
+}
+# The pickers say a little more where two types are easy to mix up.
+PICKER_STRING_IDS = {
+    "intro": (49453, "Intro (title sequence)"),
+    "prologue": (49454, "Prologue (story before the titles)"),
+    "epilogue": (49455, "Epilogue (scene after the story)"),
+}
+
 _cache = None
 _cache_mtime = None
 _cache_path = None
@@ -962,6 +983,32 @@ def display_label_for(label):
     if any(ch.isupper() for ch in value):
         return value
     return " ".join(word[:1].upper() + word[1:] for word in value.split())
+
+
+def _localized(string_id, default):
+    from settings_utils import get_addon, get_localized
+
+    text = get_localized(get_addon(), string_id, default)
+    return text if isinstance(text, str) and text.strip() else default
+
+
+def shown_label_for(label):
+    """The name to show on screen: a built-in type in Kodi's language, a custom type as the user named it.
+
+    Never write this to a file and never compare with it; that is what ``display_label_for`` is for.
+    """
+    type_row = resolve_segment_type(label)
+    string_id = NAME_STRING_IDS.get(type_row["id"]) if type_row and type_row.get("builtin") else None
+    if string_id is None:
+        return display_label_for(label)
+    return _localized(string_id, type_row["label"])
+
+
+def picker_label_for(label):
+    """As ``shown_label_for``, with a word of explanation for the types that are easy to mix up."""
+    type_row = resolve_segment_type(label)
+    hint = PICKER_STRING_IDS.get(type_row["id"]) if type_row and type_row.get("builtin") else None
+    return _localized(*hint) if hint else shown_label_for(label)
 
 
 def get_user_skip_mode(label):

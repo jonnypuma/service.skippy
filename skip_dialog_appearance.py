@@ -782,7 +782,7 @@ def ending_text_for_segment(addon, segment) -> str:
     if raw and raw.lower() != "segment":
         segment_type = display_segment_label(raw)
     else:
-        segment_type = "Segment"
+        segment_type = display_segment_label("segment") or "Segment"
     return get_localized(addon, 40004, "%s ending in:", segment_type)
 
 

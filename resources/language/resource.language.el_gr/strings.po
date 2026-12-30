@@ -5442,3 +5442,71 @@ msgstr "IntroHater"
 msgctxt "#48404"
 msgid "AniSkip"
 msgstr "AniSkip"
+
+msgctxt "#49442"
+msgid "Intro"
+msgstr "Εισαγωγή"
+
+msgctxt "#49443"
+msgid "Recap"
+msgstr "Ανακεφαλαίωση"
+
+msgctxt "#49444"
+msgid "Commercial"
+msgstr "Διαφήμιση"
+
+msgctxt "#49445"
+msgid "Prologue"
+msgstr "Πρόλογος"
+
+msgctxt "#49446"
+msgid "Preview"
+msgstr "Προεπισκόπηση"
+
+msgctxt "#49447"
+msgid "Credits"
+msgstr "Τίτλοι τέλους"
+
+msgctxt "#49448"
+msgid "Epilogue"
+msgstr "Επίλογος"
+
+msgctxt "#49449"
+msgid "Behind the scenes"
+msgstr "Στα παρασκήνια"
+
+msgctxt "#49450"
+msgid "Featurette"
+msgstr "Σύντομο αφιέρωμα"
+
+msgctxt "#49451"
+msgid "Main"
+msgstr "Κύριο μέρος"
+
+msgctxt "#49452"
+msgid "Segment"
+msgstr "Τμήμα"
+
+msgctxt "#49453"
+msgid "Intro (title sequence)"
+msgstr "Εισαγωγή (τίτλοι αρχής)"
+
+msgctxt "#49454"
+msgid "Prologue (story before the titles)"
+msgstr "Πρόλογος (ιστορία πριν από τους τίτλους)"
+
+msgctxt "#49455"
+msgid "Epilogue (scene after the story)"
+msgstr "Επίλογος (σκηνή μετά την ιστορία)"
+
+msgctxt "#49456"
+msgid "Segments cannot be saved for this video: it is played from a web address."
+msgstr "Δεν μπορούν να αποθηκευτούν τμήματα για αυτό το βίντεο: αναπαράγεται από διεύθυνση ιστού."
+
+msgctxt "#49457"
+msgid "Segments cannot be saved for this video: Emby plays it from a web address. To save segments, set up the Emby add-on again with Native (direct paths)."
+msgstr "Δεν μπορούν να αποθηκευτούν τμήματα για αυτό το βίντεο: το Emby το αναπαράγει από διεύθυνση ιστού. Για αυτό πρέπει να ρυθμιστεί ξανά το πρόσθετο Emby με Native (direct paths)."
+
+msgctxt "#49458"
+msgid "Segments cannot be saved for live TV and radio."
+msgstr "Δεν μπορούν να αποθηκευτούν τμήματα για ζωντανή τηλεόραση και ραδιόφωνο."

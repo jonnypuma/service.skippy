@@ -575,7 +575,7 @@ class LabelPickTests(_EditorTest):
                 patch.object(self.m, "_select_segment_label_from_list", return_value=None):
             self.assertEqual(d.get_label_from_user(), "Intro")
         options = dialog_calls("select")[0][1]
-        self.assertEqual(options, ["Custom...", "Intro"])
+        self.assertEqual(options, ["Custom...", "Intro (title sequence)"])
 
     def test_skinned_picker_unavailable_without_addon(self):
         with patch.object(self.m, "get_addon", return_value=None):

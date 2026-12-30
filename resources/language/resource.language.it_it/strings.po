@@ -5442,3 +5442,71 @@ msgstr "IntroHater"
 msgctxt "#48404"
 msgid "AniSkip"
 msgstr "AniSkip"
+
+msgctxt "#49442"
+msgid "Intro"
+msgstr "Intro"
+
+msgctxt "#49443"
+msgid "Recap"
+msgstr "Riassunto"
+
+msgctxt "#49444"
+msgid "Commercial"
+msgstr "Pubblicità"
+
+msgctxt "#49445"
+msgid "Prologue"
+msgstr "Prologo"
+
+msgctxt "#49446"
+msgid "Preview"
+msgstr "Anteprima"
+
+msgctxt "#49447"
+msgid "Credits"
+msgstr "Titoli di coda"
+
+msgctxt "#49448"
+msgid "Epilogue"
+msgstr "Epilogo"
+
+msgctxt "#49449"
+msgid "Behind the scenes"
+msgstr "Dietro le quinte"
+
+msgctxt "#49450"
+msgid "Featurette"
+msgstr "Speciale breve"
+
+msgctxt "#49451"
+msgid "Main"
+msgstr "Parte principale"
+
+msgctxt "#49452"
+msgid "Segment"
+msgstr "Segmento"
+
+msgctxt "#49453"
+msgid "Intro (title sequence)"
+msgstr "Intro (sigla)"
+
+msgctxt "#49454"
+msgid "Prologue (story before the titles)"
+msgstr "Prologo (storia prima della sigla)"
+
+msgctxt "#49455"
+msgid "Epilogue (scene after the story)"
+msgstr "Epilogo (scena dopo la storia)"
+
+msgctxt "#49456"
+msgid "Segments cannot be saved for this video: it is played from a web address."
+msgstr "Impossibile salvare segmenti per questo video: viene riprodotto da un indirizzo web."
+
+msgctxt "#49457"
+msgid "Segments cannot be saved for this video: Emby plays it from a web address. To save segments, set up the Emby add-on again with Native (direct paths)."
+msgstr "Impossibile salvare segmenti per questo video: Emby lo riproduce da un indirizzo web. Per farlo, l'add-on Emby va configurato di nuovo con Native (direct paths)."
+
+msgctxt "#49458"
+msgid "Segments cannot be saved for live TV and radio."
+msgstr "Impossibile salvare segmenti per TV in diretta e radio."

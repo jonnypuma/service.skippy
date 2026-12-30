@@ -82,6 +82,29 @@ def skippy_ignores_playback(path=None):
     return playback_path_is_unskippable(path)
 
 
+_EMBY_PROXY_PREFIXES = ("http://127.0.0.1:57342/", "http://localhost:57342/")
+
+
+def no_segments_reason(addon, path):
+    """Why nothing can be marked or edited for ``path`` (text for the user), or "" when it can."""
+    if is_live_tv_playback():
+        return get_localized(addon, 49458, "Segments cannot be saved for live TV and radio.")
+    if not playback_path_is_unskippable(path):
+        return ""
+    if path.strip().lower().startswith(_EMBY_PROXY_PREFIXES):
+        return get_localized(
+            addon,
+            49457,
+            "Segments cannot be saved for this video: Emby plays it from a web address. "
+            "To save segments, set up the Emby add-on again with Native (direct paths).",
+        )
+    return get_localized(
+        addon,
+        49456,
+        "Segments cannot be saved for this video: it is played from a web address.",
+    )
+
+
 def invalidate_settings_cache():
     """Drop the cached Addon handle and log level (call after writing settings)."""
     global _addon_cached, _addon_cached_at, _log_level_cached, _log_level_cached_at
@@ -613,11 +636,11 @@ def normalize_label(label):
 
 
 def format_segment_label_for_ui(label):
-    """Display name from the segment-types catalog, or a title-cased fallback."""
+    """Name to show on screen (built-in types in Kodi's language), or a title-cased fallback."""
     try:
-        from segment_types import display_label_for
+        from segment_types import shown_label_for
 
-        return display_label_for(label)
+        return shown_label_for(label)
     except Exception:
         pass
     value = (label or "").strip().replace("_", " ")

@@ -129,9 +129,9 @@ def next_segment(segments, current_time):
 
 def _type_names(label):
     try:
-        from segment_types import canonical_type_id, display_label_for
+        from segment_types import canonical_type_id, shown_label_for
 
-        return display_label_for(label) or label, canonical_type_id(label) or ""
+        return shown_label_for(label) or label, canonical_type_id(label) or ""
     except Exception:
         return label or "", ""
 

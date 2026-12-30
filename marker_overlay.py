@@ -72,11 +72,17 @@ def _x(seconds, total) -> float:
     return LEFT + (RIGHT - LEFT) * max(0.0, min(1.0, seconds / total if total else 0.0))
 
 
+def _shown_name(label):
+    from settings_utils import format_segment_label_for_ui
+
+    return format_segment_label_for_ui(label)
+
+
 def layout(shown, total, start_word="Start", saved_word="saved") -> dict:
     """The boxes (1920 x 1080 units) and words of the bar for ``plan``'s answer."""
     x0, x1 = _x(shown["start"], total), _x(shown["end"], total)
     if shown["saved"]:
-        words = "%s  %s – %s  %s" % (shown["label"], clock(shown["start"]), clock(shown["end"]), saved_word)
+        words = "%s  %s – %s  %s" % (_shown_name(shown["label"]), clock(shown["start"]), clock(shown["end"]), saved_word)
         right = ""
     else:
         words = "%s %s" % (start_word, clock(shown["start"]))
