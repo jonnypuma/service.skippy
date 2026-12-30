@@ -1764,7 +1764,7 @@ def preview_parts(addon, draft, layout, skip_overlapping, preview_type=None, win
                                layout_accent(addon, code, segment, settings=settings), preview=True)
     texts = cvd.texts_from(found, countdown_mmss(MOCK_INTRO_END - MOCK_PLAYHEAD), nested, duration, percent or 0.0)
     # the further designs in the preview: the Studio's own picture stands in for frames and logo-less shows
-    skip_canvas_extras.words(addon, texts)
+    skip_canvas_extras.words(addon, texts, layout.name)
     scene_heading = skip_canvas_extras.sample(addon, texts, segment, settings.get_bool("skip_canvas_saved", False),
                                               settings.get_bool("skip_canvas_scene", False))
     if scene_heading:
@@ -1772,7 +1772,8 @@ def preview_parts(addon, draft, layout, skip_overlapping, preview_type=None, win
     home = addon.getAddonInfo("path") or ""
     still = os.path.join(home, "fanart.png")
     texts.land_thumb, texts.strip = still, (still,) * 8
-    texts.title = "Skippy"
+    texts.title = texts.show = "Skippy"
+    texts.playing = "%s 2" % get_localized(addon, 49365, "Episode")
     # a show's fanart and poster from the library (the Studio's own pictures when it has none)
     texts.fanart = library_fanart(still)
     texts.poster = library_poster(os.path.join(home, "icon.png"))  # Poster card

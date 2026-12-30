@@ -362,6 +362,15 @@
                             <option label="Film leader">Leader</option>
                             <option label="Ticket">Ticket</option>
                             <option label="Frame">Frame</option>
+                            <option label="Videotape">Tape</option>
+                            <option label="Clapperboard">Slate</option>
+                            <option label="Marquee">Marquee</option>
+                            <option label="Comic">Comic</option>
+                            <option label="Instant photo">Photo</option>
+                            <option label="Ribbon">Ribbon</option>
+                            <option label="Camcorder">Cam</option>
+                            <option label="Brush stroke">Brush</option>
+                            <option label="Slant">Slant</option>
                         </options>
                         <allowempty>true</allowempty>
                     </constraints>
@@ -1199,12 +1208,48 @@
                         <dependency type="visible" setting="next_episode_enabled">true</dependency>
                     </dependencies>
                 </setting>
+                <setting id="next_episode_movie_ideas" type="boolean" label="49463" help="49464">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle"></control>
+                    <dependencies>
+                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
+                        <dependency type="enable" setting="next_episode_movies">true</dependency>
+                    </dependencies>
+                </setting>
+                <setting id="settings_action_movie_ideas_preview" type="action" label="49465" help="49466">
+                    <level>0</level>
+                    <control type="button" format="action">
+                        <data>RunScript(service.skippy,movie_ideas_preview)</data>
+                    </control>
+                    <dependencies>
+                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
+                        <dependency type="visible" setting="next_episode_movie_ideas">true</dependency>
+                    </dependencies>
+                </setting>
+                <setting id="next_episode_missing" type="boolean" label="49459" help="49460">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle"></control>
+                    <dependencies>
+                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
+                    </dependencies>
+                </setting>
                 <setting id="next_episode_show_end" type="boolean" label="49346" help="49347">
                     <level>0</level>
                     <default>true</default>
                     <control type="toggle"></control>
                     <dependencies>
                         <dependency type="visible" setting="next_episode_enabled">true</dependency>
+                    </dependencies>
+                </setting>
+                <setting id="next_episode_air_date" type="boolean" label="49461" help="49462">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle"></control>
+                    <dependencies>
+                        <dependency type="visible" setting="next_episode_enabled">true</dependency>
+                        <dependency type="enable" setting="next_episode_show_end">true</dependency>
                     </dependencies>
                 </setting>
                 <setting id="settings_action_show_end_preview" type="action" label="49357" help="49358">
@@ -1268,6 +1313,16 @@
                             <option label="Title card">TitleCard</option>
                             <option label="Departure board">Board</option>
                             <option label="Page corner">Page</option>
+                            <option label="Videotape">Tape</option>
+                            <option label="Clapperboard">Slate</option>
+                            <option label="Marquee">Marquee</option>
+                            <option label="Comic">Comic</option>
+                            <option label="Instant photo">Photo</option>
+                            <option label="Ribbon">Ribbon</option>
+                            <option label="Camcorder">Cam</option>
+                            <option label="Brush stroke">Brush</option>
+                            <option label="Slant">Slant</option>
+                            <option label="Front page">Front</option>
                         </options>
                         <allowempty>true</allowempty>
                     </constraints>

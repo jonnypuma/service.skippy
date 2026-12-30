@@ -107,6 +107,7 @@ class Texts:
     show: str = "Last Samurai Standing"
     play_one: str = "Play {ep}"  # the Queue's Play button names the chosen episode
     later: str = "Play a later one"
+    names: bool = False  # the Queue: movies to choose from; its small form gives their titles
     credits: str = "Watch credits"
     now_playing: str = "Now playing"  # under the small video of Takeover + video
     # the Queue: the next episodes, the first is the one that starts by itself. Each ``(episode, title, minutes, picture)``.
@@ -150,6 +151,20 @@ class Texts:
     season: tuple = ()  # Season map: ``(episode number, watched | current | next | todo)``
     season_text: str = "Season 1 · next"
     left_text: str = "6 of 8 left"
+    # the designs of next_canvas_round8.py (a line with ``%s`` has the time left in it)
+    scene_next: str = "Next scene"
+    roll_word: str = "Roll"
+    coming_up: str = "Coming up in %s"
+    next_issue: str = "Next issue in %s"
+    play_shout: str = "Play!"
+    zap: str = "Zap!"
+    paper_name: str = "The Evening Episode"
+    also_word: str = "Also this season"
+    tonight: str = "Tonight"
+    now_title: str = "Awakening"  # Instant photo: the episodes that lie under the next one
+    before_thumb: str = ""
+    before_title: str = "Kodoku"
+    question: str = ""  # "Still watching?": it stands where the small forms say what comes
 
 
 def _c(text, look) -> str:
@@ -792,7 +807,7 @@ def _cards(ops, look, texts, x, y, w, h, gap, full):
     for index, (code, title, mins, source) in enumerate(texts.queue[:3]):
         cx = x + index * (w + gap)
         ops.append({"t": "pic", "shape": QUEUE_SHAPES[index], "rect": (cx, y, w, h), "src": source or texts.thumb})
-        first = _join(code, mins).upper() if full else str(code).upper()
+        first = _join(code, mins).upper() if full else _c(title, look) if texts.names else str(code).upper()
         ops.append({"t": "text", "rect": (cx, y + h + 10, w, 18), "size": 15, "bold": True, "color": look["ink2"], "text": first})
         if full:
             ops.append({"t": "text", "rect": (cx, y + h + 32, w, 28), "size": 22, "bold": True, "color": look["ink"],
@@ -850,7 +865,9 @@ def queue_compact(look, texts, options) -> cv.Drawing:
     _cards(ops, look, texts, tp, tp, 176.0, 99.0, 12.0, False)
     ops.append({"t": "slot", "slot": "outline", "tex": "frame", "rect": (tp - 6, tp - 6, 188, 111), "color": acc})
     x = tp + count * 176 + (count - 1) * 12 + 12 + 8
-    template = "%s · %s [B]{cd}[/B]" % (_c(texts.title, look), _c(texts.starts_short, look))
+    template = "%s [B]{cd}[/B]" % _c(texts.starts_short, look)
+    if not texts.names:
+        template = "%s · %s" % (_c(texts.title, look), template)
     play_w = _play_width(look, texts, options)
     side_w = max(play_w, cv.estimate(template.replace("[B]", "").replace("[/B]", "").format(cd="0:00"), 20) + 8)
     _fmt(ops, (x, tp + 14, side_w, 26), template, texts, 20, look, "starts_line", color=look["ink2"])
@@ -1018,3 +1035,7 @@ next_canvas_ideas.register()
 import next_canvas_round7  # noqa: E402
 
 next_canvas_round7.register()
+
+import next_canvas_round8  # noqa: E402
+
+next_canvas_round8.register()

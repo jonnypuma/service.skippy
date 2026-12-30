@@ -66,6 +66,7 @@ SLOT_IDS = {
     "art": 3330, "art2": 3331, "art3": 3332, "cut": 3334, "cut2": 3335, "cut3": 3336, "cut4": 3337,
     # library pictures cut to a shape: three on a ticket, one in the Island, one under the corner of the page
     "pic_t1": 3341, "pic_t2": 3342, "pic_t3": 3343, "pic_fold": 3344, "pic_i": 3345,
+    "pic_slant": 3357,  # the next episode behind a slanted edge
 }
 PILL_HEIGHTS = {"plate_c": 84, "plate_m": 72, "plate_i": 132, "plate_j": 100, "plate_k": 60}
 MOCK_OFFSET = 22000  # added to the ids of the slots for the copy in the Customize screens
@@ -206,6 +207,26 @@ class Texts:
     aspect: float = 2.39  # Letterbox: the picture's width over its height
     land_word: str = "You land at"
     lands_word: str = "Lands at"
+    # the designs of skip_canvas_round8.py
+    episode: str = "S1 E2"  # Clapperboard, Videotape: what is playing ("" for a film: the start of the segment then)
+    show: str = "Last Samurai Standing"
+    playing: str = "Awakening"  # Camcorder: its title
+    production_word: str = "Production"
+    scene_word: str = "Scene"
+    take_word: str = "Take"
+    roll_word: str = "Roll"
+    cut_word: str = "Cut"
+    showing_word: str = "Now showing"
+    ends_line: str = "Ends in %s"
+    ask: str = "Skip the intro?"  # Comic: in the bubble; under its caption the time
+    until: str = "%s until the story goes on…"
+    skip_shout: str = "Skip!"
+    watch_shout: str = "Watch!"
+    zap: str = "Zap!"
+    skip_to: str = "Skip to %s"
+    left_line: str = "%s left"
+    left_then: str = "%s left, then the story at %s"
+    stop_word: str = "Stop"
     skips_word: str = "Skips"
     from_word: str = "From"  # Ticket: the three fields printed on it
     to_word: str = "To"
@@ -228,6 +249,10 @@ class Drawing:
     within: tuple = ()  # a design that has the extra lines inside: (left, top, width, colours that differ from the look's)
     stop: object = ""  # where Stop after next goes: ``before`` Play, or (left, top, height); "": where there is room
     colours: tuple = ()  # Departure board: the colour of the chosen row and of the others
+    climb: tuple = ()  # how far the whole design moves (right, down) while the time runs: a ribbon that is drawn up
+    ending: dict = field(default_factory=dict)  # how the whole design goes when the answer is Skip or Play (``ending_moves``)
+    rest: tuple = ()  # where a design that climbs stands on the small screen of a preview, which cannot cut off what leaves it
+    over: tuple = ()  # where the extra lines stand on the video: (left, foot, width, alignment)
     # Size on screen: the parts are laid out at full size and the whole is zoomed around ``anchor``
     # (the point of the dialog nearest its place). ``left``, ``top``, ``width`` and ``height`` are what is seen.
     zoom: float = 100.0
@@ -248,12 +273,15 @@ ZOOMS = (70, 85, 100)  # Size on screen: Small, Medium, Large (percent)
 GRADIENTS = ("Auto", "Vertical", "Horizontal", "Radial")
 APPEARS = ("Auto", "Fade", "Rise", "Pop", "Slide")
 LEAVES = ("Fade", "Drop", "Shrink")
-# "Grow" and "Lift" are ways of a design of its own (Auto): the Island opens from a dot, the page corner lifts
-APPEAR_MS = {"Auto": 200, "Fade": 200, "Rise": 260, "Pop": 240, "Slide": 260, "Grow": 340, "Lift": 520}
+# "Grow", "Lift", "Spin", "Unroll" and "Pull" are ways of a design of its own (Auto): the Island opens from a dot, the
+# page corner lifts, a front page spins in, a ribbon rolls down from the edge, a brush pulls its stroke
+APPEAR_MS = {"Auto": 200, "Fade": 200, "Rise": 260, "Pop": 240, "Slide": 260, "Grow": 340, "Lift": 520, "Spin": 820,
+             "Unroll": 560, "Pull": 420}
 LEAVE_MS = {"Fade": 160, "Drop": 200, "Shrink": 180}
 PULSE_SECONDS = 5
 STEPS = 7  # a part that leans or grows with the time does so in this many moves
 DONE_MS = 420  # how long the answer takes to show (a stub tears off, a page turns)
+CLIMB_MS = 2600  # one of the moves of a design that climbs or slides with the time
 PROGRESS = ("Auto", "Line", "Circle", "Fill", "Off")  # Auto: the design's own
 # designs whose own progress is a line: there Circle and Fill move it into the Skip button
 # the designs whose bar can also be a ring or a fill on the Skip button (Poster card is the Stack card with a poster)
@@ -1365,14 +1393,46 @@ _BUILDERS = {
 }
 
 
-def motion(options, centre, from_right, shown, leaving, beating, reach=1.0, fade_only=False) -> list:
+def climb_moves(climb, reached, reach=1.0) -> list:
+    """The animations of a design that moves as a whole while the time runs. ``reached(step)`` is the condition that holds
+    once that many of the ``STEPS`` have gone by."""
+    if not climb or not any(climb):
+        return []
+    right, down = climb[0] * reach / STEPS, climb[1] * reach / STEPS
+    return [("conditional", "effect=slide start=0,0 end=%.1f,%.1f time=%d tween=sine easing=inout condition=%s"
+             % (right, down, CLIMB_MS, reached(index))) for index in range(1, STEPS + 1)]
+
+
+def ending_moves(ending, centre, done, reach=1.0) -> list:
+    """The animations of a design that goes in a way of its own when the answer is Skip or Play: ``move`` (right, down),
+    ``turn`` (degrees clockwise) and ``size`` (percent), and ``fade``."""
+    if not ending:
+        return []
+    out, (cx, cy) = [], centre
+    if ending.get("move"):
+        right, down = ending["move"]
+        out.append(("conditional", "effect=slide start=0,0 end=%.1f,%.1f time=%d tween=cubic easing=in condition=%s"
+                    % (right * reach, down * reach, DONE_MS, done)))
+    if ending.get("turn"):
+        out.append(("conditional", "effect=rotate start=0 end=%.1f center=%.1f,%.1f time=%d tween=cubic easing=in condition=%s"
+                    % (-ending["turn"], cx, cy, DONE_MS, done)))
+    if ending.get("size"):
+        out.append(("conditional", "effect=zoom start=100 end=%d center=%.1f,%.1f time=%d tween=cubic easing=in condition=%s"
+                    % (ending["size"], cx, cy, DONE_MS, done)))
+    if ending.get("fade"):
+        out.append(("conditional", "effect=fade start=100 end=0 time=%d condition=%s" % (DONE_MS, done)))
+    return out
+
+
+def motion(options, centre, from_right, shown, leaving, beating, reach=1.0, fade_only=False, tall=0.0) -> list:
     """The animations of one part of a dialog, as ``(event, attributes)`` pairs for Kodi.
 
     ``shown``, ``leaving`` and ``beating`` are conditions (window properties): a part is hidden until
     ``shown`` holds, then comes the way Appears says; it goes the way Leaves says once ``leaving``
     holds; it beats while ``beating`` holds. ``centre`` is the middle of the dialog and ``reach``
     scales the distances (both in the units of the part: the screen, or the Studio's small screen).
-    ``fade_only`` is for what lies behind the dialog (its shade), which only fades.
+    ``fade_only`` is for what lies behind the dialog (its shade), which only fades. ``tall`` is how far a design that
+    comes from over the upper edge has to come.
     """
     appear = appear_of(options)
     leave = options.leave if options.leave in LEAVES else "Fade"
@@ -1386,7 +1446,19 @@ def motion(options, centre, from_right, shown, leaving, beating, reach=1.0, fade
            ("conditional", "effect=fade start=100 end=0 time=%d condition=%s" % (go, leaving))]
     if fade_only:
         return out
-    if appear == "Rise":
+    if appear == "Spin":  # the newspaper of old films: small and turning, then it lies still
+        out[1] = ("conditional", "effect=fade start=0 end=100 time=160 condition=%s" % shown)
+        out.append(("conditional", "effect=rotate start=488 end=0 center=%.1f,%.1f time=%d tween=quadratic easing=out condition=%s"
+                    % (cx, cy, come, shown)))
+        out.append(("conditional", "effect=zoom start=12 end=100 center=%.1f,%.1f time=%d tween=quadratic easing=out condition=%s"
+                    % (cx, cy, come, shown)))
+    elif appear == "Unroll":
+        out[1] = ("conditional", "effect=fade start=0 end=100 time=60 condition=%s" % shown)
+        out.append(("conditional", "effect=slide start=0,%d end=0,0 time=%d tween=cubic easing=out condition=%s"
+                    % (-round(tall), come, shown)))
+    elif appear == "Pull":  # what is written in the stroke comes once the brush has passed
+        out[1] = ("conditional", "effect=fade start=0 end=100 time=%d delay=%d condition=%s" % (come // 2, come // 2, shown))
+    elif appear == "Rise":
         out.append(("conditional", "effect=slide start=0,%d end=0,0 time=%d tween=cubic easing=out condition=%s"
                     % (round(26 * reach), come, shown)))
     elif appear == "Pop":
@@ -1423,7 +1495,7 @@ def names_type(options, texts) -> bool:
     kicker = (texts.kicker or "").strip().lower()
     if getattr(texts, "scene", False):
         return False  # "Skip to the scene" says where it goes
-    if not kicker or not texts.skip_word or options.size == "Minimal" or options.design in ("Caption", "Logo", "Edge"):
+    if not kicker or not texts.skip_word or options.size == "Minimal" or options.design in ("Caption", "Logo", "Edge", "Photo"):
         return False
     if options.design in ("Island", "Leader", "Ticket", "Frame"):  # round 7: those that write the type beside Skip
         return options.design == "Ticket" or (options.design == "Island" and options.kicker) or (
@@ -1460,8 +1532,8 @@ def stands_low(design, size, place) -> bool:
     rule, place = rule_of(design, size), place_name(place)
     if rule.get("band") or rule.get("centre"):
         return not place.startswith("Top")
-    if rule.get("fixed"):
-        return False  # it fills the screen, or it is a corner of it (Page corner): it cannot go up
+    if rule.get("fixed") or rule.get("hang"):
+        return False  # it fills the screen, or it is a corner of it (Page corner): it cannot go up; or it hangs at the top
     return place_name(rule.get("place") or place).startswith("Bottom")
 
 
@@ -1552,6 +1624,7 @@ def draw(options: Options, texts: Texts) -> Drawing:
     if options.shadow and not plate:
         # the parts of a design that lie on the video like a card (a ticket, a film strip) cast a shade too
         slots = {True: ["shadow", "shadow_2"], False: ["shadow_s", "shadow_s2"]}
+        # (a design of more than one part may have an op ``shade``: the place of the whole, for its shade alone)
         for op in found.ops:
             if op.get("casts"):
                 x, y, w, h = op["rect"]
@@ -1560,7 +1633,8 @@ def draw(options: Options, texts: Texts) -> Drawing:
                     reach, drop = (SHADOW_REACH, SHADOW_DROP) if big else (SMALL_REACH, SMALL_DROP)
                     extra.append({"t": "slot", "slot": slots[big].pop(0), "tex": "shadow",
                                   "rect": (x - reach, y - reach + drop, w + 2 * reach, h + 2 * reach)})
-    out = Drawing(found.width * scale, found.height * scale, corners=corners, colours=found.colours)
+    out = Drawing(found.width * scale, found.height * scale, corners=corners, colours=found.colours, ending=found.ending,
+                  climb=tuple(value * scale * seen for value in found.climb), rest=tuple(value * scale * seen for value in found.rest))
     if rule.get("band"):
         foot = (found.drop or 44.0) * scale
         out.left = (SCREEN_W - out.width) / 2.0
@@ -1571,8 +1645,15 @@ def draw(options: Options, texts: Texts) -> Drawing:
             place = "Top" if place.startswith("Top") else "Bottom"
         elif rule.get("edge") and not found.lift:
             place = "Left" if "Left" in place else "Right"
+        elif rule.get("hang"):
+            place = "Top" + place.replace("Top", "").replace("Bottom", "").replace("Center", "")
         out.left, out.top = origin(out.width, out.height, place, rule.get("distance", options.distance),
                                    flush=bool(rule.get("flush")), lift=found.lift * scale)
+        if rule.get("hang"):  # it hangs from the upper edge, a little further from the side than a card
+            out.top = 0.0
+            out.left += {"Left": 1.0, "Right": -1.0}.get(place[3:], 0.0) * rule["hang"]
+        if rule.get("side") and "Right" in place:  # it comes out of the side of the screen
+            out.left = SCREEN_W - out.width
     room, rise = float(getattr(options, "room", 0.0) or 0.0) * scale, 0.0
     if room and out.height < SCREEN_H * 0.8 and stands_low(options.design, options.size, options.place):
         # clear of the subtitles; one that fills the screen stays, and so does one that is clear of them already
@@ -1617,12 +1698,33 @@ def draw(options: Options, texts: Texts) -> Drawing:
             op["follow"] = follow
         if "pivot" in op:
             op["pivot"] = (full_left + op["pivot"][0] * scale, full_top + op["pivot"][1] * scale)
+        if "small" in op and "rect" in op["small"]:
+            x, y, w, h = op["small"]["rect"]
+            op["small"] = dict(op["small"], rect=(full_left + x * scale, full_top + y * scale, w * scale, h * scale))
         if "size" in op:
             op["size"] = op["size"] * scale * factor
         if "min" in op:
             op["min"], op["stop"] = op["min"] * scale, op.get("stop", 0.0) * scale
         out.ops.append(op)
     return out
+
+
+def at_rest(op, rest) -> dict:
+    """A part as the small screen of a preview shows it: what is said under ``small`` in place of its own, and the whole
+    moved by ``rest`` (right, down)."""
+    op = dict(op, **(op.get("small") or {}))
+    if not rest or op.get("abs"):
+        return op
+    right, down = rest
+    for name in ("rect", "track"):
+        if name in op:
+            x, y, w, h = op[name]
+            op[name] = (x + right, y + down, w, h)
+    if "pivot" in op:
+        op["pivot"] = (op["pivot"][0] + right, op["pivot"][1] + down)
+    if "follow" in op:
+        op["follow"] = dict(op["follow"], x0=op["follow"]["x0"] + right)
+    return op
 
 
 BARE_BUTTONS = "fgd"  # the buttons a light-card look borrows on the video (see bare_look)
@@ -1662,3 +1764,7 @@ skip_canvas_ideas.register()
 import skip_canvas_round7  # noqa: E402
 
 skip_canvas_round7.register()
+
+import skip_canvas_round8  # noqa: E402
+
+skip_canvas_round8.register()

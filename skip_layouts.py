@@ -82,6 +82,15 @@ LAYOUT_NAMES = (
     ("Leader", "Film leader"),
     ("Ticket", "Ticket"),
     ("Frame", "Frame"),
+    ("Tape", "Videotape"),  # skip_canvas_round8, as the eight below
+    ("Slate", "Clapperboard"),
+    ("Marquee", "Marquee"),
+    ("Comic", "Comic"),
+    ("Photo", "Instant photo"),
+    ("Ribbon", "Ribbon"),
+    ("Cam", "Camcorder"),
+    ("Brush", "Brush stroke"),
+    ("Slant", "Slant"),
 )
 LAYOUTS = tuple(stored for stored, _name in LAYOUT_NAMES)
 NEW_LAYOUTS = LAYOUTS[1:]
@@ -238,8 +247,36 @@ _ALL = _ALL + (
 # measures with everything shown. They are not in ``all_layouts()``, which lists the skin files.
 CANVAS_XML = "SkipCanvas.xml"
 CANVAS_LAYOUTS = ("Stack", "Slab", "Dial", "Band", "Float", "Split", "Timeline", "Rail", "Landing", "Filmstrip",
-                  "Letterbox", "Caption", "Map", "Logo", "Count", "Edge", "Poster", "Island", "Leader", "Ticket", "Frame")
+                  "Letterbox", "Caption", "Map", "Logo", "Count", "Edge", "Poster", "Island", "Leader", "Ticket", "Frame",
+                  "Tape", "Slate", "Marquee", "Comic", "Photo", "Ribbon", "Cam", "Brush", "Slant")
 _CANVAS = (
+    Layout("Tape", SIZE_FULL, 427, 296, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), canvas=True),
+    Layout("Tape", SIZE_COMPACT, 313, 123, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Tape", SIZE_MINIMAL, 291, 51, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Slate", SIZE_FULL, 413, 415, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), canvas=True),
+    Layout("Slate", SIZE_COMPACT, 333, 185, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Slate", SIZE_MINIMAL, 180, 131, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Marquee", SIZE_FULL, 561, 215, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, canvas=True),
+    Layout("Marquee", SIZE_COMPACT, 368, 100, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Marquee", SIZE_MINIMAL, 200, 72, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Comic", SIZE_FULL, 461, 283, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), canvas=True),
+    Layout("Comic", SIZE_COMPACT, 341, 117, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_next_line=False, canvas=True),
+    Layout("Comic", SIZE_MINIMAL, 147, 99, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Photo", SIZE_FULL, 283, 407, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, canvas=True),
+    Layout("Photo", SIZE_COMPACT, 322, 178, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Photo", SIZE_MINIMAL, 111, 130, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Ribbon", SIZE_FULL, 181, 427, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, canvas=True),
+    Layout("Ribbon", SIZE_COMPACT, 100, 193, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Ribbon", SIZE_MINIMAL, 61, 144, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Cam", SIZE_FULL, 1280, 720, ANCHOR_BAND, PROGRESS_LINE, (0, 0, 0, 0), canvas=True),
+    Layout("Cam", SIZE_COMPACT, 313, 131, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Cam", SIZE_MINIMAL, 212, 39, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Brush", SIZE_FULL, 640, 180, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, canvas=True),
+    Layout("Brush", SIZE_COMPACT, 373, 100, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Brush", SIZE_MINIMAL, 220, 67, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Slant", SIZE_FULL, 596, 155, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, canvas=True),
+    Layout("Slant", SIZE_COMPACT, 313, 88, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
+    Layout("Slant", SIZE_MINIMAL, 200, 53, ANCHOR_CORNER, PROGRESS_LINE, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
     Layout("Island", SIZE_FULL, 557, 88, ANCHOR_CENTER, PROGRESS_RING, (0, 0, 0, 0), canvas=True),
     Layout("Island", SIZE_COMPACT, 313, 56, ANCHOR_CENTER, PROGRESS_RING, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),
     Layout("Island", SIZE_MINIMAL, 200, 40, ANCHOR_CENTER, PROGRESS_RING, (0, 0, 0, 0), has_close=False, has_next_line=False, canvas=True),

@@ -5510,3 +5510,159 @@ msgstr "Impossible d'enregistrer des segments pour cette vidéo : Emby la lit de
 msgctxt "#49458"
 msgid "Segments cannot be saved for live TV and radio."
 msgstr "Impossible d'enregistrer des segments pour la TV en direct et la radio."
+
+msgctxt "#49459"
+msgid "Warn about missing episodes"
+msgstr "Signaler les épisodes manquants"
+
+msgctxt "#49460"
+msgid "When the episode after this one is not in your library, Up Next says which one is missing and offers the next one you do have. That one then never starts by itself, also with automatic play on."
+msgstr "Quand l'épisode qui suit celui-ci n'est pas dans votre bibliothèque, Up Next dit lequel manque et propose le suivant que vous avez. Celui-ci ne démarre alors jamais tout seul, même si la lecture automatique est activée."
+
+msgctxt "#49461"
+msgid "Show when the next episode airs"
+msgstr "Indiquer la date du prochain épisode"
+
+msgctxt "#49462"
+msgid "When you are up to date with a show, the popup after its last episode also gives the date of the next one. The date comes from TMDB: it needs a TMDB API key, Skippy's own (see Online APIs (TMDB) in the settings) or the one of TheMovieDB Helper."
+msgstr "Quand vous êtes à jour pour une série, la fenêtre après son dernier épisode donne aussi la date du prochain. La date vient de TMDB : il faut une clé API TMDB, celle de Skippy (voir API en ligne (TMDB) dans les paramètres) ou celle de TheMovieDB Helper."
+
+msgctxt "#49463"
+msgid "Suggest movies after a movie"
+msgstr "Suggérer des films après un film"
+
+msgctxt "#49464"
+msgid "When a movie ends and none follows it in its collection, offer up to three movies from your library that you have not watched, of a similar kind. Nothing starts by itself. Only while the next movie in a collection is offered."
+msgstr "Quand un film se termine et qu'aucun ne le suit dans sa collection, propose jusqu'à trois films du même genre de votre bibliothèque que vous n'avez pas vus. Rien ne démarre tout seul. Seulement tant que le film suivant d'une collection est proposé."
+
+msgctxt "#49465"
+msgid "Preview: movies after a movie"
+msgstr "Aperçu : films après un film"
+
+msgctxt "#49466"
+msgid "Shows that popup as it would look now, with movies from your library that would be offered after the one you watched last."
+msgstr "Affiche cette fenêtre telle qu'elle serait maintenant, avec les films de votre bibliothèque proposés après le dernier que vous avez vu."
+
+msgctxt "#49467"
+msgid "Episode %s is missing from your library"
+msgstr "L'épisode %s manque dans votre bibliothèque"
+
+msgctxt "#49468"
+msgid "Episodes %s are missing from your library"
+msgstr "Les épisodes %s manquent dans votre bibliothèque"
+
+msgctxt "#49469"
+msgid "Season %s is missing from your library"
+msgstr "La saison %s manque dans votre bibliothèque"
+
+msgctxt "#49470"
+msgid "Seasons %s are missing from your library"
+msgstr "Les saisons %s manquent dans votre bibliothèque"
+
+msgctxt "#49471"
+msgid "Next episode: %s"
+msgstr "Prochain épisode : %s"
+
+msgctxt "#49472"
+msgid "A newer episode aired on %s"
+msgstr "Un épisode plus récent a été diffusé le %s"
+
+msgctxt "#49473"
+msgid "Movies you haven't seen yet"
+msgstr "Films que vous n'avez pas encore vus"
+
+msgctxt "#49474"
+msgid "Watch another movie?"
+msgstr "Regarder un autre film ?"
+
+msgctxt "#49475"
+msgid "Choose another"
+msgstr "Choisir un autre"
+
+msgctxt "#49476"
+msgid "There are no unwatched movies in your library."
+msgstr "Il n'y a pas de film non vu dans votre bibliothèque."
+
+msgctxt "#49477"
+msgid "Coming up in %s"
+msgstr "À venir dans %s"
+
+msgctxt "#49478"
+msgid "Next issue in %s"
+msgstr "Prochain numéro dans %s"
+
+msgctxt "#49479"
+msgid "Next scene"
+msgstr "Prochaine scène"
+
+msgctxt "#49480"
+msgid "Production"
+msgstr "Production"
+
+msgctxt "#49481"
+msgid "Scene"
+msgstr "Scène"
+
+msgctxt "#49482"
+msgid "Take"
+msgstr "Prise"
+
+msgctxt "#49483"
+msgid "Roll"
+msgstr "Bobine"
+
+msgctxt "#49484"
+msgid "Cut"
+msgstr "Coupez"
+
+msgctxt "#49485"
+msgid "Now showing"
+msgstr "À l'affiche"
+
+msgctxt "#49486"
+msgid "%s?"
+msgstr "%s ?"
+
+msgctxt "#49487"
+msgid "%s until the story goes on…"
+msgstr "%s avant la suite de l'histoire…"
+
+msgctxt "#49488"
+msgid "Skip!"
+msgstr "Passer !"
+
+msgctxt "#49489"
+msgid "Watch!"
+msgstr "Regarder !"
+
+msgctxt "#49490"
+msgid "Play!"
+msgstr "Lecture !"
+
+msgctxt "#49491"
+msgid "Zap!"
+msgstr "Zap !"
+
+msgctxt "#49492"
+msgid "Skip to %s"
+msgstr "Aller à %s"
+
+msgctxt "#49493"
+msgid "%s left"
+msgstr "reste %s"
+
+msgctxt "#49494"
+msgid "%s left, then the story at %s"
+msgstr "reste %s, puis l'histoire à %s"
+
+msgctxt "#49495"
+msgid "The Evening Episode"
+msgstr "L'Épisode du Soir"
+
+msgctxt "#49496"
+msgid "Also this season"
+msgstr "Aussi cette saison"
+
+msgctxt "#49497"
+msgid "Tonight"
+msgstr "Ce soir"

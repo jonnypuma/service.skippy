@@ -307,10 +307,11 @@ def warm_lettering() -> None:
         canvas_type.tidy()
         addon = get_addon()
         design = sl.normalize_layout(addon_get_setting_text(addon, sl.KEY_LAYOUT, "")) if addon else ""
-        if design in ("Leader", "Ticket"):
+        if design in ("Leader", "Ticket") + skip_canvas_extras.ROUND8:
+            texts = cv.Texts()
+            skip_canvas_extras.words(addon, texts, design)
             for size in SIZE_NAMES.values():
-                cv.draw(cv.Options(design=design, size=size, look=sl.normalize_look(addon_get_setting_text(addon, sl.KEY_LOOK, ""))),
-                        cv.Texts())
+                cv.draw(cv.Options(design=design, size=size, look=sl.normalize_look(addon_get_setting_text(addon, sl.KEY_LOOK, ""))), texts)
     except Exception as exc:
         log("Skip dialog: the lettering could not be made ready: %s" % exc)
 

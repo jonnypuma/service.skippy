@@ -502,6 +502,15 @@
           <aspectratio>scale</aspectratio>
           <visible>!String.IsEmpty(Window.Property(cv_pic_fold))</visible>
         </control>
+        <control type="image" id="3357">
+          <left>0</left>
+          <top>0</top>
+          <width>2</width>
+          <height>2</height>
+          <texture diffuse="cv8_mask_slant.png">$INFO[Window.Property(cv_pic_slant)]</texture>
+          <aspectratio>scale</aspectratio>
+          <visible>!String.IsEmpty(Window.Property(cv_pic_slant))</visible>
+        </control>
         <control type="image" id="3331">
           <left>0</left>
           <top>0</top>

@@ -13,7 +13,14 @@ from dataclasses import dataclass
 
 # designs whose parts stand side by side: a line goes over them, not between a text and the buttons
 ABOVE = ("NFilm", "Filmstrip", "NLetter", "Letterbox", "NCaption", "Caption", "NSeason", "Map", "Split", "NQueue_c",
-         "NIsland", "NTicket", "NFrame", "NBoard", "NPage", "Island", "Ticket", "Frame")
+         "NIsland", "NTicket", "NFrame", "NBoard", "NPage", "Island", "Ticket", "Frame",
+         "NTape", "NSlate", "NMarquee", "NComic", "NPhoto", "NBrush", "Tape", "Slate", "Marquee", "Comic", "Photo", "Brush", "Slant")
+# designs that write in letters of their own: their small forms have the extras in a line over them (or under them)
+LINED = ("Tape", "Slate", "Marquee", "Comic", "Photo", "Ribbon", "Cam", "Brush", "Slant",
+         "NTape", "NSlate", "NMarquee", "NComic", "NPhoto", "NRibbon", "NCam", "NBrush", "NSlant", "NFront")
+# those that say "Next" there, or "Finale" for the last of a season; the others have the mark in that line
+SAY_NEXT = (("NTape", "Minimal"), ("NSlate", "Minimal"), ("NComic", "Compact"), ("NRibbon", "Compact"), ("NBrush", "Minimal"),
+            ("NSlant", "Minimal"))
 BAND = ("NBand", "Band")
 STACKED = ("NRail", "Rail")  # narrow and high: everything one under the other
 RIGHT = ("NFloat", "Float", "Count", "NCount")
@@ -108,11 +115,11 @@ def room_above(found, y0, height) -> None:
             _move(op, dy=-height)
 
 
-def lift_words(found, y0, height, left, right) -> None:
+def lift_words(found, y0, height, left, right, slack=1.0) -> None:
     """Whole-screen designs with their words in a column: those over ``y0`` move up, and nothing beside them."""
     for op in found.ops:
         x, y, w, h = op["rect"]
-        if not op.get("abs") and y < y0 - 0.5 and x >= left - 1 and x + w <= right + 1 and h < WHOLE * 0.8:
+        if not op.get("abs") and y < y0 - 0.5 and x >= left - slack and x + w <= right + slack and h < WHOLE * 0.8:
             _move(op, dy=-height)
 
 
@@ -234,10 +241,62 @@ def _rows_within(found, look, extras, rows, estimate) -> None:
         total += height
     total += 6.0
     for op in found.ops:
-        if op["t"] == "button" or op.get("key", "").startswith("skip"):
+        if op["t"] == "button" or op.get("key", "").startswith("skip") or (
+                op.get("key", "").startswith("close") and op["rect"][1] >= top - 0.5):
             _move(op, dy=total)
-    found.stop = (found.stop[0], found.stop[1] + total, found.stop[2])
+    if isinstance(found.stop, tuple) and found.stop[0] != "under":
+        found.stop = (found.stop[0], found.stop[1] + total, found.stop[2])
     found.ops.extend(made)
+
+
+def _on_video(op) -> dict:
+    return dict(op, color=(255, 255, 255, 220), shadow=True) if op["t"] == "text" else op
+
+
+def _rows_over(found, look, extras, rows, estimate) -> None:
+    """The lines on the video beside a design, from its foot upwards; nothing in it moves."""
+    left, foot, width, align = found.over
+    made, total = [], 0.0
+    for row in rows:
+        ops, height = _row_ops(row, left, total, width, look, True, align, extras.stars, estimate)
+        made += ops
+        total += height
+    for op in made:
+        _move(op, dy=foot - total)
+    found.ops.extend(_on_video(op) for op in made)
+
+
+def _line(found, look, options, extras, estimate) -> None:
+    """What the small forms say more, in one line over the design: the mark, the words, the stars. Under one that hangs
+    from the edge of the screen. The design keeps its side: a longer line reaches out on the other."""
+    import skip_canvas as cv
+
+    compact = options.size == "Compact"
+    mark = "" if (options.design, options.size) in SAY_NEXT else extras.mark
+    words = " \u00b7 ".join(part for part in (mark, extras.before if compact else "", extras.suffix) if part)
+    side, gap, size, high = 22.0, 3.0, 20.0, 36.0
+    stars = 5 * side + 4 * gap if extras.small_stars and compact else 0.0
+    wide = estimate(words, size, True) + 6 if words else 0.0
+    total = stars + wide + (18.0 if stars and wide else 0.0)
+    if not total:
+        return
+    place = cv.place_name(options.place)
+    share = 0.0 if "Left" in place else 1.0 if "Right" in place else 0.5
+    more = max(0.0, total + (16.0 if stars else 0.0) - found.width)
+    hangs = bool(cv.rule_of(options.design, options.size).get("hang"))
+    for op in found.ops:
+        if not op.get("abs"):
+            _move(op, dx=more * share, dy=0.0 if hangs else high)
+    x, y = share * (found.width + more - total), found.height + 4 if hangs else 0.0
+    x = min(max(x, 8.0 if stars else 0.0), found.width + more - total)
+    found.width, found.height = found.width + more, found.height + high
+    if words:
+        found.ops.append(_text((x, y, wide, 28), words, size, (255, 255, 255, 235), True, bold=True, key="extra_line"))
+        x += wide + 18
+    if stars:
+        found.ops.extend(star_ops(x, y + 3, side, gap, extras.stars))
+        found.ops.extend(_frame_ops(x - 7, y - 2, stars + 14, side + 10))
+        found.ops.append({"t": "hot", "name": "rate", "rect": (x - 7, y - 2, stars + 14, side + 10)})
 
 
 def _rows(found, look, options, extras, rows, estimate, bare, on_top=False) -> None:
@@ -289,10 +348,11 @@ def _rows(found, look, options, extras, rows, estimate, bare, on_top=False) -> N
         if plate and any(op["t"] == "pic" and op["rect"][1] < top - 0.5 for op in found.ops):
             room_on_top(found, plate, total + 4 + inset)
         else:
-            room_below(found, top - 0.5 if plate else -1.0, total)
-        made = [dict(op, color=(255, 255, 255, 220), shadow=True) if op["t"] == "text" and not plate else op for op in made]
+            # (the designs of round 8 have parts that reach over their own upper edge: all of it moves)
+            room_below(found, top - 0.5 if plate else -9999.0 if design in LINED else -1.0, total)
+        made = [_on_video(op) if not plate else op for op in made]
     elif found.height >= WHOLE and len(found.column) > 3:
-        lift_words(found, skip["rect"][1] - 6, total, x, x + row_w)
+        lift_words(found, skip["rect"][1] - 6, total, x, x + row_w, *found.column[4:5])
         top = skip["rect"][1] - total - 6
     elif found.height >= WHOLE:
         room_above(found, skip["rect"][1] - 6, total)
@@ -335,8 +395,8 @@ def _stop_button(found, look, options, label, estimate) -> None:
         found.height += found.stop[1] + 56.0
     elif found.stop == "before":
         place = (x - need, y, wide, h)
-    elif found.stop:
-        place = (found.stop[0], found.stop[1], wide, found.stop[2])
+    elif found.stop:  # (a fourth value: the first is where its right edge stands)
+        place = (found.stop[0] - (wide if len(found.stop) > 3 else 0.0), found.stop[1], wide, found.stop[2])
     elif not stacked and found.width >= WIDE:
         # a design across the screen: Cancel moves along, or Play does when Cancel stands at the screen's edge
         if close is not None and close["rect"][0] + close["rect"][2] + need <= found.width - 40:
@@ -528,21 +588,26 @@ def apply(found, look, texts, options, estimate, bare=False) -> None:
         return
     if options.size == "Full":
         rows = list(extras.rows)
-        if extras.mark and not _mark(found, look, texts, extras.mark, estimate):
+        if extras.mark and (options.design in LINED or not _mark(found, look, texts, extras.mark, estimate)):
             rows.insert(0, ("text", "[B]%s[/B]" % extras.mark.upper()))
         # a design with its words in one column, or one that fills the screen, has one place for all lines
-        one_place = options.design in BAND or found.height >= WHOLE or bool(found.within)
+        one_place = options.design in BAND or found.height >= WHOLE or bool(found.within) or bool(found.over)
         head = list(extras.head)
         if one_place:
             rows, head = head + rows, []
         if rows and found.within:
             _rows_within(found, look, extras, rows, estimate)
+        elif rows and found.over:
+            _rows_over(found, look, extras, rows, estimate)
         elif rows:
             _rows(found, look, options, extras, rows, estimate, bare)
         if head:
             _rows(found, look, options, extras, head, estimate, bare, on_top=True)
         if extras.stop:
             _stop_button(found, look, options, extras.stop, estimate)
+        return
+    if options.design in LINED:
+        _line(found, look, options, extras, estimate)
         return
     if extras.suffix:
         _suffix(found, options, extras, estimate)

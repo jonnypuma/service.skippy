@@ -13,7 +13,8 @@ import canvas_extras
 import skippy_thumbs
 from settings_utils import get_localized, log
 
-FRAME_DESIGNS = ("Landing", "Filmstrip")
+FRAME_DESIGNS = ("Landing", "Filmstrip", "Photo")
+ROUND8 = ("Tape", "Slate", "Marquee", "Comic", "Photo", "Ribbon", "Cam", "Brush", "Slant")  # skip_canvas_round8
 STRIP_FRAMES = 8
 
 
@@ -60,7 +61,7 @@ def segment_shares(segments, total, current) -> tuple:
     return tuple(out)
 
 
-def words(addon, texts) -> None:
+def words(addon, texts, design="") -> None:
     texts.land_word = get_localized(addon, 49239, "You land at")
     texts.lands_word = get_localized(addon, 49240, "Lands at")
     texts.skips_word = get_localized(addon, 49241, "Skips")
@@ -68,12 +69,38 @@ def words(addon, texts) -> None:
     texts.from_word = get_localized(addon, 49361, "From")
     texts.to_word = get_localized(addon, 49362, "To")
     texts.length_word = get_localized(addon, 49363, "Length")
+    if design in ROUND8:
+        _round8_words(addon, texts)
+
+
+def _round8_words(addon, texts) -> None:
+    texts.production_word, texts.scene_word = get_localized(addon, 49480, "Production"), get_localized(addon, 49481, "Scene")
+    texts.take_word, texts.roll_word = get_localized(addon, 49482, "Take"), get_localized(addon, 49483, "Roll")
+    texts.cut_word, texts.showing_word = get_localized(addon, 49484, "Cut"), get_localized(addon, 49485, "Now showing")
+    texts.ends_line = get_localized(addon, 49356, "Ends in %s")
+    texts.ask = get_localized(addon, 49486, "%s?").replace("%s", texts.skip)
+    texts.until = get_localized(addon, 49487, "%s until the story goes on\u2026")
+    texts.skip_shout, texts.watch_shout = get_localized(addon, 49488, "Skip!"), get_localized(addon, 49489, "Watch!")
+    texts.zap, texts.skip_to = get_localized(addon, 49491, "Zap!"), get_localized(addon, 49492, "Skip to %s")
+    texts.left_line = get_localized(addon, 49493, "%s left")
+    texts.left_then = get_localized(addon, 49494, "%s left, then the story at %s")
+    texts.stop_word = get_localized(addon, 47072, "Stop")
+    if texts.scene:
+        texts.skip_shout = texts.skip  # it goes to the scene after the credits
+
+
+def _playing(texts) -> None:
+    """What is playing: the show, the episode's number and title. A film has its title for the show."""
+    season, number = _info("VideoPlayer.Season"), _info("VideoPlayer.Episode")
+    show, title = _info("VideoPlayer.TVShowTitle"), _info("VideoPlayer.Title")
+    texts.episode = "S%s E%s" % (season, number) if show and season.isdigit() and number.isdigit() else ""
+    texts.show, texts.playing = show or title, title if show else ""
 
 
 def frame_times(design, segment, land) -> list:
     """The times (seconds) of the frames ``design`` shows for a segment that Skip leaves at ``land``."""
     target = float(land) if land else float(segment.end_seconds)
-    if design == "Landing":
+    if design in ("Landing", "Photo"):
         return [target]
     if design == "Filmstrip":
         return skippy_thumbs.strip_times(float(segment.start_seconds), target, STRIP_FRAMES)
@@ -98,19 +125,37 @@ def prepare(video, segments) -> None:
 
     def work():
         started = time.time()
-        made = sum(len(skippy_thumbs.frames(video, times)) for times in wanted)
+        made = 0
+        for times in wanted:
+            found = skippy_thumbs.frames(video, times)
+            made += len(found)
+            if design == "Photo" and found:
+                _print_ahead(addon, found[0])
         log("Skip dialog: %d frames ready ahead for %s (%.1f s)" % (made, design, time.time() - started))
 
     threading.Thread(target=work, daemon=True, name="skippy-frames").start()
 
 
+def _print_ahead(addon, frame) -> None:
+    """Instant photo: the frame as it is printed on the photo, made before the dialog is due."""
+    import skip_canvas as cv
+    import skip_layouts as sl
+    from settings_utils import addon_get_setting_text
+
+    look = sl.normalize_look(addon_get_setting_text(addon, sl.KEY_LOOK, ""))
+    for size in cv.SIZES:
+        cv.draw(cv.Options(design="Photo", size=size, look=look), cv.Texts(land_thumb=frame))
+
+
 def fill(addon, texts, design, player, segment, land) -> None:
     """Fill the fields of ``texts`` that ``design`` shows. ``land`` is where Skip arrives (seconds)."""
     try:
-        words(addon, texts)
+        words(addon, texts, design)
+        if design in ("Tape", "Slate", "Cam"):
+            _playing(texts)
         if design in FRAME_DESIGNS:
             found = skippy_thumbs.frames(player.getPlayingFile(), frame_times(design, segment, land))
-            if design == "Landing":
+            if design in ("Landing", "Photo"):
                 texts.land_thumb = found[0] if found else ""
             else:
                 texts.strip = tuple(found)

@@ -26,6 +26,7 @@ for _path in (ROOT, TOOLS):
 
 import gen_skin_1080i as gen  # noqa: E402
 import gen_canvas_round7 as round7  # noqa: E402
+import gen_canvas_round8 as round8  # noqa: E402
 import gen_skip_layouts as old  # noqa: E402  (rich(): gradients, bevels, frames)
 import skip_canvas as cv  # noqa: E402
 import skip_canvas_looks as looks  # noqa: E402
@@ -271,6 +272,7 @@ def pictures() -> dict:
     out = icons()
     out.update(numerals())
     out.update(round7.pictures())
+    out.update(round8.pictures())
     out["cv_clear.png"] = Image.new("RGBA", (8, 8), (255, 255, 255, 0))
     # masks for a picture of the library: a 16:9 picture with the inner corner of a card (16 of 320 wide),
     # and a small tile with round ends (107 x 60)
@@ -475,6 +477,7 @@ def slots_xml(folder, offset=0, indent="      ") -> str:
     out += photo("pic_po_h", level=indent)
     for slot, mask in (("pic_t1", "t1"), ("pic_t2", "t2"), ("pic_t3", "t3"), ("pic_i", "i"), ("pic_fold", "fe" if offset else "f")):
         out += photo(slot, "cv_mask_%s.png" % mask, level=indent)
+    out += photo("pic_slant", "cv8_mask_slant%s.png" % ("_p" if offset else ""), level=indent)  # behind the edge of Slant
     out += picture("art2", 0)  # the fold of a page, over what is under it
     out += picture("art3", 0)
     out += photo("logo", aspect="keep", level=indent)

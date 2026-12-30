@@ -12,11 +12,13 @@ control is zoomed around the stage's corner.
 
 from __future__ import annotations
 
+import math
 import os
 import re
 import time
 
 import canvas_extras
+import canvas_paint
 import skip_canvas as cv
 import skip_canvas_ideas as cv_ideas
 import skip_canvas_looks as looks
@@ -276,6 +278,9 @@ class Canvas:
         # sets skippy_dialog_ready), <prefix>_out makes it leave, <prefix>_pulse makes it beat
         self.prefix = prefix
         self.moves = ()  # the animations of a part made here, for the drawing in hand
+        self.pulled = ()  # the same for the stroke of a brush, which is pulled across (Appears: Pull)
+        self.focal = []  # (control, op): parts that are drawn in another way when a button has the focus (``two``, ``when``)
+        self.told_last = False  # whether the parts that shake in the last seconds have been told
         self.leave_ms = 0
         self.made = []
         self.pending = []  # controls made but not yet on the window: they go there in one call
@@ -331,16 +336,19 @@ class Canvas:
         elif abs(z - 1.0) > 1e-3 and anchor:
             anims.append(("conditional", "effect=zoom start=%.3f end=%.3f center=%.2f,%.2f time=0 condition=true"
                           % (percent, percent, anchor[0], anchor[1])))
-        anims.extend(self.moves)
+        anims.extend(self.pulled if op and op.get("pulled") and self.pulled else self.moves)
         if anims:
             self.pending_anims.append((control, anims))
 
     def _own_motion(self, op, made) -> list:
         """The motion a part has besides the dialog's: ``tilt`` (degrees it leans over its ``pivot`` as the time runs),
         ``grow`` (percent it grows around it), ``fly`` (how it goes when the answer is Skip or Play: ``(right, down,
-        degrees, percent)``) and ``quick`` (gone at once then). ``made``: a control made here, placed on the window
-        itself; a slot of the skin file has its place in the group."""
-        if not op.get("pivot") and not op.get("quick"):
+        degrees, percent)``) and ``quick`` (gone at once then). ``turn`` is how far it leans all the time, ``shake`` how far
+        it shakes in the last seconds, ``blink`` how long it is seen and unseen, ``enter`` where it comes from (right, down,
+        milliseconds, delay); ``spin`` is how long one turn takes of a part that keeps turning; ``yields`` goes when the
+        answer is given and ``answers`` comes then. ``made``: a control made here, placed on the window itself; a slot of
+        the skin file has its place in the group."""
+        if not op.get("pivot") and not any(op.get(name) for name in ("quick", "blink", "enter", "yields", "answers")):
             return []
         left, top, zoom = (self.stage or (0.0, 0.0, 100.0)) if made else (0.0, 0.0, 100.0)
         s = zoom / 100.0
@@ -349,11 +357,33 @@ class Canvas:
         out = []
         steps = float(cv.STEPS)
         done = self.condition("done")
+        if op.get("enter"):
+            right, down, come, wait = op["enter"]
+            out.append(("conditional", "effect=slide start=%d,%d end=0,0 time=%d delay=%d tween=cubic easing=out condition=%s"
+                        % (round(right * self.unit * s), round(down * self.unit * s), come, wait, self.condition("ready"))))
+        if op.get("turn"):
+            out.append(("conditional", "effect=rotate start=%.2f end=%.2f center=%.1f,%.1f time=0 condition=true"
+                        % (-op["turn"], -op["turn"], cx, cy)))
+        if op.get("spin"):
+            out.append(("conditional", "effect=rotate start=0 end=-360 center=%.1f,%.1f time=%d loop=true condition=true" % (cx, cy, op["spin"])))
+        if op.get("shake"):
+            out.append(("conditional", "effect=rotate start=%.1f end=%.1f center=%.1f,%.1f time=90 pulse=true condition=%s"
+                        % (op["shake"], -op["shake"], cx, cy, self.condition("last"))))
+        if op.get("blink"):
+            out.append(("conditional", "effect=fade start=100 end=0 time=120 delay=%d pulse=true condition=true" % op["blink"]))
+        if op.get("yields"):
+            out.append(("conditional", "effect=fade start=100 end=0 time=80 condition=%s" % done))
+        if op.get("answers"):
+            # (reversible=false: a motion of no time that goes back stays at its end, and the part would never be seen)
+            out.append(("conditional", "effect=fade start=100 end=0 time=0 reversible=false condition=!%s" % done))
         for index in range(1, cv.STEPS + 1):
-            when = "Integer.IsGreaterOrEqual(Window.Property(%s_step),%d)" % (self.prefix, index)
+            when = self.reached(index)
             if op.get("tilt"):
-                out.append(("conditional", "effect=rotate start=0 end=%.2f center=%.1f,%.1f time=500 tween=sine easing=inout condition=%s"
-                            % (-op["tilt"] / steps, cx, cy, when)))
+                turning = 500
+                if op.get("shut"):  # it goes the rest of the way when the answer is given (a clapperboard)
+                    when, turning = "[%s|%s]" % (when, done), 170  # (Kodi takes a motion apart at its spaces)
+                out.append(("conditional", "effect=rotate start=0 end=%.2f center=%.1f,%.1f time=%d tween=sine easing=inout condition=%s"
+                            % (-op["tilt"] / steps, cx, cy, turning, when)))
             if op.get("grow"):
                 out.append(("conditional", "effect=zoom start=100 end=%.2f center=%.1f,%.1f time=900 tween=sine easing=inout condition=%s"
                             % (100.0 * (1.0 + op["grow"] / 100.0) ** (1.0 / steps), cx, cy, when)))
@@ -374,6 +404,10 @@ class Canvas:
         if op.get("quick"):
             out.append(("conditional", "effect=fade start=100 end=0 time=120 condition=%s" % done))
         return out
+
+    def reached(self, step) -> str:
+        """The condition that holds once that many of the steps of the time have gone by."""
+        return "Integer.IsGreaterOrEqual(Window.Property(%s_step),%d)" % (self.prefix, step)
 
     @staticmethod
     def _to_the_corner(op) -> tuple:
@@ -446,7 +480,21 @@ class Canvas:
         self.made.append(control)
         if key:
             self.by_key[key] = (control, op)
+        if op and (op.get("two") or op.get("when") or op.get("unless")):
+            self.focal.append((control, op))
         return control
+
+    def _wanted(self, op) -> bool:
+        """Whether a part is seen with the focus where it is: some show only ``when`` a button has it, or ``unless``."""
+        if op.get("when"):
+            return op["when"] == self.focused
+        return not op.get("unless") or op["unless"] != self.focused
+
+    def _picture_name(self, op) -> str:
+        """The picture of a part; one that stands for a button may have another with the focus."""
+        if op.get("tex_on") and self.focused == op["two"][0]:
+            return op["tex_on"]
+        return op["tex"]
 
     def _ink(self, op):
         if op.get("ink_bar"):
@@ -464,6 +512,9 @@ class Canvas:
                 return self.look["foc"]
             plate = self.look.get("plate") or (40, 44, 52, 255)
             return plate[:3] + (max(plate[3], 200),)
+        if op.get("two"):
+            # a part of a button in the design's own colours: with the focus on that button, and without
+            return op["two"][1 if self.focused == op["two"][0] else 2]
         which = op.get("ink")
         if which:
             colour = cv.ink(self.look, which, self.focused == which)
@@ -476,7 +527,8 @@ class Canvas:
         """Whether the drawing does something of its own when the answer is Skip or Play: a stub tears off, a page
         turns, a board says Now."""
         ops = self.drawing.ops if self.drawing else ()
-        return any(op.get("fly") or op.get("quick") or op.get("at_end") for op in ops)
+        return bool(self.drawing and self.drawing.ending) or any(
+            op.get(name) for op in ops for name in ("fly", "quick", "at_end", "answers", "shut"))
 
     def clear(self):
         if self.made:
@@ -489,7 +541,8 @@ class Canvas:
                     except Exception:
                         pass
         self.made, self.by_key = [], {}
-        self.live = []
+        self.live, self.focal = [], []
+        self.told_last = False
         self.digit_places = {}
         for slot in self.moved:
             try:
@@ -516,6 +569,7 @@ class Canvas:
     def _set_motion(self, options, drawing, animate):
         """Work out the motion of this drawing: for what is made here (``self.moves``), for the group
         of the card and the buttons, and for the shade behind them. Returns the last two."""
+        self.pulled = ()
         if not animate:
             self.moves, self.leave_ms = (), 0
             return [], []
@@ -529,13 +583,29 @@ class Canvas:
         from_right = drawing.left + drawing.width / 2.0 >= cv.SCREEN_W / 2.0
         shown, leaving, beating = self.condition("ready"), self.condition("out"), self.condition("pulse")
         # the group lives in the screen's own units (the Studio zooms the group it sits in) ...
-        group = cv.motion(options, (cx, cy), from_right, shown, leaving, beating)
+        tall = (drawing.top + drawing.height) * self.unit
+        group = cv.motion(options, (cx, cy), from_right, shown, leaving, beating, tall=tall)
         shade = cv.motion(options, (cx, cy), from_right, shown, leaving, beating, fade_only=True)
         # ... what is made here is placed on the window itself, so on the Studio's small screen its
         # distances and its centre are those of the small screen
         left, top, stage_zoom = self.base_stage or (0.0, 0.0, 100.0)
         s = stage_zoom / 100.0
-        self.moves = tuple(cv.motion(options, (left + s * cx, top + s * cy), from_right, shown, leaving, beating, reach=s))
+        middle = (left + s * cx, top + s * cy)
+        moves = cv.motion(options, middle, from_right, shown, leaving, beating, reach=s, tall=tall * s)
+        done = self.condition("done")
+        climb = (drawing.climb[0] * self.unit, drawing.climb[1] * self.unit) if drawing.climb and not self.offset else ()
+        group = group + cv.climb_moves(climb, self.reached)
+        ending = dict(drawing.ending)
+        if ending.get("move"):
+            ending["move"] = (ending["move"][0] * self.unit, ending["move"][1] * self.unit)
+        if self.offset and ending:
+            ending = {"fade": True}  # the small screen of the Studio cannot cut off what leaves it
+        group = group + cv.ending_moves(ending, (cx, cy), done)
+        self.moves = tuple(moves + cv.climb_moves(climb, self.reached, s) + cv.ending_moves(ending, middle, done, s))
+        if way == "Pull":
+            start = left + s * drawing.left * self.unit
+            self.pulled = tuple([moves[0], ("conditional", "effect=zoom start=2,100 end=100,100 center=%.1f,%.1f time=%d tween=cubic easing=out condition=%s"
+                                            % (start, middle[1], cv.APPEAR_MS["Pull"], shown))] + moves[2:])
         self.leave_ms = cv.LEAVE_MS.get(options.leave, 160)
         return group, shade
 
@@ -615,6 +685,8 @@ class Canvas:
             if slot.startswith("hard"):  # the card's own shape, drawn in black
                 slot_pictures[slot] = slot_pictures["plate" + slot[4:]]
         zoomed_stage = self.stage
+        if self.offset and (drawing.rest or any("small" in op for op in drawing.ops)):
+            drawing.ops = [cv.at_rest(op, drawing.rest) for op in drawing.ops]
         for op in drawing.ops:
             kind = op["t"]
             # what has its place on the screen (the line round the picture) is not zoomed with the dialog
@@ -672,7 +744,10 @@ class Canvas:
                 if op.get("bare"):
                     # the button draws nothing itself (a disc made here stands for it): only its place
                     if not self.offset:
-                        self._place(cv.ID_SKIP if which == "skip" else cv.ID_CLOSE, op["rect"])
+                        self._place(cv.BUTTON_IDS.get(which, cv.ID_CLOSE), op["rect"])
+                        if which in ("more", "last"):
+                            self.window.setProperty("cv_hot_" + which, "1")
+                            self.used.add("cv_hot_" + which)
                     continue
                 if op.get("ghost"):
                     off = ""  # nothing behind it until it has the focus
@@ -695,8 +770,10 @@ class Canvas:
                     self.window.setProperty("cv_hot_" + op["name"], "1")
                     self.used.add("cv_hot_" + op["name"])
             elif kind in ("rect", "img"):
+                if self.offset and not self._wanted(op):
+                    continue  # a preview copy keeps the focus where it is
                 left, top, width, height = self._rect(op["rect"])
-                name = "sl_white.png" if kind == "rect" else op["tex"]
+                name = "sl_white.png" if kind == "rect" else self._picture_name(op)
                 strength = outline_level(getattr(options, "text_outline", "Medium"))
                 if op.get("shadow") and strength != "Off" and not drawing.overlaid:
                     for dx, dy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
@@ -710,7 +787,7 @@ class Canvas:
                 self._zoom(control, op=op)
                 if op.get("live"):
                     self.live.append((control, op))
-                if op.get("hidden"):
+                if op.get("hidden") or not self._wanted(op):
                     control.setVisible(False)  # the focus around the stars: shown when they have it
             elif kind == "fillslot":
                 # a fill cut to the shape it lies in (the Skip tile, a pill): a picture slot above the buttons
@@ -725,15 +802,19 @@ class Canvas:
                 except Exception:
                     pass
             elif kind == "text":
+                if self.offset and not self._wanted(op):
+                    continue
                 if op.get("shadow"):
                     self._shade(op)
+                elif op.get("rim"):
+                    self._rim(op)
                 self._text(op)
             elif kind == "pic":
                 # a picture of the library: a slot of the skin file, which cuts its corners
                 shape = op.get("shape", "r")
                 slot = {"back": "back", "logo": "logo", "s": "pic_s", "h": "pic_h", "r2": "pic2", "r3": "pic3",
                         "p": "pic_po", "ph": "pic_po_h", "card": "pic_card", "t1": "pic_t1", "t2": "pic_t2", "t3": "pic_t3",
-                        "fold": "pic_fold", "i": "pic_i"}.get(shape, "pic")
+                        "fold": "pic_fold", "i": "pic_i", "slant": "pic_slant"}.get(shape, "pic")
                 edges = getattr(options, "art_edges", "Look")
                 if (self.look["ri"] == 0 if edges not in ("Straight", "Rounded") else edges == "Straight"):
                     # a look with hard corners, or Artwork edges Straight
@@ -815,6 +896,15 @@ class Canvas:
             self._text(dict(op, rect=(x + dx, y + dy, w, h), color=(0, 0, 0, int(255 * dark)), key=None, ink=None,
                             shadow_of="%s:%d" % (op.get("key") or id(op), index)))
 
+    def _rim(self, op):
+        """A line round the letters in the colour ``rim``: Brush stroke, where the paint round them dries away."""
+        x, y, w, h = op["rect"]
+        for index, (dx, dy) in enumerate(((-2, -2), (2, -2), (-2, 2), (2, 2))):
+            under = dict(op, rect=(x + dx, y + dy, w, h), color=op["rim"], key=None, ink=None, fmt=None, shadow_of="%s:%d" % (op.get("key") or id(op), index))
+            if op.get("live"):
+                under["live"] = dict(op["live"])  # (it keeps what it showed last)
+            self._text(under)
+
     def _slot(self, slot, name, rect, op=None):
         import time
 
@@ -887,6 +977,8 @@ class Canvas:
         op = dict(op, font=font, wrap=wrap, placed=(x, y, z, op["rect"][0]))
         control = xbmcgui.ControlLabel(x, y + PARK, box_w, box_h, self._shown(op), font=font,
                                        textColor=looks.argb(self._ink(op)), alignment=_ALIGN[align])
+        if not self._wanted(op):
+            control.setVisible(False)
         self._add(control, op.get("key") or ("shade:%s" % op["shadow_of"] if op.get("shadow_of") else None), op, at=(x, y))
         self._zoom(control, anchor, percent, op=op)
         if op.get("live"):
@@ -913,7 +1005,7 @@ class Canvas:
 
     def _shown(self, op) -> str:
         text = "[B]%s[/B]" % op["text"] if op.get("wrap") else op["text"]
-        if op.get("ink") or op.get("ink_acc"):
+        if op.get("ink") or op.get("ink_acc") or op.get("two"):
             # What is written on a button changes colour with the focus. A label keeps the colour it was made
             # with (Kodi does not take a new one with a new text), so the colour is written into the text.
             text = "[COLOR %s]%s[/COLOR]" % (looks.argb(self._ink(op))[2:], text)
@@ -927,10 +1019,10 @@ class Canvas:
         left, top, width, height = self._rect(op["rect"])
         shade = int(round(255 * max(0.0, min(1.0, float(op.get("dim", 1.0))))))
         # (1: filled, what does not fit is cut off; 0: stretched, which a frame of the video needs not to notice)
-        control = xbmcgui.ControlImage(left, top + PARK, width, height, op["src"], aspectRatio=1 if op.get("crop") else 0,
+        control = xbmcgui.ControlImage(left, top + PARK, width, height, op["src"], aspectRatio=1 if op.get("crop") else 2 if op.get("keep") else 0,
                                        colorDiffuse=looks.argb((shade, shade, shade, 255)))
         self._add(control, at=(left, top))
-        self._zoom(control)
+        self._zoom(control, op=op)
 
     def _digit_picture(self, ch, op=None) -> str:
         if op and op.get("figures"):
@@ -1067,7 +1159,8 @@ class Canvas:
 
     def _live(self, percent) -> None:
         """The parts that follow the time: how much of it has run, whichever way the bar goes."""
-        if not self.live and not (self.drawing and any(op.get("tilt") or op.get("grow") for op in self.drawing.ops)):
+        if not self.live and not (self.drawing and (self.drawing.climb or any(
+                op.get("tilt") or op.get("grow") or op.get("shake") for op in self.drawing.ops))):
             return
         share = max(0.0, min(100.0, float(percent))) / 100.0
         gone = 1.0 - share if getattr(self.options, "falling", False) else share
@@ -1082,6 +1175,10 @@ class Canvas:
             except Exception:
                 pass
         last = self.left_s is not None and self.left_s <= cv.PULSE_SECONDS
+        if last != self.told_last and any(op.get("shake") for op in self.drawing.ops):
+            self.told_last = last
+            self.window.setProperty("%s_last" % self.prefix, "true" if last else "")
+            self.used.add("%s_last" % self.prefix)
         for control, op in self.live:
             try:
                 self._live_one(control, op, op["live"], gone, last)
@@ -1125,6 +1222,40 @@ class Canvas:
                 r, g, b, a = live["ink"]
                 pale = looks.argb((r, g, b, int(a * live["low"]))).replace("0x", "")
                 self.set_text(op["key"], "%s[COLOR %s]%s[/COLOR]" % (live["text"][:at], pale, live["text"][at:]))
+        elif kind == "disc":
+            # the tape on a reel: a disc that gets smaller, or larger, about its middle
+            share = gone if live["rise"] else 1.0 - gone
+            now = round(math.sqrt(live["least"] ** 2 + (live["most"] ** 2 - live["least"] ** 2) * share) * self.unit * 2) / 2.0
+            if now != was:
+                live["now"] = now
+                x, y, w, h = op["rect"]
+                r = now / self.unit
+                left, top, width, height = self._rect((x + w / 2.0 - r, y + h / 2.0 - r, 2 * r, 2 * r))
+                control.setPosition(left, top)
+                control.setWidth(width)
+                control.setHeight(height)
+        elif kind == "fade":
+            # a veil that goes (or comes) with the time
+            share = min(1.0, gone / live.get("until", 1.0)) ** live.get("power", 1.0)
+            now = int(round(live["from"] + (live["to"] - live["from"]) * share))
+            if now != was:
+                live["now"] = now
+                control.setColorDiffuse(looks.argb(op["color"][:3] + (now,)))
+        elif kind == "cell":
+            # one cell of a battery: full, half empty, empty; the last one has the colour of a warning
+            left = (1.0 - gone) * live["count"]
+            now = (1.0 if live["index"] < int(left + 1e-6) else 0.55 if live["index"] < left - 1e-6 else 0.14, 1.0 - gone < 0.25)
+            if now != was:
+                live["now"] = now
+                control.setColorDiffuse(looks.argb(looks.with_alpha(live["warn"] if now[1] else op["color"], now[0])))
+        elif kind == "made":
+            # a picture that is painted again as the time runs (bulbs that go out, a stroke that dries)
+            now = int(gone * live["steps"] + 1e-6)
+            if now != was:
+                live["now"] = now
+                path = canvas_paint.frame_of(live, now)
+                if path:
+                    control.setImage(path)
         elif kind == "line":
             now = cv7.line_piece(live, gone, last)
             if now != was:
@@ -1284,6 +1415,20 @@ class Canvas:
         if which == self.focused:
             return
         self.focused = which
+        for control, op in self.focal:
+            try:
+                if op.get("when") or op.get("unless"):
+                    control.setVisible(self._wanted(op))
+                    continue
+                colour = looks.argb(self._ink(op))
+                if op["t"] == "text":
+                    control.setLabel(self._shown(op), textColor=colour)
+                    continue
+                if op.get("tex_on"):
+                    control.setImage(self._path(self._picture_name(op)))
+                control.setColorDiffuse(colour)
+            except Exception:
+                pass
         for index in range(4):
             found = self.by_key.get("rate_frame%d" % index)
             if found:

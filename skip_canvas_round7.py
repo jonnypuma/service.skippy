@@ -60,7 +60,7 @@ def lettering(ops, x, y, value, font, size, color, align="l", line=1.2, room=Non
     Without the picture (another script, no Pillow) a label of the skin takes its place."""
     if room:
         size = fit(value, font, size, room)
-    found = ct.word(value, font, size, line)
+    found = ct.word(value, font, size, line, whole=True)
     if found is None:
         wide = min(room or 9999.0, cv.estimate(value, size * 0.8, True) + 8)
         left = x if align == "l" else x - wide if align == "r" else x - wide / 2.0
@@ -73,7 +73,7 @@ def lettering(ops, x, y, value, font, size, color, align="l", line=1.2, room=Non
     if room and wide > room:  # a very long word at its smallest size: narrower letters rather than half a word
         wide = room
     left = x if align == "l" else x - wide if align == "r" else x - wide / 2.0
-    op = {"t": "img", "tex": found["path"], "rect": (left - margin, y, wide + 2 * margin, found["height"]), "color": color}
+    op = {"t": "img", "tex": found["path"], "rect": (left - margin, y - found["rise"], wide + 2 * margin, found["height"]), "color": color}
     op.update(more)
     ops.append(op)
     return wide

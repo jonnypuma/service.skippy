@@ -220,8 +220,11 @@ def find_movie_successor(item, *, skip_watched=False, current=None) -> Optional[
     )
     rows = ((response.get("result") or {}).get("setdetails") or {}).get("movies") or []
     row = pick_next_movie(rows, current, skip_watched=skip_watched)
-    if not row:
-        return None
+    return movie_item(row) if row else None
+
+
+def movie_item(row) -> dict:
+    """A movie of the library (a row with ``_MOVIE_SET_PROPERTIES``) as the item to offer."""
     return {
         "source": SOURCE_MOVIE,
         "movieid": _positive_int(row.get("movieid")),

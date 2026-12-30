@@ -38,6 +38,7 @@ class SkinPrompt:
     label: str = ""
     play_label: str = ""
     close_label: str = ""
+    note: str = ""
     countdown: str = ""
     seconds_left: int = 0
     progress: int = 0
@@ -104,6 +105,7 @@ def build_prompt(addon, next_item, begin, end, timed, end_action, still_watching
         label=texts["label"],
         play_label=texts["play"],
         close_label=texts["close"],
+        note=texts.get("note", ""),
     )
 
 

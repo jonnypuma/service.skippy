@@ -1,5 +1,40 @@
 # Changelog
 
+## [8.50.0] - 2026-12-30
+
+### Added
+
+- **Ten new designs**, each in Full, Compact and Minimal, in all 20 looks, with pictures on the Studio's preset wall. The first nine are for the skip dialog and Up Next:
+  - **Videotape**: a cassette with the segment on its label; the tape runs from one reel to the other. In Up Next it comes out of its sleeve, which shows the next episode.
+  - **Clapperboard**: the show, the episode and the time in chalk. The sticks come down as the time runs out and clap when you press the button.
+  - **Marquee**: the sign over a cinema's door with loose letters. Its bulbs go out one by one.
+  - **Comic**: a panel with a speech bubble and a burst for a button. In Up Next this episode and the next are printed as comic panels.
+  - **Instant photo**: a photo of where Skip lands, or of the next episode, that develops as the time runs.
+  - **Ribbon**: a cloth ribbon from the top of the screen that is pulled up as the time runs.
+  - **Camcorder**: a red dot, marks in the corners and a battery that runs down.
+  - **Brush stroke**: a stroke of paint that dries up from the left until only the button is left.
+  - **Slant**: slanted lettering as in sports broadcasts. In Up Next, Full, the next episode moves in behind a slanted edge.
+  - **Front page** (Up Next): a newspaper with the episode's title as its headline, its picture and plot, and the other episodes of the season.
+- A long title in these designs goes on two lines, or ends in dots, rather than becoming too small to read.
+
+### Fixed
+
+- The preset wall's pictures of the designs that are as wide as the screen (Cinema band, Filmstrip, Letterbox, Segment map, Edge line) had a black strip at the edge.
+- **Ticket**: the dots and rings over a capital letter (Ü, Å) at the top of a title were cut off.
+
+## [8.49.0] - 2026-12-30
+
+### Added
+
+- **Warn about missing episodes** (Next episode, off by default). When the episode after the one you watch is not in your library, Up Next says so, "Episode 4 is missing from your library", over the episode it offers instead. That one then never starts by itself, also with automatic play on. Works for one or more episodes, the start of a new season and whole seasons.
+- **Show when the next episode airs** (Next episode, off by default). When you are up to date with a show, the popup after its last episode also gives the date of the next one, or says that a newer one has aired already. The dates come from TMDB, so it needs a TMDB API key: Skippy's own or the one of TheMovieDB Helper.
+- **Suggest movies after a movie** (Next episode, off by default). When a movie ends and no other follows it in a collection, the popup offers up to three movies from your library that you have not watched, of the same kind. Choose one with Left and Right; nothing starts by itself. A preview button in the settings shows it now.
+- Skins that draw the popup themselves get `Skippy.NextEpisode.Note` with what is missing or the date of the next episode.
+
+### Fixed
+
+- The Season map design and **Season progress** mark the episode that is playing also when the one after it is missing.
+
 ## [8.48.5] - 2026-12-30
 
 ### Added

@@ -5,12 +5,14 @@ shows its plain form."""
 
 from __future__ import annotations
 
+import next_episode_notice as notice
 import skip_canvas_extras
 import skippy_thumbs
 from settings_utils import get_localized, log
 
 ROUND7 = ("NIsland", "NLeader", "NTicket", "NFrame", "NTitle", "NBoard", "NPage")
-DESIGNS = ("NLanding", "NFilm", "NLetter", "NCaption", "NSeason", "NLogo", "NCount") + ROUND7
+ROUND8 = ("NTape", "NSlate", "NMarquee", "NComic", "NPhoto", "NRibbon", "NCam", "NBrush", "NSlant", "NFront")
+DESIGNS = ("NLanding", "NFilm", "NLetter", "NCaption", "NSeason", "NLogo", "NCount") + ROUND7 + ROUND8
 STRIP_FRAMES = 8
 LEAD_KINDS = ("recap", "intro")
 LEAD_GAP = 10.0  # how far from the start (or from the block before) a recap or intro may begin
@@ -62,6 +64,7 @@ def season_row(rows, next_season, next_number, playing=True) -> tuple:
     mine = sorted((r for r in rows or () if r.get("season") == next_season and (r.get("episode") or 0) > 0),
                   key=lambda r: r.get("episode"))
     out, seen = [], set()
+    before = max([row.get("episode") for row in mine if row.get("episode") < (next_number or 0)] or [0])
     for row in mine:
         number = row.get("episode")
         if number in seen:
@@ -69,8 +72,8 @@ def season_row(rows, next_season, next_number, playing=True) -> tuple:
         seen.add(number)
         if number == next_number:
             state = "next"
-        elif playing and number == next_number - 1:
-            state = "current"  # what is playing now
+        elif playing and number == before:
+            state = "current"  # what is playing now (episode 3 when 4 is missing and 5 comes next)
         else:
             state = "watched" if (row.get("playcount") or 0) > 0 else "todo"
         out.append((number, state))
@@ -137,7 +140,7 @@ def _round7(addon, texts, episode, queue=None) -> None:
     # when each of the coming episodes would start, one after the other
     twelve, now = _twelve_hours(), datetime.datetime.now()
     texts.now_time = time_of_day(now, twelve)
-    if "show_end" in episode:
+    if notice.of(episode):
         texts.starts_at, texts.board_times = "", ()  # nothing starts by itself there
         return
     moment, times = now + datetime.timedelta(seconds=_whole(texts.seconds) or 0), []
@@ -147,6 +150,72 @@ def _round7(addon, texts, episode, queue=None) -> None:
         runtime = _whole(item.get("runtime"))
         moment = moment + datetime.timedelta(seconds=runtime) if moment and runtime else None
     texts.board_times = tuple(times)
+
+
+def _line(addon, number, english) -> str:
+    """A translated line with its place for the time left; one without it has it at its end."""
+    text = get_localized(addon, number, english)
+    return text if "%s" in text else text + " %s"
+
+
+def _round8(addon, texts, episode, queue=None) -> None:
+    """The words of the ten designs of next_canvas_round8."""
+    import datetime
+
+    up_in = texts.up_in  # what the time left counts to: "Ends in" when nothing starts by itself
+    _round7(addon, texts, episode, queue)
+    texts.scene_next, texts.roll_word = get_localized(addon, 49479, "Next scene"), get_localized(addon, 49483, "Roll")
+    texts.coming_up, texts.next_issue = _line(addon, 49477, "Coming up in %s"), _line(addon, 49478, "Next issue in %s")
+    texts.play_shout, texts.zap = get_localized(addon, 49490, "Play!"), get_localized(addon, 49491, "Zap!")
+    texts.paper_name, texts.also_word = get_localized(addon, 49495, "The Evening Episode"), get_localized(addon, 49496, "Also this season")
+    evening = datetime.datetime.now().hour >= 18
+    texts.tonight = get_localized(addon, 49497, "Tonight") if evening else texts.up_next
+    texts.question = ""
+    if notice.of(episode):
+        _count_to(texts, up_in)
+        if notice.nothing_follows(episode):
+            texts.scene_next = texts.up_next  # "Continue watching"
+
+
+def _count_to(texts, words) -> None:
+    """The lines with the time left say ``words`` before it."""
+    texts.next_in = texts.up_in = texts.starts_short = texts.in_word = words
+    texts.coming_up = texts.next_issue = words.replace("%", "") + " %s"
+
+
+LABELLED = ("NSlate", "NRibbon", "NFront")  # the middle form has a small line over the title: the question stands there
+
+
+def ask(texts, design, size) -> None:
+    """Still watching? stands where these designs say what comes and when: once in a small form."""
+    texts.question = texts.scene_next = texts.next_word = texts.tonight = texts.up_next
+    _count_to(texts, texts.up_next)
+    texts.play_shout = texts.play + "!"
+    if size != "Full":
+        texts.episode = texts.in_word = ""
+        if size != "Compact" or design not in LABELLED:
+            texts.title = texts.up_next
+
+
+_BEFORE = {}  # the episode before the one that plays: looked up once
+
+
+def before(episode) -> tuple:
+    """``(picture, title)`` of the episode before the one that is playing now, for the pile of photos."""
+    show, season, number = episode.get("tvshowid"), _whole(episode.get("season")), _whole(episode.get("episode"))
+    if not show or season is None or number is None or notice.of(episode):
+        return "", ""
+    key = (show, season, number)
+    if key not in _BEFORE:
+        from remote_http import jsonrpc
+
+        response = jsonrpc("VideoLibrary.GetEpisodes", {"tvshowid": show, "season": season, "properties": ["title", "episode", "thumbnail"]},
+                           log_errors=False)
+        rows = sorted((row for row in (response.get("result") or {}).get("episodes") or [] if 0 < (row.get("episode") or 0) < number),
+                      key=lambda row: row["episode"])
+        _BEFORE.clear()
+        _BEFORE[key] = (rows[-2].get("thumbnail") or "", rows[-2].get("title") or "") if len(rows) > 1 else ("", "")
+    return _BEFORE[key]
 
 
 def _landing(addon, texts, episode) -> None:
@@ -197,6 +266,11 @@ def sample(addon, texts, design, still, episode=None, queue=None) -> None:
     if design in ROUND7:
         texts.now_thumb = still
         _round7(addon, texts, episode or {}, queue)
+    elif design in ROUND8:
+        texts.now_thumb = texts.before_thumb = still
+        word = get_localized(addon, 49365, "Episode")
+        texts.now_title, texts.before_title = "%s 2" % word, "%s 1" % word
+        _round8(addon, texts, episode or {}, queue)
 
 
 def fill(addon, texts, design, episode, queue=None) -> None:
@@ -216,6 +290,14 @@ def fill(addon, texts, design, episode, queue=None) -> None:
             _round7(addon, texts, episode, queue)
             if design == "NLeader":
                 texts.now_thumb = skip_canvas_extras._info("Player.Art(thumb)")
+        elif design in ROUND8:
+            texts.now_thumb = texts.now_title = texts.before_thumb = texts.before_title = ""
+            _round8(addon, texts, episode, queue)
+            if design in ("NComic", "NPhoto"):
+                texts.now_thumb = skip_canvas_extras._info("Player.Art(thumb)")
+                texts.now_title = skip_canvas_extras._info("VideoPlayer.Title")
+            if design == "NPhoto":
+                texts.before_thumb, texts.before_title = before(episode)
         elif design == "NLanding":
             _landing(addon, texts, episode)
         elif design == "NFilm":

@@ -5510,3 +5510,159 @@ msgstr "Δεν μπορούν να αποθηκευτούν τμήματα γι�
 msgctxt "#49458"
 msgid "Segments cannot be saved for live TV and radio."
 msgstr "Δεν μπορούν να αποθηκευτούν τμήματα για ζωντανή τηλεόραση και ραδιόφωνο."
+
+msgctxt "#49459"
+msgid "Warn about missing episodes"
+msgstr "Προειδοποίηση για επεισόδια που λείπουν"
+
+msgctxt "#49460"
+msgid "When the episode after this one is not in your library, Up Next says which one is missing and offers the next one you do have. That one then never starts by itself, also with automatic play on."
+msgstr "Όταν το επόμενο επεισόδιο δεν υπάρχει στη βιβλιοθήκη σας, το Up Next λέει ποιο λείπει και προτείνει το επόμενο που έχετε. Αυτό τότε δεν ξεκινά ποτέ μόνο του, ούτε με ενεργή την αυτόματη αναπαραγωγή."
+
+msgctxt "#49461"
+msgid "Show when the next episode airs"
+msgstr "Εμφάνιση ημερομηνίας επόμενου επεισοδίου"
+
+msgctxt "#49462"
+msgid "When you are up to date with a show, the popup after its last episode also gives the date of the next one. The date comes from TMDB: it needs a TMDB API key, Skippy's own (see Online APIs (TMDB) in the settings) or the one of TheMovieDB Helper."
+msgstr "Όταν έχετε δει όλα τα επεισόδια μιας σειράς που συνεχίζεται, το παράθυρο μετά το τελευταίο δείχνει και την ημερομηνία του επόμενου. Η ημερομηνία προέρχεται από το TMDB: χρειάζεται κλειδί API του TMDB, του Skippy (δείτε Διαδικτυακά APIs (TMDB) στις ρυθμίσεις) ή του TheMovieDB Helper."
+
+msgctxt "#49463"
+msgid "Suggest movies after a movie"
+msgstr "Πρόταση ταινιών μετά από ταινία"
+
+msgctxt "#49464"
+msgid "When a movie ends and none follows it in its collection, offer up to three movies from your library that you have not watched, of a similar kind. Nothing starts by itself. Only while the next movie in a collection is offered."
+msgstr "Όταν τελειώνει μια ταινία και δεν ακολουθεί άλλη στη συλλογή της, προτείνονται έως τρεις ταινίες παρόμοιου είδους από τη βιβλιοθήκη σας που δεν έχετε δει. Τίποτα δεν ξεκινά μόνο του. Μόνο όσο προτείνεται η επόμενη ταινία μιας συλλογής."
+
+msgctxt "#49465"
+msgid "Preview: movies after a movie"
+msgstr "Προεπισκόπηση: ταινίες μετά από ταινία"
+
+msgctxt "#49466"
+msgid "Shows that popup as it would look now, with movies from your library that would be offered after the one you watched last."
+msgstr "Δείχνει το παράθυρο όπως θα ήταν τώρα, με ταινίες από τη βιβλιοθήκη σας που θα προτείνονταν μετά από αυτήν που είδατε τελευταία."
+
+msgctxt "#49467"
+msgid "Episode %s is missing from your library"
+msgstr "Λείπει το επεισόδιο %s από τη βιβλιοθήκη σας"
+
+msgctxt "#49468"
+msgid "Episodes %s are missing from your library"
+msgstr "Λείπουν τα επεισόδια %s από τη βιβλιοθήκη σας"
+
+msgctxt "#49469"
+msgid "Season %s is missing from your library"
+msgstr "Λείπει ο κύκλος %s από τη βιβλιοθήκη σας"
+
+msgctxt "#49470"
+msgid "Seasons %s are missing from your library"
+msgstr "Λείπουν οι κύκλοι %s από τη βιβλιοθήκη σας"
+
+msgctxt "#49471"
+msgid "Next episode: %s"
+msgstr "Επόμενο επεισόδιο: %s"
+
+msgctxt "#49472"
+msgid "A newer episode aired on %s"
+msgstr "Νεότερο επεισόδιο προβλήθηκε: %s"
+
+msgctxt "#49473"
+msgid "Movies you haven't seen yet"
+msgstr "Ταινίες που δεν έχετε δει ακόμη"
+
+msgctxt "#49474"
+msgid "Watch another movie?"
+msgstr "Να δείτε άλλη μία ταινία;"
+
+msgctxt "#49475"
+msgid "Choose another"
+msgstr "Επιλογή άλλης"
+
+msgctxt "#49476"
+msgid "There are no unwatched movies in your library."
+msgstr "Δεν υπάρχουν ταινίες που δεν έχετε δει στη βιβλιοθήκη σας."
+
+msgctxt "#49477"
+msgid "Coming up in %s"
+msgstr "Έρχεται σε %s"
+
+msgctxt "#49478"
+msgid "Next issue in %s"
+msgstr "Επόμενο τεύχος σε %s"
+
+msgctxt "#49479"
+msgid "Next scene"
+msgstr "Επόμενη σκηνή"
+
+msgctxt "#49480"
+msgid "Production"
+msgstr "Παραγωγή"
+
+msgctxt "#49481"
+msgid "Scene"
+msgstr "Σκηνή"
+
+msgctxt "#49482"
+msgid "Take"
+msgstr "Λήψη"
+
+msgctxt "#49483"
+msgid "Roll"
+msgstr "Ρολό"
+
+msgctxt "#49484"
+msgid "Cut"
+msgstr "Κοπή"
+
+msgctxt "#49485"
+msgid "Now showing"
+msgstr "Προβάλλεται τώρα"
+
+msgctxt "#49486"
+msgid "%s?"
+msgstr "%s;"
+
+msgctxt "#49487"
+msgid "%s until the story goes on…"
+msgstr "%s μέχρι να συνεχιστεί η ιστορία…"
+
+msgctxt "#49488"
+msgid "Skip!"
+msgstr "Παράλειψη!"
+
+msgctxt "#49489"
+msgid "Watch!"
+msgstr "Δες το!"
+
+msgctxt "#49490"
+msgid "Play!"
+msgstr "Παίξε!"
+
+msgctxt "#49491"
+msgid "Zap!"
+msgstr "Ζαπ!"
+
+msgctxt "#49492"
+msgid "Skip to %s"
+msgstr "Μετάβαση στο %s"
+
+msgctxt "#49493"
+msgid "%s left"
+msgstr "απομένουν %s"
+
+msgctxt "#49494"
+msgid "%s left, then the story at %s"
+msgstr "απομένουν %s, μετά η ιστορία στο %s"
+
+msgctxt "#49495"
+msgid "The Evening Episode"
+msgstr "Το Βραδινό Επεισόδιο"
+
+msgctxt "#49496"
+msgid "Also this season"
+msgstr "Επίσης αυτή τη σεζόν"
+
+msgctxt "#49497"
+msgid "Tonight"
+msgstr "Απόψε"

@@ -13,6 +13,7 @@ import hashlib
 from io import BytesIO
 
 import canvas_extras
+import next_episode_notice as notice
 import next_episode_show_end as show_end
 from settings_utils import get_localized, log
 
@@ -204,11 +205,11 @@ def apply(addon, texts, design, facts, episode, revealed=False, still_watching=F
     """Word the switched-on extras into ``texts`` (a ``next_canvas.Texts``)."""
     episode = episode or {}
     wanted = set(facts.get("wanted") or ())
-    ending = show_end.is_show_end(episode)  # the end of a show is told, and rated, whatever is switched on
-    if ending and not show_end.has_offer(episode):
+    special = notice.of(episode)  # the end of a show is told, and rated, whatever is switched on
+    if not notice.about_the_next(episode):
         wanted &= {"rate"}  # nothing comes next to tell about
     texts.extras = None
-    if (not wanted and not ending) or still_watching:
+    if (not wanted and not special) or still_watching:
         return
     try:
         extras = canvas_extras.Extras()
@@ -240,12 +241,9 @@ def apply(addon, texts, design, facts, episode, revealed=False, still_watching=F
             rows.append(("season", tuple(state for _n, state in season["blocks"]), words))
             suffix.append(get_localized(addon, 49261, "%d left") % left)
             extras.short = extras.short or suffix[-1]
-        told = show_end.rows(addon, episode) if ending else ()
-        if ending and show_end.has_offer(episode):
-            extras.head = told  # over the other show
-        else:
-            rows.extend(told)  # the design itself names the show
-        if any(row[0] == "stars" for row in told):
+        extras.head, told = special.told(addon, episode) if special else ((), ())
+        rows.extend(told)
+        if any(row[0] == "stars" for row in tuple(extras.head) + tuple(told)):
             facts["rated"] = facts.get("rated") or show_end.rated(episode)
             extras.stars = int(round((facts["rated"].get("userrating") or 0) / 2.0))
         elif "rate" in wanted and (current.get("id") or current.get("sample")) and current.get("type") in ("episode", "movie"):

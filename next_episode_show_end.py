@@ -195,9 +195,10 @@ def offer_line(addon, item) -> str:
 
 def lines(addon, item) -> dict:
     """The words of a popup that Skippy does not draw: heading, label and the two buttons."""
-    close = get_localized(addon, 40001, "Close")
-    return {"heading": headline(addon, item), "label": offer_line(addon, item),
-            "play": get_localized(addon, 47050, "Play now") if has_offer(item) else close, "close": close}
+    close, airs = get_localized(addon, 40001, "Close"), airs_line(addon, item)
+    found = {"heading": headline(addon, item), "label": offer_line(addon, item),
+             "play": get_localized(addon, 47050, "Play now") if has_offer(item) else close, "close": close}
+    return dict(found, note=airs) if airs else found
 
 
 def design_for(design, options, item):
@@ -217,16 +218,34 @@ def design_for(design, options, item):
     return design, dataclasses.replace(options, **more)
 
 
-def word(addon, texts, item, design, timed=False) -> None:
-    """Write the texts of a drawn design (``next_canvas.Texts``) for the end of a show."""
+def count_words(addon, texts, timed=False, movie=False) -> None:
+    """What the time left of a popup says that starts nothing when it runs out."""
     def plain(number, words):
         return get_localized(addon, number, words).replace("%s", "").strip()
 
     if timed:
         texts.starts = texts.starts_short = texts.up_in = plain(47125, "Closing in %s")
     else:
-        texts.starts = plain(47051, "Episode ends in %s")
+        texts.starts = plain(47147, "Movie ends in %s") if movie else plain(47051, "Episode ends in %s")
         texts.starts_short = texts.up_in = plain(49356, "Ends in %s")
+
+
+def fit_count(texts, design) -> None:
+    """The two designs that are all about the count say what it counts to."""
+    if design == "NLeader":
+        texts.up_next = "%s \u00b7 %s {cd}" % (texts.up_next, texts.up_in)  # nothing starts when its count is over
+    if design == "NCount":
+        texts.title = "%s: %s \u00b7" % (texts.next_word, texts.title)  # over the large figures: "... ends in"
+
+
+def counting_words(addon, texts, design, timed=False, movie=False) -> None:
+    count_words(addon, texts, timed, movie)
+    fit_count(texts, design)
+
+
+def word(addon, texts, item, design, timed=False) -> None:
+    """Write the texts of a drawn design (``next_canvas.Texts``) for the end of a show."""
+    count_words(addon, texts, timed)
     texts.close = get_localized(addon, 40001, "Close")
     if not has_offer(item):
         texts.up_next = get_localized(addon, *_SHORT.get(item["show_end"].get("state"), _SHORT[LAST]))
@@ -247,21 +266,36 @@ def word(addon, texts, item, design, timed=False) -> None:
         # the episode's own title says little here: the show's name takes its place, and it opens the plot
         texts.plot = " \u00b7 ".join(part for part in (texts.title, texts.plot) if part)
         texts.title = texts.show
-    if design == "NLeader":
-        texts.up_next = "%s \u00b7 %s {cd}" % (texts.up_next, texts.up_in)  # nothing starts when its count is over
-    if design == "NCount":
-        texts.title = "%s: %s \u00b7" % (texts.next_word, texts.title)  # over the large figures: "... ends in"
+    fit_count(texts, design)
+
+
+def airs_line(addon, item) -> str:
+    """``Next episode: Friday, 8 January`` for a show that goes on, or "" when no date is known."""
+    if not item["show_end"].get("airs"):
+        return ""
+    import next_episode_airdate
+
+    return next_episode_airdate.line(addon, item)
 
 
 def rows(addon, item) -> tuple:
-    """The lines put into the design: what has ended, and the stars for the show when it has. A show that goes on is not
-    rated each time its newest episode ends."""
+    """The lines put into the design: what has ended, when a running show goes on, and the stars for a show that has
+    ended. A show that goes on is not rated each time its newest episode ends."""
     facts, out = item["show_end"], []
     if has_offer(item):
         out.append(("text", "[B]%s[/B]" % headline(addon, item)))
+    airs = airs_line(addon, item)
+    if airs:
+        out.append(("text", airs))
     if facts.get("ended"):
         out.append(("stars", get_localized(addon, 49354, "How was it?"), get_localized(addon, 49255, "Up to rate")))
     return tuple(out)
+
+
+def told(addon, item) -> tuple:
+    """``(lines over the design, lines in it)``: over the other show, or in the design that names the show itself."""
+    found = rows(addon, item)
+    return (found, ()) if has_offer(item) else ((), found)
 
 
 def rated(item) -> dict:

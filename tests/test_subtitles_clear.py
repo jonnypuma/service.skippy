@@ -43,6 +43,9 @@ class PlaceTests(unittest.TestCase):
             for size in cv.SIZES:
                 low, high = skip(design, size), skip(design, size, room=cv.SUBTITLE_ROOM)
                 self.assertEqual(high.left, low.left)
+                if cv.rule_of(design, size).get("fixed"):  # it fills the screen: Camcorder
+                    self.assertEqual((high.top, cv.stands_low(design, size, "BottomRight")), (low.top, False), (design, size))
+                    continue
                 self.assertEqual(foot(high), max(foot(low), 214), (design, size))
                 self.assertGreaterEqual(high.top, 0)
                 if foot(low) >= cv.SUBTITLE_ROOM:

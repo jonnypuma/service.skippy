@@ -32,7 +32,8 @@ from next_episode_appearance import (
     zoom_corner,
 )
 from next_episode_lookup import is_movie_item
-from next_episode_show_end import is_show_end
+import next_episode_notice as notice
+import next_movie_ideas as ideas
 from next_episode_state import END_CLOSE, END_GUARD_S, END_PLAY, TIMED_OUT
 from next_episode_view import (
     countdown_mode,
@@ -449,8 +450,11 @@ def show_next_episode_dialog(
         import next_layouts
 
         found = draft if draft is not None else load_popup_draft(addon)
-        if is_show_end(next_episode) and not next_layouts.is_drawn(found.get(next_layouts.KEY_LAYOUT)):
-            # the end of a show has stars to give, which only the drawn designs have
+        if ideas.is_ideas(next_episode) and not still_watching:
+            # movies to choose from always come in the design made for it
+            draft = found = dict(found, **{next_layouts.KEY_LAYOUT: "Queue"})
+        elif notice.of(next_episode) and not still_watching and not next_layouts.is_drawn(found.get(next_layouts.KEY_LAYOUT)):
+            # a line more to say, or stars to give, which only the drawn designs have
             found = dict(found, **{next_layouts.KEY_LAYOUT: "CardA"})
         if next_layouts.is_drawn(found.get(next_layouts.KEY_LAYOUT)):
             # a design Skippy draws itself: the window file of the drawn skip dialog
@@ -552,6 +556,25 @@ def show_end_preview(addon) -> None:
     if popup_is_native(addon):
         heading, body = build_toast_texts(addon, item)
         xbmcgui.Dialog().notification(heading, body, addon.getAddonInfo("icon") or "", 6000, False)
+        return
+    show_next_episode_dialog(addon, None, item, 0.0, _PREVIEW_LOOP_S, draft=load_popup_draft(addon), preview=True)
+
+
+def movie_ideas_preview(addon) -> None:
+    """Settings: the movies the popup would offer now, after the movie watched last. Nothing is played."""
+    from next_episode_appearance import load_popup_draft
+    from next_episode_prompt import popup_is_native
+    from next_episode_toast import build_toast_texts
+
+    item = ideas.sample()
+    icon = addon.getAddonInfo("icon") or ""
+    if item is None:
+        heading, body = get_localized(addon, 43000, "Skippy"), get_localized(
+            addon, 49476, "There are no unwatched movies in your library.")
+    else:
+        heading, body = build_toast_texts(addon, item)
+    if item is None or popup_is_native(addon):
+        xbmcgui.Dialog().notification(heading, body, icon, 6000, False)
         return
     show_next_episode_dialog(addon, None, item, 0.0, _PREVIEW_LOOP_S, draft=load_popup_draft(addon), preview=True)
 

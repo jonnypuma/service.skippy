@@ -5510,3 +5510,159 @@ msgstr "Segmenter kan ikke lagres for denne videoen: Emby spiller den fra en net
 msgctxt "#49458"
 msgid "Segments cannot be saved for live TV and radio."
 msgstr "Segmenter kan ikke lagres for direkte-TV og radio."
+
+msgctxt "#49459"
+msgid "Warn about missing episodes"
+msgstr "Varsle om manglende episoder"
+
+msgctxt "#49460"
+msgid "When the episode after this one is not in your library, Up Next says which one is missing and offers the next one you do have. That one then never starts by itself, also with automatic play on."
+msgstr "Når episoden etter denne ikke er i biblioteket ditt, sier Up Next hvilken som mangler, og tilbyr den neste du har. Den starter da aldri av seg selv, heller ikke med automatisk avspilling slått på."
+
+msgctxt "#49461"
+msgid "Show when the next episode airs"
+msgstr "Vis når neste episode sendes"
+
+msgctxt "#49462"
+msgid "When you are up to date with a show, the popup after its last episode also gives the date of the next one. The date comes from TMDB: it needs a TMDB API key, Skippy's own (see Online APIs (TMDB) in the settings) or the one of TheMovieDB Helper."
+msgstr "Når du er à jour med en serie, viser vinduet etter den siste episoden også datoen for den neste. Datoen kommer fra TMDB: det krever en TMDB API-nøkkel, Skippys egen (se Nett-API-er (TMDB) i innstillingene) eller den fra TheMovieDB Helper."
+
+msgctxt "#49463"
+msgid "Suggest movies after a movie"
+msgstr "Foreslå filmer etter en film"
+
+msgctxt "#49464"
+msgid "When a movie ends and none follows it in its collection, offer up to three movies from your library that you have not watched, of a similar kind. Nothing starts by itself. Only while the next movie in a collection is offered."
+msgstr "Når en film slutter og ingen følger etter den i samlingen, tilbys opptil tre filmer av lignende slag fra biblioteket ditt som du ikke har sett. Ingenting starter av seg selv. Bare så lenge neste film i en samling tilbys."
+
+msgctxt "#49465"
+msgid "Preview: movies after a movie"
+msgstr "Forhåndsvisning: filmer etter en film"
+
+msgctxt "#49466"
+msgid "Shows that popup as it would look now, with movies from your library that would be offered after the one you watched last."
+msgstr "Viser vinduet slik det ville sett ut nå, med filmer fra biblioteket ditt som ville blitt tilbudt etter den du så sist."
+
+msgctxt "#49467"
+msgid "Episode %s is missing from your library"
+msgstr "Episode %s mangler i biblioteket ditt"
+
+msgctxt "#49468"
+msgid "Episodes %s are missing from your library"
+msgstr "Episodene %s mangler i biblioteket ditt"
+
+msgctxt "#49469"
+msgid "Season %s is missing from your library"
+msgstr "Sesong %s mangler i biblioteket ditt"
+
+msgctxt "#49470"
+msgid "Seasons %s are missing from your library"
+msgstr "Sesongene %s mangler i biblioteket ditt"
+
+msgctxt "#49471"
+msgid "Next episode: %s"
+msgstr "Neste episode: %s"
+
+msgctxt "#49472"
+msgid "A newer episode aired on %s"
+msgstr "En nyere episode ble sendt %s"
+
+msgctxt "#49473"
+msgid "Movies you haven't seen yet"
+msgstr "Filmer du ikke har sett ennå"
+
+msgctxt "#49474"
+msgid "Watch another movie?"
+msgstr "Se en film til?"
+
+msgctxt "#49475"
+msgid "Choose another"
+msgstr "Velg en annen"
+
+msgctxt "#49476"
+msgid "There are no unwatched movies in your library."
+msgstr "Det er ingen usette filmer i biblioteket ditt."
+
+msgctxt "#49477"
+msgid "Coming up in %s"
+msgstr "Kommer om %s"
+
+msgctxt "#49478"
+msgid "Next issue in %s"
+msgstr "Neste nummer om %s"
+
+msgctxt "#49479"
+msgid "Next scene"
+msgstr "Neste scene"
+
+msgctxt "#49480"
+msgid "Production"
+msgstr "Produksjon"
+
+msgctxt "#49481"
+msgid "Scene"
+msgstr "Scene"
+
+msgctxt "#49482"
+msgid "Take"
+msgstr "Take"
+
+msgctxt "#49483"
+msgid "Roll"
+msgstr "Rull"
+
+msgctxt "#49484"
+msgid "Cut"
+msgstr "Kutt"
+
+msgctxt "#49485"
+msgid "Now showing"
+msgstr "Vises nå"
+
+msgctxt "#49486"
+msgid "%s?"
+msgstr "%s?"
+
+msgctxt "#49487"
+msgid "%s until the story goes on…"
+msgstr "%s til historien fortsetter…"
+
+msgctxt "#49488"
+msgid "Skip!"
+msgstr "Hopp over!"
+
+msgctxt "#49489"
+msgid "Watch!"
+msgstr "Se den!"
+
+msgctxt "#49490"
+msgid "Play!"
+msgstr "Spill av!"
+
+msgctxt "#49491"
+msgid "Zap!"
+msgstr "Zap!"
+
+msgctxt "#49492"
+msgid "Skip to %s"
+msgstr "Hopp til %s"
+
+msgctxt "#49493"
+msgid "%s left"
+msgstr "%s igjen"
+
+msgctxt "#49494"
+msgid "%s left, then the story at %s"
+msgstr "%s igjen, så historien ved %s"
+
+msgctxt "#49495"
+msgid "The Evening Episode"
+msgstr "Aftenepisoden"
+
+msgctxt "#49496"
+msgid "Also this season"
+msgstr "Også denne sesongen"
+
+msgctxt "#49497"
+msgid "Tonight"
+msgstr "I kveld"

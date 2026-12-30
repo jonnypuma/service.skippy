@@ -1228,7 +1228,19 @@ def main():
     bool_setting(g, "next_episode_hide_skip_dialogs", 1, "47007", "47008", True, vis=_ne_on)
     bool_setting(g, "next_episode_mark_watched", 1, "47009", "47010", True, vis=_ne_on)
     bool_setting(g, "next_episode_movies", 1, "47149", "47150", True, vis=_ne_on)
+    bool_setting(g, "next_episode_movie_ideas", 0, "49463", "49464", False, vis=_ne_on, en=[("next_episode_movies", "true")])
+    action_setting(
+        g,
+        "settings_action_movie_ideas_preview",
+        0,
+        "49465",
+        "49466",
+        "RunScript(service.skippy,movie_ideas_preview)",
+        vis=_ne_on + [("next_episode_movie_ideas", "true")],
+    )
+    bool_setting(g, "next_episode_missing", 0, "49459", "49460", False, vis=_ne_on)
     bool_setting(g, "next_episode_show_end", 0, "49346", "49347", True, vis=_ne_on)
+    bool_setting(g, "next_episode_air_date", 0, "49461", "49462", False, vis=_ne_on, en=[("next_episode_show_end", "true")])
     action_setting(
         g,
         "settings_action_show_end_preview",

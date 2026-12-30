@@ -5510,3 +5510,159 @@ msgstr "Voor deze video kunnen geen segmenten worden opgeslagen: Emby speelt hem
 msgctxt "#49458"
 msgid "Segments cannot be saved for live TV and radio."
 msgstr "Voor live-tv en radio kunnen geen segmenten worden opgeslagen."
+
+msgctxt "#49459"
+msgid "Warn about missing episodes"
+msgstr "Waarschuwen voor ontbrekende afleveringen"
+
+msgctxt "#49460"
+msgid "When the episode after this one is not in your library, Up Next says which one is missing and offers the next one you do have. That one then never starts by itself, also with automatic play on."
+msgstr "Als de aflevering na deze niet in je bibliotheek staat, zegt Up Next welke ontbreekt en biedt het de volgende aan die je wel hebt. Die start dan nooit vanzelf, ook niet als automatisch afspelen aanstaat."
+
+msgctxt "#49461"
+msgid "Show when the next episode airs"
+msgstr "Tonen wanneer de volgende aflevering komt"
+
+msgctxt "#49462"
+msgid "When you are up to date with a show, the popup after its last episode also gives the date of the next one. The date comes from TMDB: it needs a TMDB API key, Skippy's own (see Online APIs (TMDB) in the settings) or the one of TheMovieDB Helper."
+msgstr "Als je bij bent met een serie, geeft het venster na de laatste aflevering ook de datum van de volgende. De datum komt van TMDB: daarvoor is een TMDB API-sleutel nodig, die van Skippy (zie Online-API's (TMDB) in de instellingen) of die van TheMovieDB Helper."
+
+msgctxt "#49463"
+msgid "Suggest movies after a movie"
+msgstr "Films voorstellen na een film"
+
+msgctxt "#49464"
+msgid "When a movie ends and none follows it in its collection, offer up to three movies from your library that you have not watched, of a similar kind. Nothing starts by itself. Only while the next movie in a collection is offered."
+msgstr "Als een film eindigt en er in de collectie geen volgt, worden tot drie soortgelijke films uit je bibliotheek aangeboden die je nog niet hebt gezien. Er start niets vanzelf. Alleen zolang de volgende film uit een collectie wordt aangeboden."
+
+msgctxt "#49465"
+msgid "Preview: movies after a movie"
+msgstr "Voorbeeld: films na een film"
+
+msgctxt "#49466"
+msgid "Shows that popup as it would look now, with movies from your library that would be offered after the one you watched last."
+msgstr "Toont dat venster zoals het er nu uit zou zien, met films uit je bibliotheek die na de laatst bekeken film zouden worden aangeboden."
+
+msgctxt "#49467"
+msgid "Episode %s is missing from your library"
+msgstr "Aflevering %s ontbreekt in je bibliotheek"
+
+msgctxt "#49468"
+msgid "Episodes %s are missing from your library"
+msgstr "Afleveringen %s ontbreken in je bibliotheek"
+
+msgctxt "#49469"
+msgid "Season %s is missing from your library"
+msgstr "Seizoen %s ontbreekt in je bibliotheek"
+
+msgctxt "#49470"
+msgid "Seasons %s are missing from your library"
+msgstr "Seizoenen %s ontbreken in je bibliotheek"
+
+msgctxt "#49471"
+msgid "Next episode: %s"
+msgstr "Volgende aflevering: %s"
+
+msgctxt "#49472"
+msgid "A newer episode aired on %s"
+msgstr "Er was al een nieuwere aflevering op %s"
+
+msgctxt "#49473"
+msgid "Movies you haven't seen yet"
+msgstr "Films die je nog niet hebt gezien"
+
+msgctxt "#49474"
+msgid "Watch another movie?"
+msgstr "Nog een film kijken?"
+
+msgctxt "#49475"
+msgid "Choose another"
+msgstr "Een andere kiezen"
+
+msgctxt "#49476"
+msgid "There are no unwatched movies in your library."
+msgstr "Er staan geen ongeziene films in je bibliotheek."
+
+msgctxt "#49477"
+msgid "Coming up in %s"
+msgstr "Volgt over %s"
+
+msgctxt "#49478"
+msgid "Next issue in %s"
+msgstr "Volgend nummer over %s"
+
+msgctxt "#49479"
+msgid "Next scene"
+msgstr "Volgende scène"
+
+msgctxt "#49480"
+msgid "Production"
+msgstr "Productie"
+
+msgctxt "#49481"
+msgid "Scene"
+msgstr "Scène"
+
+msgctxt "#49482"
+msgid "Take"
+msgstr "Take"
+
+msgctxt "#49483"
+msgid "Roll"
+msgstr "Rol"
+
+msgctxt "#49484"
+msgid "Cut"
+msgstr "Cut"
+
+msgctxt "#49485"
+msgid "Now showing"
+msgstr "Nu te zien"
+
+msgctxt "#49486"
+msgid "%s?"
+msgstr "%s?"
+
+msgctxt "#49487"
+msgid "%s until the story goes on…"
+msgstr "%s tot het verhaal verdergaat…"
+
+msgctxt "#49488"
+msgid "Skip!"
+msgstr "Overslaan!"
+
+msgctxt "#49489"
+msgid "Watch!"
+msgstr "Kijken!"
+
+msgctxt "#49490"
+msgid "Play!"
+msgstr "Afspelen!"
+
+msgctxt "#49491"
+msgid "Zap!"
+msgstr "Zap!"
+
+msgctxt "#49492"
+msgid "Skip to %s"
+msgstr "Ga naar %s"
+
+msgctxt "#49493"
+msgid "%s left"
+msgstr "nog %s"
+
+msgctxt "#49494"
+msgid "%s left, then the story at %s"
+msgstr "nog %s, dan het verhaal op %s"
+
+msgctxt "#49495"
+msgid "The Evening Episode"
+msgstr "De Avondaflevering"
+
+msgctxt "#49496"
+msgid "Also this season"
+msgstr "Ook dit seizoen"
+
+msgctxt "#49497"
+msgid "Tonight"
+msgstr "Vanavond"

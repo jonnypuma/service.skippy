@@ -62,6 +62,12 @@ def source_of(texts, options) -> str:
     return found[0]["src"] if picture(found, texts, options, (0, 0, 100, 60), "h") else ""
 
 
+def nc_fmt(ops, rect, template, texts, size, key, color, **more):
+    import next_canvas as nc
+
+    return nc._fmt(ops, rect, template, texts, size, {}, key, color=color, **more)
+
+
 def up_next_line(ops, x, y, w, h, look, texts, size, color, **more):
     import next_canvas as nc
 

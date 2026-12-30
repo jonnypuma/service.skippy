@@ -1501,6 +1501,10 @@ class SettingsDefinitionTests(unittest.TestCase):
             "next_episode_popup_card_opacity": ("Look", "2"),
             "next_episode_popup_position": ("BottomRight", "1"),
             "next_episode_popup_size": ("Normal", "1"),
+            "next_episode_movie_ideas": ("false", "0"),
+            "settings_action_movie_ideas_preview": (None, "0"),
+            "next_episode_missing": ("false", "0"),
+            "next_episode_air_date": ("false", "0"),
             "next_episode_popup_layout": ("CardA", "1"),
             "next_episode_popup_layout_look": ("fgd", "1"),
             # the options of a drawn popup design (next_canvas.OPTION_KEYS)

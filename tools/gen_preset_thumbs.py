@@ -8,7 +8,7 @@
 A miniature is the 720p skin file of a layout (``SkipLayout_<name>.xml``) drawn on a whole
 1280 x 720 screen in the colours of a look and scaled down to 320 x 180: plates, buttons, bars and
 rings as they are, every line of text as a bar of its length class (no font is needed, so the
-pictures are the same on every machine). The dialog sits bottom right (or where its anchor puts
+pictures are the same on every machine); the designs of round 8 with their own letters. The dialog sits bottom right (or where its anchor puts
 it), a third of the segment has run, and Skip has the focus.
 
 Output: ``resources/skins/default/media/pt_<Layout>_<look>.png`` (``skip_layouts.thumb``).
@@ -21,7 +21,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageStat
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
@@ -201,6 +201,8 @@ def render(layout, code) -> Image.Image:
 
 
 _CANVAS_PICTURES = {}
+# designs with letters and shapes of their own: their miniatures show those (paint_canvas), not bars
+LETTERED = ("Tape", "Slate", "Marquee", "Comic", "Photo", "Ribbon", "Cam", "Brush", "Slant")
 
 
 def render_canvas(name, code) -> Image.Image:
@@ -209,11 +211,18 @@ def render_canvas(name, code) -> Image.Image:
     import skip_canvas as cv
     import skip_canvas_looks as cvlooks
 
+    look = cvlooks.look(code)
+    big = backdrop().resize((1920, 1080), Image.LANCZOS)
+    if name in LETTERED:
+        import paint_canvas
+
+        options = cv.Options(design=name, look=code)
+        drawing = cv.draw(options, cv.Texts(land_thumb=os.path.join(ROOT, "fanart.png")))
+        paint_canvas.paint(big, drawing, options, cv, cv.bare_look(look, drawing.corners))
+        return _cropped(big, drawing)
     if not _CANVAS_PICTURES:
         _CANVAS_PICTURES.update(canvas_gen.pictures())
-    look = cvlooks.look(code)
     drawing = cv.draw(cv.Options(design=name, look=code), cv.Texts())
-    big = backdrop().resize((1920, 1080), Image.LANCZOS)
 
     def nine_of(picture_name, width, height, border):
         source = _CANVAS_PICTURES[picture_name].convert("RGBA")
@@ -285,7 +294,11 @@ def render_canvas(name, code) -> Image.Image:
             x = rect[0] if op.get("align", "l") == "l" else rect[0] + rect[2] - width if op["align"] == "r" else rect[0] + (rect[2] - width) / 2.0
             y = rect[1] + (rect[3] - bar_h) / 2.0
             paint(big, (x, y, x + width, y + bar_h), colour, bar_h / 2.0)
-    crop_w = int(max(drawing.width + 150, (drawing.height + 150) * 16 / 9.0, 780))
+    return _cropped(big, drawing)
+
+
+def _cropped(big, drawing) -> Image.Image:
+    crop_w = int(min(1920, max(drawing.width + 150, (drawing.height + 150) * 16 / 9.0, 780)))
     crop_h = int(round(crop_w * 9 / 16.0))
     left = int(max(0, min(1920 - crop_w, drawing.left + drawing.width / 2.0 - crop_w / 2.0)))
     top = int(max(0, min(1080 - crop_h, drawing.top + drawing.height / 2.0 - crop_h / 2.0)))
@@ -309,13 +322,20 @@ def _png(picture) -> bytes:
     return buffer.getvalue()
 
 
+def _alike(name, one, other) -> bool:
+    if not name.startswith(tuple("pt_%s_" % design for design in LETTERED)):
+        return one.tobytes() == other.tobytes()
+    # letters come out a shade different with another version of Pillow
+    return max(ImageStat.Stat(ImageChops.difference(one, other)).mean) < 2.0
+
+
 def stale() -> list:
     out = []
     for name, picture in pictures().items():
         path = os.path.join(MEDIA, name)
         try:
             with Image.open(path) as found:
-                same = found.size == picture.size and found.convert("RGB").tobytes() == picture.tobytes()
+                same = found.size == picture.size and _alike(name, found.convert("RGB"), picture)
         except OSError:
             same = False
         if not same:

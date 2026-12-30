@@ -14,6 +14,7 @@ where a browser would put them.
 from __future__ import annotations
 
 import hashlib
+import itertools
 import os
 import threading
 import time
@@ -25,6 +26,19 @@ FONTS = {
     "anton": "Anton-Regular.ttf",
     "mono": "CommitMono-400-Regular.ttf",
     "serif": "DaylightSerif-Medium.ttf",
+    # round 8 (the four named Skippy ... are cut-down copies of typefaces whose names are reserved: see the README)
+    "marker": "PermanentMarker-Regular.ttf",  # a cassette's label, a white board
+    "chalk": "SkippyChalk-Bold.ttf",  # the clapperboard
+    "playhouse": "SkippyPlayhouse-Regular.ttf",  # over a cinema's sign
+    "comic": "Bangers-Regular.ttf",
+    "hand": "Caveat-Bold.ttf",  # under an instant photo
+    "screen": "VT323-Regular.ttf",  # the camcorder
+    "brush": "YujiBoku-Regular.ttf",
+    "race": "BarlowCondensed-ExtraBoldItalic.ttf",  # Slant
+    "headline": "SkippyHeadline-Black.ttf",  # the front page: its headline, its name, its columns
+    "blackletter": "SkippyBlackletter-Bold.ttf",
+    "news": "OldStandard-Regular.ttf",
+    "newsbold": "OldStandard-Bold.ttf",
 }
 FOLDER = "special://temp/skippy_type/"
 VERSION = "1"  # part of every name: raise it when the painting changes
@@ -72,14 +86,73 @@ def _font(name, size):
     return _FONTS[key]
 
 
+_HAS = {}  # (typeface, letter): whether it has it. Drawing a letter to find out takes time on a small box
+
+
 def can_write(text, name) -> bool:
     """True when the typeface has every letter of ``text``."""
     try:
-        font = _font(name, 40)
-        blank = bytes(font.getmask(chr(0xFFFF)))
-        return all(ch.isspace() or bytes(font.getmask(ch)) != blank for ch in set(str(text)))
+        for ch in str(text):
+            if ch.isspace():
+                continue
+            if (name, ch) not in _HAS:
+                font = _font(name, 40)
+                _HAS[(name, ch)] = bytes(font.getmask(ch)) != bytes(font.getmask(chr(0xFFFF)))
+            if not _HAS[(name, ch)]:
+                return False
+        return True
     except Exception:
         return False
+
+
+def cut_short(text, size, room, measure, dots="\u2026") -> str:
+    """The text with ``dots`` in place of what has no room. ``measure(text, size)`` tells how wide a text is."""
+    text = str(text or "")
+    if measure(text, size) <= room:
+        return text
+    low, high = 0, len(text)
+    while low < high:
+        middle = (low + high + 1) // 2
+        if measure(text[:middle].rstrip() + dots, size) <= room:
+            low = middle
+        else:
+            high = middle - 1
+    return text[:low].rstrip(" ,.:;-\u00b7") + dots
+
+
+SHARES = (1.0, 0.62, 0.45)  # how large the letters may be, of the size asked for, on one line, two and three
+
+
+def broken(text, size, room, measure, most=2, shares=SHARES, least=0.4) -> tuple:
+    """``(lines, size)``: a title on one line where it can stay large, else on as many as let it be larger. One too long
+    even for that keeps the smallest size (``least``) and ends in dots."""
+    words = str(text or "").split()
+    if len(words) < 2:
+        fits = max(size * least, min(size, size * room / max(1.0, measure(str(text or ""), size))))
+        return [cut_short(text, fits, room * 1.02, measure)], fits
+    found, fits = [], 0.0
+    for count in range(1, min(most, len(words)) + 1):
+        def parts(cuts):
+            edges = (0,) + cuts + (len(words),)
+            return [" ".join(words[a:b]) for a, b in zip(edges, edges[1:])]
+
+        lines = min((parts(cuts) for cuts in itertools.combinations(range(1, min(len(words), 24)), count - 1)),
+                    key=lambda each: max(measure(line, size) for line in each))
+        fit = min(size * shares[count - 1], size * room / max(1.0, max(measure(line, size) for line in lines)))
+        if not found or fit > fits * 1.12:
+            found, fits = lines, fit
+        if fits >= size * 0.62:
+            break
+    if fits >= size * least:
+        return found, fits
+    fits, found = size * least, [""]
+    for word in words:
+        longer = (found[-1] + " " + word).strip()
+        if len(found) < most and found[-1] and measure(longer, fits) > room:
+            found.append(word)
+        else:
+            found[-1] = longer
+    return [cut_short(line, fits, room, measure) for line in found], fits
 
 
 def _save(picture, name) -> str:
@@ -137,22 +210,50 @@ def width(text, name, size, track=0.0) -> float:
         return 0.55 * size * len(str(text)) + track * size * len(str(text))
 
 
-def word(text, name, size, line=1.2):
-    """A text as one picture: ``{"path", "width", "height", "margin"}``."""
+THIN = {"chalk": 0.6}  # letters full of fine lines, that would go grey at a small size
+
+
+def reach(font, text, size, line, stroke=0) -> tuple:
+    """How far a text goes over the upper and the lower edge of its line: the dots of a capital \u00dc, a cedilla."""
+    _left, top, _right, bottom = font.getbbox(str(text), anchor="ls", stroke_width=int(stroke))
+    base, high = _baseline(font, size, line), int(round(size * line))
+    return max(0, int(round(-top - base)) + 1) if -top > base else 0, max(0, int(round(bottom + base - high)) + 1) if bottom + base > high else 0
+
+
+def mask_of(text, name, size, line=1.2, track=0.0, stroke=0, over=0, under=0):
+    """``(mask, width, margin)``: a text as a greyscale picture. ``track`` is the space after every letter as a share of
+    the size, ``stroke`` the pixels it is thickened by all round (the line round the letters of a comic).
+    ``over`` and ``under``: pixels added to the height of its line (see ``reach``)."""
+    from PIL import Image, ImageDraw
+
+    font = _font(name, size)
+    margin = MARGIN + int(stroke)
+    wide = int(round(font.getlength(text) + track * size * max(0, len(text) - 1))) + 1
+    mask = Image.new("L", (wide + 2 * margin, int(round(size * line)) + over + under), 0)
+    draw, base = ImageDraw.Draw(mask), _baseline(font, size, line) + over
+    if not track:
+        draw.text((margin, base), text, font=font, fill=255, anchor="ls", stroke_width=int(stroke))
+    else:
+        for index, ch in enumerate(text):
+            at = margin + font.getlength(text[:index]) + index * track * size
+            draw.text((at, base), ch, font=font, fill=255, anchor="ls", stroke_width=int(stroke))
+    if name in THIN:
+        mask = mask.point([int(round(255 * (v / 255.0) ** THIN[name])) for v in range(256)])
+    return mask, wide, margin
+
+
+def word(text, name, size, line=1.2, track=0.0, stroke=0, whole=False):
+    """A text as one picture: ``{"path", "width", "height", "margin"}`` (see ``mask_of``). ``whole``: a letter that is
+    higher than its line is not cut off; the picture then starts ``rise`` pixels over the line."""
     text, size = str(text or ""), max(6, int(round(size)))
     if not text or not can_write(text, name):
         return None
-    file_name = _key("word", text, name, size, line)
+    file_name = _key("word", text, name, size, line, *((track, stroke) if track or stroke else ()), *(("whole",) if whole else ()))
 
     def make():
-        from PIL import Image, ImageDraw
-
-        font = _font(name, size)
-        wide = int(round(font.getlength(text))) + 1
-        high = int(round(size * line))
-        mask = Image.new("L", (wide + 2 * MARGIN, high), 0)
-        ImageDraw.Draw(mask).text((MARGIN, _baseline(font, size, line)), text, font=font, fill=255, anchor="ls")
-        return {"path": _save(_white(mask), file_name), "width": wide, "height": high, "margin": MARGIN}
+        over, under = reach(_font(name, size), text, size, line, stroke) if whole else (0, 0)
+        mask, wide, margin = mask_of(text, name, size, line, track, stroke, over, under)
+        return {"path": _save(_white(mask), file_name), "width": wide, "height": mask.size[1], "margin": margin, "rise": over}
 
     return _keep(file_name, make)
 
@@ -180,20 +281,23 @@ def letters(text, name, size, track=0.0, line=1.24):
     return {"letters": out, "width": total, "height": high, "margin": MARGIN}
 
 
-def figures(name, size, line=1.2):
+TIGHT = {"chalk": 0.9}  # figures of very different widths: a cell a little narrower than the widest of them
+
+
+def figures(name, size, line=1.2, stroke=0):
     """The figures and the colon, for a time that changes: ``{"height", "margin", "0": (path, width), ..., ":": ...}``.
     Every figure has the width of the widest, so a time does not shake as it runs."""
     out = {"margin": MARGIN}
     wide = 0
     for ch in "0123456789:":
-        one = word(ch, name, size, line)
+        one = word(ch, name, size, line, 0.0, stroke)
         if one is None:
             return None
-        out["height"] = one["height"]
+        out["height"], out["margin"] = one["height"], one["margin"]
         out[ch] = (one["path"], one["width"])
         if ch != ":":
             wide = max(wide, one["width"])
-    out["figure"] = wide
+    out["figure"] = wide * TIGHT.get(name, 1.0)
     return out
 
 

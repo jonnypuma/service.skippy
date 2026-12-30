@@ -29,6 +29,7 @@ Only while the skin draws the prompt (``Skippy.SkinNextEpisode``):
 ``Skippy.NextEpisode.Visible``          ``true`` while the prompt is up
 ``Skippy.NextEpisode.StillWatching``    ``true`` when it asks "Still watching?"
 ``Skippy.NextEpisode.Heading``          ``Play next episode?`` / ``Still watching?``
+``Skippy.NextEpisode.Note``             ``Episode 4 is missing from your library`` / ``Next episode: Friday, 8 January``
 ``Skippy.NextEpisode.PlayLabel``        ``Play now`` / ``Continue``
 ``Skippy.NextEpisode.CloseLabel``       ``Close`` / ``Stop``
 ``Skippy.NextEpisode.Countdown``        ``Episode ends in 00:42`` (or ``starts in``, ``Closing in``)
@@ -98,6 +99,7 @@ KEYS = (
     "NextEpisode.Visible",
     "NextEpisode.StillWatching",
     "NextEpisode.Heading",
+    "NextEpisode.Note",
     "NextEpisode.PlayLabel",
     "NextEpisode.CloseLabel",
     "NextEpisode.Countdown",
@@ -151,8 +153,8 @@ def _next_episode_values(monitor) -> dict:
     if not isinstance(item, dict) or not item:
         return {}
     prompt = getattr(state, "skin_prompt", None)
-    if isinstance(item.get("show_end"), dict) and getattr(prompt, "finished", True):
-        return {}  # the show ends here: another show's episode is an offer, not what comes next
+    if ("show_end" in item or "ideas" in item) and getattr(prompt, "finished", True):
+        return {}  # nothing follows: another show's episode, or another movie, is an offer, not what comes next
     try:
         from next_episode_lookup import episode_label, is_movie_item
 
@@ -178,6 +180,7 @@ def _next_episode_values(monitor) -> dict:
                 "NextEpisode.Visible": "true",
                 "NextEpisode.StillWatching": "true" if prompt.still_watching else "",
                 "NextEpisode.Heading": prompt.heading,
+                "NextEpisode.Note": prompt.note,
                 "NextEpisode.PlayLabel": prompt.play_label,
                 "NextEpisode.CloseLabel": prompt.close_label,
                 "NextEpisode.Countdown": prompt.countdown,

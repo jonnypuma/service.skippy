@@ -17,7 +17,8 @@ import next_canvas as nc
 import next_canvas_extras
 import next_episode_extras as extras_of
 import next_episode_dialog as base
-import next_episode_show_end as show_end
+import next_episode_notice as notice
+import next_movie_ideas as ideas
 import next_layouts as nl
 import skip_canvas as cv
 import skip_canvas_dialog as scd
@@ -165,6 +166,8 @@ def queue_row(addon, episode) -> tuple:
     """A card of the Queue: ``(episode, title, minutes, picture)``."""
     season, number = parse_int(episode.get("season")), parse_int(episode.get("episode"))
     code = "S%d E%d" % (season, number) if season is not None and number is not None and season >= 0 and number >= 0 else ""
+    if is_movie_item(episode) and (parse_int(episode.get("year")) or 0) > 0:
+        code = str(parse_int(episode["year"]))  # a movie has its year there
     return (code, (episode.get("title") or "").strip() or code, minutes(addon, episode),
             episode.get("thumb") or episode.get("fanart") or episode.get("poster") or "")
 
@@ -193,7 +196,7 @@ def tick(canvas, shown, secs) -> None:
 
 
 # how many of the coming episodes a design shows
-QUEUES = {"NQueue": 3, "NBoard": 4, "NLeader": 2}
+QUEUES = {"NQueue": 3, "NBoard": 4, "NLeader": 2, "NFront": 5}
 
 
 # What was made ready ahead of time for an episode: {"key": its file or title, "queue": [...]}
@@ -243,19 +246,19 @@ def preload(addon, episode) -> dict:
     draw.read_fonts()
     queue = []
     options = options_for(addon, draft, design)
+    special = notice.of(episode)
+    if special:
+        design, options = special.design_for(design, options, episode)
     if queue_length(design, options):
         try:
-            from next_episode_lookup import find_queue
-
-            queue = find_queue(episode, queue_length(design, options)) or []
+            queue = coming(episode, queue_length(design, options)) or []
         except Exception:
             queue = []
     _READY.clear()
     _READY.update(key=_episode_key(episode), queue=queue)
     texts = texts_for(addon, episode, "0:45", 45, 100.0, queue=queue or None)
-    if show_end.is_show_end(episode):
-        design, options = show_end.design_for(design, options, episode)
-        show_end.word(addon, texts, episode, design)
+    if special:
+        special.word(addon, texts, episode, design)
     next_canvas_extras.fill(addon, texts, design, episode, queue)  # (frames of the video are cut here, ahead of time)
     nc.draw(options, texts)
     pictures = [episode.get(name) for name in ("thumb", "fanart", "poster", "logo")]
@@ -264,6 +267,15 @@ def preload(addon, episode) -> dict:
     done = {"drawn": True, "design": design, "queue": len(queue), "pictures": cached, "ms": int((time.time() - started) * 1000)}
     log_always("Up Next made ready ahead: %s" % done)
     return done
+
+
+def coming(episode, count) -> list:
+    """The items of a design that shows several: the episodes that follow each other, or the movies to choose from."""
+    if ideas.is_ideas(episode):
+        return ideas.queue_of(episode)[:count]
+    from next_episode_lookup import find_queue
+
+    return find_queue(episode, count)
 
 
 def queue_length(design, options) -> int:
@@ -297,27 +309,29 @@ class NextCanvasDialog(scd.Shrinks, base.NextEpisodeDialog):
         """The options and the texts of the popup as it is now, drawn."""
         left = seconds_left(head, self.total)
         options = options_for(self.addon, self.draft, self._nc_design)
-        ending = show_end.is_show_end(self.next_episode)  # the last episode of a show: other words, and the stars
-        if ending:
-            self._nc_design, options = show_end.design_for(self._nc_design, options, self.next_episode)
+        special = None if self.still_watching else notice.of(self.next_episode)  # it has something else to say
+        if special:
+            self._nc_design, options = special.design_for(self._nc_design, options, self.next_episode)
         if queue_length(self._nc_design, options) and not self._nc_queue:
             self._nc_queue = self._find_queue(queue_length(self._nc_design, options))
         texts = texts_for(self.addon, self.next_episode, clock(left), max(0, int(round(float(left)))),
                           self._bar_percent(head) or 0.0, self.still_watching, queue=self._nc_queue)
         if not _yes(reader(self.addon, self.draft)("logo")):
             texts.logo = ""
-        if ending:
-            show_end.word(self.addon, texts, self.next_episode, self._nc_design, self.timed)
+        if special:
+            special.word(self.addon, texts, self.next_episode, self._nc_design, self.timed)
         next_canvas_extras.fill(self.addon, texts, self._nc_design, self.next_episode, self._nc_queue)
         if self.still_watching:
             texts.play_word, texts.play_from, texts.start_at = texts.play, "", 0.0
             if self._nc_design in next_canvas_extras.ROUND7:
                 # the question stands where these designs say what comes and when
                 texts.up_in = texts.long_episode = texts.show = texts.up_next
+            elif self._nc_design in next_canvas_extras.ROUND8:
+                next_canvas_extras.ask(texts, self._nc_design, options.size)
         if self._nc_facts is None:
             wanted = extras_of.wanted_from(reader(self.addon, self.draft))
             # the preview of a show's end has a real episode to tell about; the Studio's has none
-            self._nc_facts = extras_of.sample(wanted) if getattr(self, "preview", False) and not ending \
+            self._nc_facts = extras_of.sample(wanted) if getattr(self, "preview", False) and not special \
                 else extras_of.read(self.next_episode, wanted)
         self._nc_facts["size"] = options.size
         extras_of.apply(self.addon, texts, self._nc_design, self._nc_facts, self.next_episode,
@@ -358,7 +372,7 @@ class NextCanvasDialog(scd.Shrinks, base.NextEpisodeDialog):
             self._canvas = draw.Canvas(self, folder, media)
             self.next_episode.pop("last_one", None)
             options = self._build(head)
-            if not self.still_watching and not show_end.is_show_end(self.next_episode):
+            if not self.still_watching and not notice.of(self.next_episode):
                 self._form_start(options)  # (a question stays open)
             self._wire_focus()
         except Exception as exc:
@@ -389,14 +403,12 @@ class NextCanvasDialog(scd.Shrinks, base.NextEpisodeDialog):
 
     def _find_queue(self, count=3) -> list:
         """The next episode and those after it (the preview shows its one so many times)."""
-        from next_episode_lookup import find_queue
-
         if _READY.get("key") == _episode_key(self.next_episode) and _READY.get("queue"):
             queue = list(_READY["queue"])  # looked up ahead of time
             queue[0] = self.next_episode  # (the popup rewrites this one in place when a later card is chosen)
         else:
             try:
-                queue = find_queue(self.next_episode, count)
+                queue = coming(self.next_episode, count)
             except Exception:
                 queue = []
         queue = queue or [self.next_episode]
@@ -480,8 +492,7 @@ class NextCanvasDialog(scd.Shrinks, base.NextEpisodeDialog):
         self._canvas.set_card(index)
         if index < len(self._nc_queue):
             row = queue_row(self.addon, self._nc_queue[index])
-            texts = texts_for(self.addon, self.next_episode, "", 0, 0.0)
-            label = cv._caps(texts.play_one.format(ep=row[0] or row[1]), self._canvas.look or {"caps": False})
+            label = cv._caps(self._nc_drawn[1].play_one.format(ep=row[0] or row[1]), self._canvas.look or {"caps": False})
             self._canvas.set_text("skip_label", label)
 
     def _play_card(self, index):
