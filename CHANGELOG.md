@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.48.2] - 2026-12-30
+
+### Changed
+
+- **Check all sidecars double-checks with all your online sources.** An episode that is out of line was only looked up at TheIntroDB. Now the sources you have turned on are gone through in your order, the next one when the one before has no time for the episode, as **Fix all** already did. Fewer episodes with correct times are listed. IntroDB.app's daily open data is read for this, not its API. A source that is left out in the settings is not asked.
+- The add-on's description in Kodi and the README name all online sources: TheIntroDB, IntroDB.app, IntroHater and AniSkip. The README also says that movies can use IntroDB.app as the second choice, and that IntroHater's times are not saved to sidecars during playback.
+
 ## [8.48.1] - 2026-12-30
 
 ### Changed

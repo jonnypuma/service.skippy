@@ -2,19 +2,19 @@
 """Sidecar check: which episodes have times that are out of line with the rest of their season.
 
 The credits of a season's episodes nearly always start the same number of seconds before the end, and its
-intros are equally long. Measured on 913 episodes with a sidecar in a real library (2026-12): the spread
+intros are equally long. Where an intro starts is not compared: the scene before it has another length each time. Measured on 913 episodes with a sidecar in a real library (2026-12): the spread
 inside a season is 1 or 2 seconds, while 2 to 3 in 100 episodes are far off. Of 1,900 more, 44 were out of line.
 
 What is called sure was looked at in the picture, about 150 of the 700 in a library of 67,000 episodes. In all but
 three the story was still running at the sidecar's time, and the season's usual time was within some 15 seconds of
 the credits, rarely 25 too early. So the season tells which episodes are wrong, but its time is never written: that
-is an estimate. Only a time that an online source has for the very episode is (see ``pair_for``). The three: two episodes with much longer credits than usual, which no arithmetic
-can tell (so TheIntroDB is asked, and the picture is looked at before a sure one is changed, see the job), and a file
+is an estimate. Only a time that an online source has for the very episode is (see ``pair_for``). The three: two episodes with
+much longer credits than usual, which no arithmetic can tell (so the online sources are asked, and the picture is looked at before a sure one is changed, see the job), and a file
 that Kodi thinks is 23 hours long.
 
 A smaller difference can be no fault. Two of the five that were 100 to 240 seconds early were right: a season
 opener with a preview in the middle of its credits, and a file with three black minutes at the end. Those are
-listed to be looked at, and are only sure when TheIntroDB names the season's time too.
+listed to be looked at, and are only sure when an online source names the season's time too.
 
 Arithmetic only: no Kodi, no files, no network (see ``sidecar_check_job`` and ``sidecar_files``).
 """

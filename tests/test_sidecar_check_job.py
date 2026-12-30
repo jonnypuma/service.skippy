@@ -217,18 +217,18 @@ class JobTests(JobCase):
         self.assertEqual(job.load_results()["state"], "open")
         self.assertEqual(self.found(), [])
 
-    def test_theintrodb_is_asked_about_the_found_ones_only(self):
-        self.online = True
+    def test_a_source_is_asked_about_the_found_ones_only(self):
+        self.online, self.order = True, ("TheIntroDB",)
         self.run_job(do="start")
         self.assertEqual(sorted(self.asked), [("TheIntroDB", 3), ("TheIntroDB", 5)])
-        self.assertEqual(job.load_results()["asked"]["count"], 2)
+        self.assertEqual(job.load_results()["asked"]["TheIntroDB"], 2)
         os.remove(os.path.join(self.folder, job.RESULTS_FILE))
         with patch.object(job, "ASK_PER_DAY", 1):
             self.run_job(do="start")
         self.assertEqual(len(self.asked), 3)
 
     def test_the_next_full_check_asks_about_the_others(self):
-        self.online = True
+        self.online, self.order = True, ("TheIntroDB",)
         with patch.object(job, "ASK_PER_DAY", 1):
             self.run_job(do="start")
         self.assertEqual(self.asked, [("TheIntroDB", 5)])
@@ -241,7 +241,7 @@ class JobTests(JobCase):
         self.assertEqual(self.asked[2:], [("TheIntroDB", 3)])
 
     def test_an_old_answer_and_one_about_other_times_are_not_used_again(self):
-        self.online = True
+        self.online, self.order = True, ("TheIntroDB",)
         self.run_job(do="start")
         self.segments["/tv/1/e3.mkv"] = [("credits", 1900.0, 3000.0)]
         self.run_job(do="start")
@@ -250,10 +250,10 @@ class JobTests(JobCase):
             self.run_job(do="start")
         self.assertEqual(sorted(self.asked[3:]), [("TheIntroDB", 3), ("TheIntroDB", 5)])
 
-    def test_when_theintrodb_confirms_the_sidecar_it_is_not_listed(self):
+    def test_when_a_source_confirms_the_sidecar_it_is_not_listed(self):
         self.online = True
         self.segments["/tv/1/e3.mkv"] = [("credits", 2810.0, 3000.0)]  # a minute and a half: it can well be right
-        with patch.object(job, "ask_source", lambda _name, finding: [(finding["start"], finding["end"])]):
+        with patch.object(job, "ask_source", lambda _name, finding, *_a: [(finding["start"], finding["end"])]):
             self.run_job(do="start")
         self.assertEqual(self.found(), [("Two", 5)])  # a quarter of an hour: to be looked at, not to be fixed unseen
         self.assertEqual([(f["sure"], f["online"]) for f in job.open_findings()], [(False, {"TheIntroDB": [[2000.0, 3000.0]]})])
@@ -261,17 +261,69 @@ class JobTests(JobCase):
         self.assertEqual([(f["episode"], f["sure"]) for f in job.open_findings() if f["show"] == "Two"], [(5, False)])
 
     def test_those_it_was_not_asked_about_get_their_turn_at_the_end(self):
-        self.online = True
+        self.online, self.order = True, ("TheIntroDB",)
         rests = [False, True]  # up for the first, resting at the second, back at the end
         with patch.object(job, "source_rests", lambda _name: bool(rests) and rests.pop(0)):
             self.run_job(do="start")
         self.assertEqual(self.asked, [("TheIntroDB", 5), ("TheIntroDB", 3)])
         self.assertEqual([f["online"] for f in job.open_findings()], [{"TheIntroDB": []}] * 2)
-        self.assertEqual(job.load_results()["asked"]["count"], 2)
+        self.assertEqual(job.load_results()["asked"]["TheIntroDB"], 2)
+
+    def confirms(self, finding):
+        return [(finding["start"], finding["end"])]
+
+    def test_the_check_goes_through_the_sources_in_the_users_order(self):
+        self.online, self.order = True, ("IntroHater", "IntroDB.app", "TheIntroDB")
+        self.segments[self.ONE] = [("credits", 2810.0, 3000.0)]
+        self.segments[self.TWO] = [("credits", 2811.0, 3000.0)]
+        self.answers = {"IntroDB.app": lambda f: self.confirms(f) if f["show"] == "One" else [], "TheIntroDB": self.near(1.0)}
+        self.run_job(do="start")
+        self.assertEqual(self.found(), [("Two", 5)])  # the second source confirms the other one
+        self.assertEqual([name for name, episode in self.asked if episode == 3], ["IntroHater", "IntroDB.app"])  # no further
+        self.assertEqual([name for name, episode in self.asked if episode == 5], list(self.order))
+        self.assertEqual({e for (name, _n), e in zip(self.asked, self.exports) if name == "IntroDB.app"}, {"the open data"})
+        self.assertEqual(len(self.fetches), 1)
+        self.assertEqual({k: v for k, v in job.load_results()["asked"].items() if k != "day"}, {"IntroHater": 2, "TheIntroDB": 1})
+        self.assertTrue(job.open_findings()[0]["sure"])  # that one names the season's time too
+
+    def test_the_first_with_a_time_decides(self):
+        self.online = True
+        self.segments[self.ONE] = [("credits", 2810.0, 3000.0)]
+        self.answers = {"TheIntroDB": self.near(1.0), "IntroDB.app": self.confirms}
+        self.run_job(do="start")
+        self.assertIn(("One", 3), self.found())
+        self.assertEqual({name for name, _episode in self.asked}, {"TheIntroDB"})
+
+    def test_a_source_the_user_left_out_is_not_asked_by_the_check(self):
+        self.online, self.order = True, ("IntroDB.app",)
+        self.run_job(do="start")
+        self.assertEqual({name for name, _episode in self.asked}, {"IntroDB.app"})
+        self.online = False
+        self.run_job(do="start")
+        self.assertEqual(len(self.asked), 2)
+        self.assertEqual([f.get("online") for f in job.open_findings()], [None, None])
+
+    def test_a_source_without_an_answer_is_passed_over(self):
+        self.online = True
+        self.segments[self.ONE] = [("credits", 2810.0, 3000.0)]
+        self.answers = {"TheIntroDB": lambda _finding: None, "IntroDB.app": self.confirms}
+        self.run_job(do="start")
+        self.assertNotIn(("One", 3), self.found())
+        self.asked, self.export = [], None  # its open data does not come either
+        self.run_job(do="start")
+        self.assertIn(("One", 3), self.found())
+        self.assertNotIn("IntroDB.app", [name for name, _episode in self.asked])
+
+    def test_answers_of_the_last_check_are_kept_and_only_new_sources_asked(self):
+        self.online, self.order = True, ("TheIntroDB",)
+        self.run_job(do="start")
+        self.asked, self.order = [], ("TheIntroDB", "IntroHater")
+        self.run_job(do="start")
+        self.assertEqual(sorted(self.asked), [("IntroHater", 3), ("IntroHater", 5)])
 
     def test_a_check_of_one_show_asks_about_that_show_only(self):
         self.run_job(do="start")
-        self.online = True
+        self.online, self.order = True, ("TheIntroDB",)
         self.run_job(do="start", shows=[1])
         self.assertEqual(self.asked, [("TheIntroDB", 3)])
 
@@ -320,8 +372,8 @@ class JobTests(JobCase):
         self.assertEqual(job.load_results()["done"], 13)
 
     def test_without_a_time_online_nothing_is_written(self):
-        self.online = True
         self.run_job(do="start")
+        self.online = True
         self.assertEqual(self.fix(), {})
         self.assertEqual(self.said(), "0 of 2 sidecars fixed. No online source has a time for 2.")
         self.assertEqual(self.left(), [("One", True), ("Two", True)])
@@ -331,14 +383,14 @@ class JobTests(JobCase):
         self.assertEqual((self.fix(), ui.fixable_ones(job.open_findings())), ({}, []))  # lookup is off
 
     def test_the_next_source_is_for_what_the_first_does_not_have(self):
-        self.online, self.order = True, HATER_LAST
         self.answers = {"IntroDB.app": lambda f: self.near(4.0)(f) if f["show"] == "One" else [], "IntroHater": self.near(6.0)}
         self.run_job(do="start")
+        self.online, self.order = True, HATER_LAST
         wanted = {self.ONE: self.usual(self.ONE) + 4.0, self.TWO: self.usual(self.TWO) + 6.0}
         self.asked, self.exports = [], []
         self.assertEqual(self.fix(), wanted)
-        self.assertEqual(self.asked, [("IntroDB.app", 3), ("IntroDB.app", 5), ("IntroHater", 5)])
-        self.assertEqual(self.exports, ["the open data", "the open data", None])  # never its API
+        self.assertEqual(self.asked, [("TheIntroDB", 3), ("IntroDB.app", 3), ("TheIntroDB", 5), ("IntroDB.app", 5), ("IntroHater", 5)])
+        self.assertEqual(self.exports, [None, "the open data", None, "the open data", None])  # never its API
         self.assertEqual(len(self.fetches), 1)
 
     def test_the_users_first_choice_wins(self):
@@ -357,9 +409,9 @@ class JobTests(JobCase):
         self.assertNotIn("IntroHater", [name for name, _episode in self.asked])
 
     def test_when_a_source_does_not_answer_no_later_one_takes_its_place(self):
-        self.online, self.order = True, HATER_LAST
         self.export, self.answers = None, {"IntroHater": self.near(0.0)}
         self.run_job(do="start")
+        self.online, self.order = True, HATER_LAST
         self.assertEqual(self.fix(), {})
         self.assertEqual((len(self.fetches), self.said()), (1, "0 of 2 sidecars fixed"))
         self.assertEqual(len(ui.fixable_ones(job.open_findings())), 2)  # can be tried again

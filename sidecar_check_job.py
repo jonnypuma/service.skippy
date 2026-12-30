@@ -6,12 +6,13 @@ far it is in a property of the Home window. What it finds goes into ``sidecar_ch
 only the job writes; what the user has dealt with goes into ``sidecar_check_kept.json``, which only the window
 writes. So neither can overwrite the other's work.
 
-Reading is local. While checking, the one question to the internet is TheIntroDB's opinion on an episode that is out
-of line, at most one a second and ``ASK_PER_DAY`` a day (its limit is 5000 a day), and only with online lookup on.
+Reading is local. While checking, the one question to the internet is what the online sources say about an episode
+that is out of line: at most one a second and ``ASK_PER_DAY`` a day to each (TheIntroDB's limit is 5000 a day), and
+only with online lookup on.
 
-Fixing writes only what an online source has for the very episode, never the season's usual time. The sources are
-gone through in the user's order (``remote_http.tv_source_order``): the next one only when the one before has
-nothing. IntroDB.app's terms forbid going through many episodes with its API, so its open data is used here
+Fixing writes only what an online source has for the very episode, never the season's usual time. For both the
+sources are gone through in the user's order (``remote_http.tv_source_order``): the next one only when the one before
+has nothing. IntroDB.app's terms forbid going through many episodes with its API, so its open data is used here
 (``introdb_export``); the window asks the API about the one episode that is open.
 """
 from __future__ import annotations
@@ -390,60 +391,70 @@ class Job(threading.Thread):
             if self.stopped or self.monitor.waitForAbort(1.0):
                 raise _Stopped()
 
-    # -- TheIntroDB ----------------------------------------------------------
+    # -- the online sources --------------------------------------------------
 
-    def _may_ask(self, name=THEINTRODB) -> bool:
-        if name not in sources_in_order():
-            return False
+    def _may_ask(self, name) -> bool:
+        if name == INTRODB:
+            return self._export is not False
         today = time.strftime("%Y-%m-%d")
         asked = self.results.get("asked") or {}
         if asked.get("day") != today:
-            asked = {"day": today, "count": 0}
+            asked = {"day": today}
         self.results["asked"] = asked
-        return asked["count"] < ASK_PER_DAY and not source_rests(name)
+        return asked.get(name, 0) < ASK_PER_DAY and not source_rests(name)
 
     def _second_opinion(self, finding):
-        """The finding with what is known from elsewhere; None when TheIntroDB says the sidecar is right."""
+        """The finding with what the online sources say, up to the first in the user's order that has a time for the
+        episode; None when that one says the sidecar is right. One that gives no answer is passed over: nothing is
+        written here, and a later one may know."""
         before = self._before.get(rules.key_of(finding)) or {}
         if (before.get("start"), before.get("end")) != (finding["start"], finding["end"]):
             before = {}
-        times, asked_at = (before.get("online") or {}).get("TheIntroDB"), before.get("asked_at", self._before_at)
-        if times is not None and not self.what.get("shows") and 0 <= time.time() - asked_at < ANSWER_LASTS:
-            finding = rules.with_opinion(finding, "TheIntroDB", times)
-            if finding is not None:
-                finding["asked_at"] = asked_at
-        else:
-            finding = self._ask(finding)
-        if finding is not None and before.get("against"):  # seen by the bulk fix
+        asked_at = before.get("asked_at", self._before_at)
+        fresh = not self.what.get("shows") and 0 <= time.time() - asked_at < ANSWER_LASTS
+        answers = dict((before.get("online") or {}) if fresh else {}, **(finding.get("online") or {}))
+        stamp = finding.get("asked_at") or (asked_at if answers else int(time.time()))  # the oldest answer counts
+        for name in sources_in_order():
+            times = answers.get(name)
+            if times is None:
+                times = self._times_from(name, finding)
+                if times is None:
+                    continue
+            finding = rules.with_opinion(dict(finding, asked_at=stamp), name, times)
+            if finding is None:
+                return None
+            if times:
+                break
+        if before.get("against"):  # seen by the bulk fix
             finding = dict(finding, sure=False, against=before["against"])
         return finding
 
-    def _ask(self, finding):
-        times = self._times_from(THEINTRODB, finding)
-        if times is None:  # no answer: nothing is known about it
-            return finding
-        return rules.with_opinion(dict(finding, asked_at=int(time.time())), "TheIntroDB", times)
-
     def _times_from(self, name, finding):
-        """What ``ask_source`` says, with a pause between two questions; None when it may not be asked now either."""
+        """What ``ask_source`` says; None when there is no answer or it may not be asked now. For IntroDB.app it is
+        its open data, for the others there is a pause between two questions."""
         if not self._may_ask(name):
             return None
         self.breathe()
+        if name == INTRODB:
+            if self._export is None:
+                self._export = introdb_export.fetch() or False
+            return ask_source(name, finding, self._export) if self._export else None
         wait = self._asked_at + ASK_GAP - time.time()
         if wait > 0 and self.monitor.waitForAbort(wait):
             raise _Stopped()
         self._asked_at = time.time()
-        self.results["asked"]["count"] += 1
+        self.results["asked"][name] = self.results["asked"].get(name, 0) + 1
         return ask_source(name, finding)
 
     def _ask_the_rest(self, show_ids) -> None:
-        """TheIntroDB rests for minutes after a failure. Those that came up meanwhile get their turn at the end."""
-        findings = self.results["findings"]
+        """A source rests for minutes after a failure. Those that came up meanwhile get their turn at the end."""
+        findings, order = self.results["findings"], sources_in_order()
         for key, finding in list(findings.items()):
-            if finding["show_id"] not in show_ids or "TheIntroDB" in (finding.get("online") or {}):
+            known = finding.get("online") or {}
+            if finding["show_id"] not in show_ids or any(known.get(name) for name in order):
                 continue
-            if not self._may_ask():
-                return
+            if not any(name not in known and self._may_ask(name) for name in order):
+                continue
             finding = self._second_opinion(finding)
             if finding is None:
                 del findings[key]
@@ -458,12 +469,7 @@ class Job(threading.Thread):
         known = finding.setdefault("online", {})
         for name in sources_in_order():
             if name not in known:
-                if name == INTRODB:
-                    if self._export is None:
-                        self._export = introdb_export.fetch() or False
-                    times = ask_source(name, finding, self._export) if self._export else None
-                else:
-                    times = self._times_from(name, finding)
+                times = self._times_from(name, finding)
                 if times is None:
                     return None
                 known[name] = [list(pair) for pair in times]

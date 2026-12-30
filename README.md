@@ -433,13 +433,15 @@ Advanced: `RunScript(service.skippy,open_segment_editor)`, `discover_editor_butt
 
 **Settings > Segment Editor > Check all sidecars** (`RunScript(service.skippy,check_sidecars)`) looks for episodes whose `.edl` or chapters file has wrong times. It does not need the Segment Editor to be on.
 
-**How it knows.** In one season the credits nearly always start the same number of seconds before the end of the file, and the intros are equally long. An episode that is far from the middle of its season is listed; with fewer than four other episodes in the season it is compared with the whole show. Two or more other episodes with the same odd value count as made that way. It needs no internet. With **online segment lookup** for TV on, TheIntroDB is also asked about the episodes that were found (at most one a second and 1000 a day): one it confirms is not listed, unless its credits start more than 4 minutes too early in a steady season. Then it is listed further down, for you to look at, because the same wrong time may be online too. The next check of the whole library uses its answers of the last 30 days and asks about the others.
+**How it knows.** In one season the credits nearly always start the same number of seconds before the end of the file, and the intros are equally long. An episode that is far from the middle of its season is listed; with fewer than four other episodes in the season it is compared with the whole show. Two or more other episodes with the same odd value count as made that way. Where an intro **starts** is not compared, because the scene before it has another length in every episode; only how **long** it is. This needs no internet.
+
+**Double-check online.** With **online segment lookup** for TV on, the online sources are also asked about the episodes that were found: those you have turned on, in your **order of the online sources**, the next one only when the one before has no time for that episode (at most one question a second, and 1000 a day to each; for IntroDB.app its open data is read instead, see below). When the first one with a time confirms the sidecar, the episode is not listed, unless its credits start more than 4 minutes too early in a steady season. Then it is listed further down, for you to look at, because the same wrong time may be online too. The next check of the whole library uses the answers of the last 30 days and only asks what is missing.
 
 **What it lists**, the surest first:
 
 | Group | Meaning |
 | --- | --- |
-| Credits start too early (almost certain) | More than 4 minutes before the usual place, in a season whose episodes agree to within a few seconds, and Kodi and the sidecar agree on the length of the file; or 1 to 4 minutes, when TheIntroDB names the season's time too. Never when TheIntroDB names a clearly later time than the season's, or one before the sidecar's own. Skipping them cuts the story |
+| Credits start too early (almost certain) | More than 4 minutes before the usual place, in a season whose episodes agree to within a few seconds, and Kodi and the sidecar agree on the length of the file; or 1 to 4 minutes, when an online source names the season's time too. Never when that source names a clearly later time than the season's, or one before the sidecar's own. Skipping them cuts the story |
 | Credits start earlier / later than usual | A smaller difference, or a season that varies. A last episode with longer credits can be right |
 | Intro longer / shorter than usual | |
 | Times after the end of the file | The sidecar was made for another version of the episode |
@@ -450,7 +452,7 @@ Advanced: `RunScript(service.skippy,open_segment_editor)`, `discover_editor_butt
 
 A time that is not within 15 seconds of the season's is not written unseen. When it is the sidecar's own, an earlier one or one well after the season's, or when only IntroHater has it, the episode stays in the list for you to look at. For the others Skippy looks at pictures first (one or a few seconds each): when they show credits at the old time, light letters on a plain ground, that time is right after all; when the video ends before the new time, Kodi has a wrong length. Then nothing is changed either. Without `ffmpeg` the times alone decide.
 
-IntroDB.app does not want its API to be used for many episodes in a row. So **Fix all** reads its daily [open data](https://api.introdb.app/open-data/) instead (under 2 MB, not kept); the window of a single episode asks the API.
+IntroDB.app does not want its API to be used for many episodes in a row. So the check and **Fix all** read its daily [open data](https://api.introdb.app/open-data/) instead (under 2 MB, not kept); the window of a single episode asks the API.
 
 **What is changed.** Only the times, in the `.edl` and in the chapters file when an episode has both; ids, languages, comments and the other segments stay as they are, and the segment that touches the changed one follows. The old files are kept beside the new ones as `.bck`. When another segment is in the way nothing is changed: play the episode and use the editor.
 
