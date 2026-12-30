@@ -642,8 +642,8 @@ def _submit_introdb_app(
 
 def _submit_introhater(ctx: dict, bucket: str, start_sec: float, end_sec: float, api_key: str) -> tuple[bool, str]:
     """
-    IntroHater POST /api/v1/segments with X-API-Key. Its operators give a key that may write on request; the ones from
-    their website can only read. They want ``sourceDuration``, the length of the file the times are from, whenever it
+    IntroHater POST /api/v1/segments with X-API-Key. The key needs ``write:segments``, which its owner turns on in the
+    API console (introhater.com/api-keys.html). They want ``sourceDuration``, the length of the file, whenever it
     is known. What is sent waits for their review before others see it. HTTP 409: they have this segment already.
     """
     key = (api_key or "").strip()

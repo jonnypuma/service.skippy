@@ -5408,12 +5408,12 @@ msgid "IntroHater API key"
 msgstr "Κλειδί API IntroHater"
 
 msgctxt "#49436"
-msgid "Only for uploading. IntroHater gives a key that may submit on request (introhaterapp@gmail.com); keys made on its website can only read. What you send is reviewed there before others see it. TV episodes only."
-msgstr "Μόνο για ανέβασμα. Το IntroHater δίνει κλειδί που μπορεί να υποβάλλει κατόπιν αιτήματος (introhaterapp@gmail.com)· τα κλειδιά από τον ιστότοπό του μόνο διαβάζουν. Ό,τι στέλνετε ελέγχεται εκεί πριν το δουν άλλοι. Μόνο επεισόδια TV."
+msgid "Only for uploading. Sign in at introhater.com/api-keys.html and make a key that may submit segments, or turn that on for the key you have. What you send is reviewed there before others see it. TV episodes only."
+msgstr "Μόνο για ανέβασμα. Συνδεθείτε στο introhater.com/api-keys.html και δημιουργήστε ένα κλειδί που επιτρέπεται να υποβάλλει τμήματα, ή ενεργοποιήστε το για το κλειδί που έχετε. Ό,τι στέλνετε ελέγχεται εκεί πριν το δουν άλλοι. Μόνο επεισόδια σειρών."
 
 msgctxt "#49437"
-msgid "Paste an IntroHater API key that may submit under Settings → Expert → Upload to online sources. IntroHater gives one on request; keys made on its website can only read."
-msgstr "Επικολλήστε ένα κλειδί API IntroHater που μπορεί να υποβάλλει στο Settings → Ειδικού → Ανέβασμα σε διαδικτυακές πηγές. Το IntroHater το δίνει κατόπιν αιτήματος· τα κλειδιά από τον ιστότοπό του μόνο διαβάζουν."
+msgid "Paste an IntroHater API key that may submit segments under Settings → Expert → Upload to online sources. You can make one at introhater.com/api-keys.html."
+msgstr "Επικολλήστε ένα κλειδί API του IntroHater που επιτρέπεται να υποβάλλει τμήματα στο Settings → Ειδικού → Ανέβασμα σε διαδικτυακές πηγές. Μπορείτε να δημιουργήσετε ένα στο introhater.com/api-keys.html."
 
 msgctxt "#49438"
 msgid "IntroHater denied access (unauthorized or forbidden). Check that your API key is correct and still active in IntroHater."

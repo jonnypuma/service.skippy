@@ -5408,12 +5408,12 @@ msgid "IntroHater API key"
 msgstr "Chiave API IntroHater"
 
 msgctxt "#49436"
-msgid "Only for uploading. IntroHater gives a key that may submit on request (introhaterapp@gmail.com); keys made on its website can only read. What you send is reviewed there before others see it. TV episodes only."
-msgstr "Solo per l'invio. IntroHater fornisce su richiesta una chiave che può inviare (introhaterapp@gmail.com); quelle create sul sito possono solo leggere. Ciò che invii viene controllato prima che altri lo vedano. Solo episodi TV."
+msgid "Only for uploading. Sign in at introhater.com/api-keys.html and make a key that may submit segments, or turn that on for the key you have. What you send is reviewed there before others see it. TV episodes only."
+msgstr "Solo per l'invio. Accedi a introhater.com/api-keys.html e crea una chiave che può inviare segmenti, oppure attiva questa opzione per la chiave che hai già. Ciò che invii viene controllato lì prima che altri lo vedano. Solo episodi di serie TV."
 
 msgctxt "#49437"
-msgid "Paste an IntroHater API key that may submit under Settings → Expert → Upload to online sources. IntroHater gives one on request; keys made on its website can only read."
-msgstr "Incolla una chiave API IntroHater che può inviare in Impostazioni → Esperto → Carica su sorgenti online. IntroHater la fornisce su richiesta; quelle create sul sito possono solo leggere."
+msgid "Paste an IntroHater API key that may submit segments under Settings → Expert → Upload to online sources. You can make one at introhater.com/api-keys.html."
+msgstr "Incolla una chiave API IntroHater che può inviare segmenti in Impostazioni → Esperto → Carica su sorgenti online. Puoi crearla su introhater.com/api-keys.html."
 
 msgctxt "#49438"
 msgid "IntroHater denied access (unauthorized or forbidden). Check that your API key is correct and still active in IntroHater."

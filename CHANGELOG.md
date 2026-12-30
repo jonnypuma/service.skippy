@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.48.1] - 2026-12-30
+
+### Changed
+
+- **The IntroHater key for uploads:** the settings, the message about a missing key and the README now say where to get one. Since 2026-12-30 anyone can make a key that may submit segments at [introhater.com/api-keys.html](https://introhater.com/api-keys.html); asking for one by email is no longer needed. Nothing else changes, and a key you already entered stays.
+
 ## [8.48.0] - 2026-12-30
 
 ### Changed

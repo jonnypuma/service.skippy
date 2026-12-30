@@ -5408,12 +5408,12 @@ msgid "IntroHater API key"
 msgstr "IntroHater API-nøgle"
 
 msgctxt "#49436"
-msgid "Only for uploading. IntroHater gives a key that may submit on request (introhaterapp@gmail.com); keys made on its website can only read. What you send is reviewed there before others see it. TV episodes only."
-msgstr "Kun til upload. IntroHater giver en nøgle, der må indsende, efter anmodning (introhaterapp@gmail.com); nøgler lavet på webstedet kan kun læse. Det, du sender, gennemgås, før andre ser det. Kun tv-afsnit."
+msgid "Only for uploading. Sign in at introhater.com/api-keys.html and make a key that may submit segments, or turn that on for the key you have. What you send is reviewed there before others see it. TV episodes only."
+msgstr "Kun til upload. Log ind på introhater.com/api-keys.html, og opret en nøgle, der må indsende segmenter, eller slå det til for den nøgle, du har. Det, du sender, gennemgås dér, før andre ser det. Kun tv-afsnit."
 
 msgctxt "#49437"
-msgid "Paste an IntroHater API key that may submit under Settings → Expert → Upload to online sources. IntroHater gives one on request; keys made on its website can only read."
-msgstr "Indsæt en IntroHater API-nøgle, der må indsende, under Indstillinger → Ekspert → Upload til onlinekilder. IntroHater giver en efter anmodning; nøgler lavet på webstedet kan kun læse."
+msgid "Paste an IntroHater API key that may submit segments under Settings → Expert → Upload to online sources. You can make one at introhater.com/api-keys.html."
+msgstr "Indsæt en IntroHater API-nøgle, der må indsende segmenter, under Indstillinger → Ekspert → Upload til onlinekilder. Du kan oprette en på introhater.com/api-keys.html."
 
 msgctxt "#49438"
 msgid "IntroHater denied access (unauthorized or forbidden). Check that your API key is correct and still active in IntroHater."
