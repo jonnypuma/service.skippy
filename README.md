@@ -1519,7 +1519,7 @@ white.png background courtesy of im85288 (Up Next add-on)
 Online segment times come from these community databases. Thank you to the people who run them and to everyone who adds times:
 
 - [TheIntroDB](https://theintrodb.org)
-- [IntroDB.app](https://introdb.app). Contains data from IntroDB (introdb.app), available under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)
+- [IntroDB.app](https://introdb.app), data under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/)
 - [AniSkip](https://github.com/aniskip/aniskip-api) (anime)
 - [IntroHater](https://introhater.com), data under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/)
 
