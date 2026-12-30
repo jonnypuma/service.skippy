@@ -58,7 +58,7 @@ During playback it can **skip or ask** using sidecar **`.edl`** and **Matroska-s
 
 **Local workflows** stay on disk: Skippy reads and writes those sidecars next to your video files, so you can work entirely offline. 
 
-**Online** adds optional **lookup** from **TheIntroDB.org** and **IntroDB.app** (together on **TV** episodes; **movies** use TheIntroDB only today — see **Online segment lookup** below). 
+**Online** adds optional **lookup** from **TheIntroDB.org**, **IntroDB.app**, **IntroHater** and, for anime, **AniSkip** (**TV** episodes, in an order you choose; **movies** use TheIntroDB, with IntroDB.app as the second choice — see **Online segment lookup** below). 
 
 When you choose, Skippy can **materialize** fetched windows into local **chapters XML** and/or **EDL**. Separately, **Expert** settings can enable **upload** from the **Segment Editor**, so you can **push** your segment times to TheIntroDB, IntroDB.app and IntroHater (**API keys** required; submissions are de-duplicated on this device).
 
@@ -68,7 +68,7 @@ You can tune skip dialogs and toasts and use **separate hotkeys** and **remote b
 
 Supported containers include **MKV**, **MP4**, **AVI**, and other common formats Kodi plays.
 
-When **Save online segments** is enabled, fetched lookup ranges can be written next to the video as **`-chapters.xml` / `_chapters.xml` / `.chapters.xml`**, **`.edl`**, or **both** (see **Save format** under *Online segments sidecar* in Segment Settings). Skippy does not write sidecars next to **`plugin://` playback**, **`.strm`** files, or common **stream URLs** (only a real on-disk video path). If a matching sidecar already exists, you can **skip**, **overwrite** (with optional confirmation), **merge** (add non-overlapping online windows), **update** (adjust start/end only on segments matched to online intro/recap/credits/preview; IntroDB *outro* maps to credits), and optionally **back up** the previous file as `*.bck`.
+When **Save online segments** is enabled, fetched lookup ranges can be written next to the video as **`-chapters.xml` / `_chapters.xml` / `.chapters.xml`**, **`.edl`**, or **both** (see **Save format** under *Online segments sidecar* in Segment Settings). Skippy does not write sidecars next to **`plugin://` playback**, **`.strm`** files, or common **stream URLs** (only a real on-disk video path). If a matching sidecar already exists, you can **skip**, **overwrite** (with optional confirmation), **merge** (add non-overlapping online windows), **update** (adjust start/end only on segments matched to online intro/recap/credits/preview; IntroDB *outro* maps to credits), and optionally **back up** the previous file as `*.bck`. Times from **IntroHater** are used during playback but never saved this way.
 
 **Update policy caveat:** Matched rows get new times from online lookup; **other** local rows (e.g. prologue, main, epilogue, ads) are **not** moved. If online shifts or lengthens an intro/recap/credits block, those updated windows can **overlap** unchanged neighbors in your sidecar. Use **Merge**, full **Overwrite**, or the **Segment Editor** if you need a clean, non-overlapping timeline.
 
@@ -89,7 +89,7 @@ service.skippy/
 ├── service_online_*.py             # Online lookup pause, sidecar save, policy
 ├── service_playback_context.py     # Player path / metadata snapshot for the loop
 ├── service_playback_state.py       # Per-title monitor field init / reset
-├── remote_segments.py              # Facade: TheIntroDB / IntroDB.app / TMDB
+├── remote_segments.py              # Facade: all online sources / TMDB
 ├── remote_http.py / remote_tmdb.py / remote_library.py / remote_lookup.py / remote_aniskip.py / remote_introhater.py
 ├── introdb_export.py               # IntroDB.app's daily open data, for the sidecar check
 ├── online_source_order.py         # One place for each online source
@@ -167,7 +167,7 @@ Use when you already have `.edl` / `_chapters.xml` next to files (or plan to mar
 
 ### 2. Local first + online fill-in (recommended for TV)
 
-Use when most shows have local sidecars, but you want TheIntroDB / IntroDB.app when a file has none.
+Use when most shows have local sidecars, but you want the online sources (TheIntroDB, IntroDB.app, IntroHater, and AniSkip for anime) when a file has none.
 
 | Setting | Suggested value |
 | ------- | --------------- |
@@ -213,7 +213,7 @@ Use when you rarely keep local sidecars and want remote intro/recap data before 
 - **Skin integration properties**: the segment playing, what Skippy will do with it, the time left, the next segment and the next episode as Home window properties, plus `RunScript(service.skippy,skip_current)` for a skin's own skip button or a key, and `next_episode_play` / `next_episode_close` for a skin's own next episode popup. See **Skin integration properties** below.
 - Toast segment file not-found notification filtering: Notifies when no segments were found for the current video. Toggle on/off for movies or TV episodes. Supports per-playback cooldown (default: 6 seconds)
 - Debug logging: Verbose logs for each segment processed and decision made. Toggle on/off.
-- **Online segment lookup** (optional): TV episodes can pull intro/recap windows from **TheIntroDB** and **IntroDB.app**; movies use **TheIntroDB** only. See the **Online segment lookup** section below for TMDB/API requirements.
+- **Online segment lookup** (optional): TV episodes can pull intro, recap, credits and preview windows from **TheIntroDB**, **IntroDB.app**, **IntroHater** and, for anime, **AniSkip**; movies use **TheIntroDB**, with **IntroDB.app** as the second choice. See the **Online segment lookup** section below for TMDB/API requirements.
 - **Title rules**: always skip, ask or never skip a segment type for one show or film, whatever the general setting says, keyed on its **TMDB id** so the rule follows the title across other versions of the same file. Skippy can also offer to save one after you confirm a skip (opt-in). See **Title rules** below.
 - **Binge mode** (opt-in, default off): the intro plays on the first episode of a sitting and is skipped automatically from the second on; optionally the recap too. See **Binge mode** below.
 - **Statistics**: Time saved, segments skipped in total, per type and per show or film, and online segments downloaded / uploaded. See **Statistics** below.
@@ -223,7 +223,7 @@ Use when you rarely keep local sidecars and want remote intro/recap data before 
 
 ---
 
-## Online segment lookup (TheIntroDB / IntroDB.app)
+## Online segment lookup (TheIntroDB / IntroDB.app / IntroHater / AniSkip)
 
 Remote services match your library using **TMDB** and/or **IMDb** IDs—not Kodi’s internal database IDs. Skippy reads those from Kodi’s **`uniqueid`** (and can lift **show-level** TMDB when the episode row only has TVDB/Sonarr-style IDs). If metadata is incomplete, Skippy can call **api.themoviedb.org** to resolve missing IDs, **but only when a TMDB v3 API key is available**.
 
@@ -234,7 +234,7 @@ TheIntroDB’s **GET** `https://api.theintrodb.org/v4/media` returns each segmen
 1. **TMDB API key in Skippy** — In **Add-on settings -> Segment sources -> Online APIs (TMDB)**, paste a key from [themoviedb.org API settings](https://www.themoviedb.org/settings/api) (free tier is enough), **or**
 2. **[TheMovieDB Helper](https://kodi.wiki/view/Add-on:The_Movie_Database_Helper)** (`plugin.video.themoviedb.helper`) — Install and configure that add-on’s TMDB key, then enable **Use TheMovieDB Helper addon API key when empty** in Skippy’s same **Online APIs (TMDB)** section. The helper depends on **`script.module.jurialmunkey`**: if your repository does not offer it, install the module from **[GitHub releases](https://github.com/jurialmunkey/script.module.jurialmunkey/releases)** (or add [jurialmunkey’s repo](https://github.com/jurialmunkey/script.module.jurialmunkey)) *before* installing the helper. Skippy lists both as **optional** dependencies in `addon.xml` so Kodi can resolve them when you opt into optional installs—**Skippy itself does not require** TMDB Helper or jurialmunkey.
 
-If neither a Skippy key nor the helper path is available, online lookup only works when Kodi’s library already exposes the IDs TheIntroDB/IntroDB need—**which is often not true** for partial or non-TMDB scrapes.
+If neither a Skippy key nor the helper path is available, online lookup only works when Kodi’s library already exposes the IDs the online sources need (IntroHater needs the show's IMDb id)—**which is often not true** for partial or non-TMDB scrapes.
 
 Turn on **Resolve missing TMDB / IMDb via TMDB API** when you use online lookup and expect enrichment. Filter `kodi.log` for `service.skippy - remote` when **verbose logging** is enabled.
 
@@ -244,11 +244,11 @@ Turn on **Resolve missing TMDB / IMDb via TMDB API** when you use online lookup 
 
 **IntroHater** (TV episodes): [IntroHater](https://introhater.com) is a community database of skip segments that also covers many lesser-known shows. Its data is available under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/). Some of its times are wrong, so Skippy treats it as a **last resort** as long as it stands after TheIntroDB and IntroDB.app in the **order of the online sources** (the default): it is only asked when nothing is found at the sources before it, and not when one of those cannot be reached, because that source might have had the right times. Placed before one of the two it is asked like them. Wherever it stands, a local sidecar and chapters in the file that name known segments go before it, also with **Online first**. Its times are never written to a sidecar during playback (**Save online segments**), so they cannot replace times you already have, and **Sync local → online** never offers them for upload. Skippy also leaves out entries that cannot be right: shorter than five seconds, longer than five minutes or a quarter of the episode, an intro in the second half or credits in the first, an intro of exactly 90 seconds (a guess), one time meant for every episode of a show, entries its users voted down or reported, and in later seasons a time that season 1's episode of the same number also has. Anime is looked up too: in its default place it goes before AniSkip, which then adds what IntroHater does not have. There an intro of exactly 90 seconds counts, because that is how long anime openings are; Skippy takes a show for anime here when your library gives it the genre Anime, or an animation genre and a Japanese original title. There is next to nothing for movies, so they are not looked up either. Skippy sends the show's IMDb id, the season and the episode; no key or account is needed. For an episode it does not know, IntroHater first searches elsewhere itself, which can take some ten seconds the first time; Skippy waits at most three seconds for it, or longer in the background.
 
-**Segment source priority** (label **Prefer when both local and online are enabled**, under TV episodes and Movies): **Local first** (default) or **Online first**. When both local sidecars and online lookup are on, Skippy uses the preferred source when it has data, otherwise the other. **Local first** uses sidecar segments immediately when present, and also the file's own chapters when they name known segments (Recap, Intro, End Credits, ...); with neither, online lookup runs in the background and skip dialogs appear when that fetch completes (not after a blocking wait on the main thread). **Online first** waits for TheIntroDB / IntroDB network calls before the first skip dialog can show — usually a few seconds, and **up to about 10 seconds** on a cold start or slow network. Use **Local first** if you care about the recap/intro prompt appearing as soon as playback starts.
+**Segment source priority** (label **Prefer when both local and online are enabled**, under TV episodes and Movies): **Local first** (default) or **Online first**. When both local sidecars and online lookup are on, Skippy uses the preferred source when it has data, otherwise the other. **Local first** uses sidecar segments immediately when present, and also the file's own chapters when they name known segments (Recap, Intro, End Credits, ...); with neither, online lookup runs in the background and skip dialogs appear when that fetch completes (not after a blocking wait on the main thread). **Online first** waits for the online sources before the first skip dialog can show — usually a few seconds, and **up to about 10 seconds** on a cold start or slow network. Use **Local first** if you care about the recap/intro prompt appearing as soon as playback starts.
 
-With **Local first** and online lookup enabled, TheIntroDB / IntroDB are always queried **in the background** — never on the blocking dialog path. When a local sidecar exists, playback uses it immediately; when it does not, the skip dialog appears as soon as the background fetch returns (while you are still inside the segment, if the network is fast enough). Background results also feed **Save online segments** and **Sync local → online** without delaying the first prompt when local data is present.
+With **Local first** and online lookup enabled, the online sources are always queried **in the background** — never on the blocking dialog path. When a local sidecar exists, playback uses it immediately; when it does not, the skip dialog appears as soon as the background fetch returns (while you are still inside the segment, if the network is fast enough). Background results also feed **Save online segments** and **Sync local → online** without delaying the first prompt when local data is present.
 
-**Seconds to pause remote API calls after errors** (same category) sets the **base** backoff per host (TheIntroDB, IntroDB.app, TMDB). After errors, wait time **doubles** on repeated failures (capped at one hour) until a call succeeds. **HTTP 429** responses may carry a **`Retry-After`** header; when the server sends it (as seconds), Skippy honors that wait (still capped). **HTTP 404** does not trigger backoff. Successful lookups and **HTTP 404** (no match) are cached for the rest of this title. Timeouts, 5xx, and host **cooldown** are **not** stored as an empty result — Skippy retries after backoff instead of treating the title as having no online segments.
+**Seconds to pause remote API calls after errors** (same category) sets the **base** backoff per host (TheIntroDB, IntroDB.app, IntroHater, AniSkip, TMDB). After errors, wait time **doubles** on repeated failures (capped at one hour) until a call succeeds. **HTTP 429** responses may carry a **`Retry-After`** header; when the server sends it (as seconds), Skippy honors that wait (still capped). **HTTP 404** does not trigger backoff. Successful lookups and **HTTP 404** (no match) are cached for the rest of this title. Timeouts, 5xx, and host **cooldown** are **not** stored as an empty result — Skippy retries after backoff instead of treating the title as having no online segments.
 
 **Save online segments** (under **Online segments sidecar**) writes fetched windows to disk using your chosen format and overwrite/merge/update policies.
 
@@ -731,7 +731,7 @@ The **Statistics** category opens a modal (the same navy panel with tinted rows 
 - **Segments skipped** — total, plus a breakdown per segment type (Intro, Recap, Credits, …).
 - **Time saved recently** — today, the last 7, 30 and 365 days (counted per day from 8.36.0 on).
 - **Time saved by show or film** — the same time saved, added up per show (episodes) or film, most time saved first, with a show's seasons under it when there is more than one; the 25 biggest are listed and the rest are summed in one **And N more** line. Skips from before this list existed are in the totals only.
-- **Online segments downloaded / uploaded** — segments received from TheIntroDB / IntroDB.app lookups and accepted by an upload.
+- **Online segments downloaded / uploaded** — segments received from online lookups (TheIntroDB, IntroDB.app, IntroHater, AniSkip) and accepted by an upload.
 
 Counters live in `addon_data/service.skippy/statistics.json` and start from the date shown under the rows of the modal. The modal itself is read-only; **Reset statistics** (same category, Standard level) zeroes every counter after a confirmation prompt.
 
@@ -744,7 +744,7 @@ Counters live in `addon_data/service.skippy/statistics.json` and start from the 
 **Debug Logging → Current video** (also `RunScript(service.skippy,show_diagnostics)` for a keymap) opens a read-only panel about the video playing now:
 
 - **File**, **Show** or **Film**, and the **Binge run** (which episode of the run this is, or Off).
-- **Segments from** — where the segments came from: a sidecar file, online, embedded chapters or none found, with the files or services behind them (`chapters.xml`, `.edl`, TheIntroDB.org, IntroDB.app).
+- **Segments from** — where the segments came from: a sidecar file, online, embedded chapters or none found, with the files or services behind them (`chapters.xml`, `.edl`, TheIntroDB.org, IntroDB.app, IntroHater, AniSkip).
 - Every segment with its times and what it will do: **Skip automatically**, **Ask** or **Never skip**, with the reason when it is not the segment type's own setting (**binge mode**, **saved for this title**, or **skipping is off for this kind of video**).
 - **Last error** — the last error the playback loop hit since Kodi started, with the time. An error there means Skippy stopped part of its work for that video; the full traceback is in `kodi.log`.
 
