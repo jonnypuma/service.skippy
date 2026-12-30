@@ -1,6 +1,6 @@
 <addon id="service.skippy"
        name="Skippy - Video Segment Skipper"
-       version="8.48.2"
+       version="8.48.3"
        provider-name="Skippy-McSkipface">
        
     <requires>
@@ -44,7 +44,7 @@
         <platform>all</platform>
         <license>MIT</license>
         <source>https://github.com/jonnypuma/service.skippy</source>
-        <news>v8.48.2: Check all sidecars double-checks what it finds with all your online sources, in your order, not only with TheIntroDB. The description names all online sources.
+        <news>v8.48.3: Check all sidecars and Fix all no longer ask IntroHater, which blocks an address that looks up many episodes. Playback still does.
 v8.48.1: IntroHater upload keys can now be made on its website; the texts in the settings say how.
 v8.48.0: IntroHater is asked about anime too, before AniSkip in the default order.
 v8.47.0: Upload to online sources has a switch for each source (TheIntroDB.org, IntroDB.app, IntroHater); the row for its API key shows while it is on.

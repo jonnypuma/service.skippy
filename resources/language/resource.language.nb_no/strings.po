@@ -534,8 +534,8 @@ msgid "When enabled, movies can load intro/recap timing from TheIntroDB only (no
 msgstr "Når aktivert, kan filmer laste intro/sammendrag-timing kun fra TheIntroDB (ikke IntroDB.app). Krever TMDB- og/eller IMDb-film-ID-er fra Kodi-biblioteket (uniqueid), eller globale TMDB API-innstillinger ovenfor når ID-er mangler."
 
 msgctxt "#32066"
-msgid "The sources are used from the 1st to the 4th: a later one only adds what the earlier ones do not have. None leaves a source out. The sidecar check uses this order too. AniSkip only knows anime. After TheIntroDB and IntroDB.app, IntroHater is only asked when the others have nothing; playback never saves its times."
-msgstr "Kildene brukes fra den 1. til den 4.: en senere legger bare til det de tidligere ikke har. Ingen utelater en kilde. Sidecar-kontrollen bruker også denne rekkefølgen. AniSkip kjenner bare anime. Etter TheIntroDB og IntroDB.app spørres IntroHater bare når de andre ikke har noe; avspilling lagrer aldri tidene derfra."
+msgid "The sources are used from the 1st to the 4th: a later one only adds what the earlier ones do not have. None leaves a source out. The sidecar check uses this order too, without IntroHater, which does not allow looking up many episodes. AniSkip only knows anime. After TheIntroDB and IntroDB.app, IntroHater is only asked when the others have nothing; playback never saves its times."
+msgstr "Kildene brukes fra den 1. til den 4.: en senere legger bare til det de tidligere ikke har. Ingen utelater en kilde. Sidecar-kontrollen bruker også denne rekkefølgen, men uten IntroHater, som ikke tillater oppslag av mange episoder. AniSkip kjenner bare anime. Etter TheIntroDB og IntroDB.app spørres IntroHater bare når de andre ikke har noe; avspilling lagrer aldri tidene derfra."
 
 msgctxt "#32067"
 msgid "Movies: online API priority"

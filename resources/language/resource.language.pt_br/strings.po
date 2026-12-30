@@ -532,8 +532,8 @@ msgid "When enabled, movies can load intro/recap timing from TheIntroDB only (no
 msgstr "Quando ativado, os filmes podem carregar tempos de abertura/recapitulação apenas do TheIntroDB (não do IntroDB.app). Requer IDs TMDB e/ou IMDb de filmes da biblioteca do Kodi (uniqueid), ou as configurações globais da API do TMDB acima quando os IDs estão ausentes."
 
 msgctxt "#32066"
-msgid "The sources are used from the 1st to the 4th: a later one only adds what the earlier ones do not have. None leaves a source out. The sidecar check uses this order too. AniSkip only knows anime. After TheIntroDB and IntroDB.app, IntroHater is only asked when the others have nothing; playback never saves its times."
-msgstr "As fontes são usadas da 1ª à 4ª: uma posterior só acrescenta o que as anteriores não têm. Nenhuma deixa uma fonte de fora. A verificação de sidecars também usa esta ordem. O AniSkip só conhece anime. Depois do TheIntroDB e do IntroDB.app, o IntroHater só é consultado quando as outras não têm nada; a reprodução nunca salva os tempos dele."
+msgid "The sources are used from the 1st to the 4th: a later one only adds what the earlier ones do not have. None leaves a source out. The sidecar check uses this order too, without IntroHater, which does not allow looking up many episodes. AniSkip only knows anime. After TheIntroDB and IntroDB.app, IntroHater is only asked when the others have nothing; playback never saves its times."
+msgstr "As fontes são usadas da 1ª à 4ª: uma posterior só acrescenta o que as anteriores não têm. Nenhuma deixa uma fonte de fora. A verificação de sidecars também usa esta ordem, mas sem o IntroHater, que não permite consultar muitos episódios. O AniSkip só conhece anime. Depois do TheIntroDB e do IntroDB.app, o IntroHater só é consultado quando as outras não têm nada; a reprodução nunca salva os tempos dele."
 
 msgctxt "#32067"
 msgid "Movies: online API priority"

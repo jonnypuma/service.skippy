@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.48.3] - 2026-12-30
+
+### Fixed
+
+- **Check all sidecars and Fix all no longer ask IntroHater.** IntroHater does not allow going through many episodes: it blocks an address after 250 questions about a few episodes each of 50 or more shows, and then gives it no times for playback either. In a large library the check of 8.48.2 could reach that. Playback and the window of a single episode still ask IntroHater. If it no longer answers you after a check with 8.48.2, its team can lift the block.
+
 ## [8.48.2] - 2026-12-30
 
 ### Changed

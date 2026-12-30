@@ -13,7 +13,9 @@ only with online lookup on.
 Fixing writes only what an online source has for the very episode, never the season's usual time. For both the
 sources are gone through in the user's order (``remote_http.tv_source_order``): the next one only when the one before
 has nothing. IntroDB.app's terms forbid going through many episodes with its API, so its open data is used here
-(``introdb_export``); the window asks the API about the one episode that is open.
+(``introdb_export``). IntroHater has no such data and blocks an address that asks about a few episodes each of many
+shows (250 questions, 50 shows), for playback too: it is left out here (``sources_for_many``). The window asks both
+about the one episode that is open.
 """
 from __future__ import annotations
 
@@ -414,7 +416,7 @@ class Job(threading.Thread):
         fresh = not self.what.get("shows") and 0 <= time.time() - asked_at < ANSWER_LASTS
         answers = dict((before.get("online") or {}) if fresh else {}, **(finding.get("online") or {}))
         stamp = finding.get("asked_at") or (asked_at if answers else int(time.time()))  # the oldest answer counts
-        for name in sources_in_order():
+        for name in sources_for_many():
             times = answers.get(name)
             if times is None:
                 times = self._times_from(name, finding)
@@ -448,7 +450,7 @@ class Job(threading.Thread):
 
     def _ask_the_rest(self, show_ids) -> None:
         """A source rests for minutes after a failure. Those that came up meanwhile get their turn at the end."""
-        findings, order = self.results["findings"], sources_in_order()
+        findings, order = self.results["findings"], sources_for_many()
         for key, finding in list(findings.items()):
             known = finding.get("online") or {}
             if finding["show_id"] not in show_ids or any(known.get(name) for name in order):
@@ -467,7 +469,7 @@ class Job(threading.Thread):
         """(source, [start, end]) from the first source in the user's order that has a time for this episode;
         (None, None) when none has. None when one of them did not answer: a later one must not take its place."""
         known = finding.setdefault("online", {})
-        for name in sources_in_order():
+        for name in sources_for_many():
             if name not in known:
                 times = self._times_from(name, finding)
                 if times is None:
@@ -493,7 +495,7 @@ class Job(threading.Thread):
 
     def _fix(self) -> str:
         self.results = load_results()
-        order = sources_in_order()
+        order = sources_for_many()
         todo = [finding for finding in open_findings(self.results) if rules.can_be_fixed(finding, order)]
         self.total = len(todo)
         self._since = self._saved = time.time()
@@ -525,7 +527,7 @@ class Job(threading.Thread):
         if rules.is_doubtful(finding, pair):
             against = "doubtful"
         elif not rules.as_the_season(finding, pair):
-            against = "doubtful" if source == INTROHATER else self._against(finding, pair[0])
+            against = self._against(finding, pair[0])
         if against:
             log("Sidecar check: %s not changed: %s (%s: %.1f)" % (name, against, source, pair[0]))
             finding["sure"] = False
@@ -552,6 +554,11 @@ def sources_in_order() -> list:
     if not addon or not addon_get_bool(addon, "tv_use_online_segment_lookup", False):
         return []
     return list(tv_source_order(addon))
+
+
+def sources_for_many() -> list:
+    """Those that may be asked about one episode after the other: not IntroHater, which takes that for harvesting."""
+    return [name for name in sources_in_order() if name != INTROHATER]
 
 
 def pictures_against(finding, start, cancelled):

@@ -67,7 +67,7 @@ def episode_name(finding) -> str:
 # The list
 # ----------------------------------------------------------------------
 def fixable_ones(findings) -> list:
-    order = job.sources_in_order()
+    order = job.sources_for_many()
     return [finding for finding in findings if rules.can_be_fixed(finding, order)]
 
 
@@ -374,7 +374,7 @@ def _fix_all() -> None:
     fixable = fixable_ones(job.open_findings())
     if fixable and show_panel_yesno(_t(49386, "Fix all almost certain ones"), _t(
             49421, "Look up the credits of %s episodes online and write those times?\n\nSearched in this order: %s. An episode that none of them has a time for stays as it is. So does one whose online time does not look right; it stays in the list for you to check.\n\nEvery old file is kept beside the new one as .bck.",
-            len(fixable), ", ".join(job.sources_in_order())),
+            len(fixable), ", ".join(job.sources_for_many())),
             _t(49422, "Fix them"), _t(35019, "Cancel")):
         _order(do="fix")
 

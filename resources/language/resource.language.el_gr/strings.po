@@ -534,8 +534,8 @@ msgid "When enabled, movies can load intro/recap timing from TheIntroDB only (no
 msgstr "Όταν ενεργοποιηθεί, οι ταινίες μπορούν να φορτώσουν χρονισμό intro/recap μόνο από TheIntroDB (όχι IntroDB.app). Απαιτεί αναγνωριστικά ταινιών TMDB και/ή IMDb από τη βιβλιοθήκη του Kodi (uniqueid), ή τις παγκόσμιες ρυθμίσεις TMDB API παραπάνω όταν λείπουν τα αναγνωριστικά."
 
 msgctxt "#32066"
-msgid "The sources are used from the 1st to the 4th: a later one only adds what the earlier ones do not have. None leaves a source out. The sidecar check uses this order too. AniSkip only knows anime. After TheIntroDB and IntroDB.app, IntroHater is only asked when the others have nothing; playback never saves its times."
-msgstr "Οι πηγές χρησιμοποιούνται από την 1η ως την 4η: μια επόμενη προσθέτει μόνο ό,τι δεν έχουν οι προηγούμενες. Το Καμία αφήνει μια πηγή έξω. Ο έλεγχος των sidecar χρησιμοποιεί επίσης αυτή τη σειρά. Το AniSkip ξέρει μόνο anime. Μετά τα TheIntroDB και IntroDB.app, το IntroHater ρωτιέται μόνο όταν οι άλλες δεν έχουν τίποτα· η αναπαραγωγή δεν αποθηκεύει ποτέ τους χρόνους του."
+msgid "The sources are used from the 1st to the 4th: a later one only adds what the earlier ones do not have. None leaves a source out. The sidecar check uses this order too, without IntroHater, which does not allow looking up many episodes. AniSkip only knows anime. After TheIntroDB and IntroDB.app, IntroHater is only asked when the others have nothing; playback never saves its times."
+msgstr "Οι πηγές χρησιμοποιούνται από την 1η ως την 4η: μια επόμενη προσθέτει μόνο ό,τι δεν έχουν οι προηγούμενες. Το Καμία αφήνει μια πηγή έξω. Ο έλεγχος των sidecar χρησιμοποιεί επίσης αυτή τη σειρά, χωρίς το IntroHater, που δεν επιτρέπει αναζητήσεις για πολλά επεισόδια. Το AniSkip ξέρει μόνο anime. Μετά τα TheIntroDB και IntroDB.app, το IntroHater ρωτιέται μόνο όταν οι άλλες δεν έχουν τίποτα· η αναπαραγωγή δεν αποθηκεύει ποτέ τους χρόνους του."
 
 msgctxt "#32067"
 msgid "Movies: online API priority"

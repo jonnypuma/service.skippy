@@ -19,7 +19,7 @@ import sidecar_check_ui as ui
 import sidecar_files
 import skippy_panel_ui as panel
 
-HATER_LAST = ("TheIntroDB", "IntroDB.app", "IntroHater")
+ANISKIP_LAST = ("TheIntroDB", "IntroDB.app", "AniSkip")
 
 class Home:
     def __init__(self):
@@ -273,17 +273,17 @@ class JobTests(JobCase):
         return [(finding["start"], finding["end"])]
 
     def test_the_check_goes_through_the_sources_in_the_users_order(self):
-        self.online, self.order = True, ("IntroHater", "IntroDB.app", "TheIntroDB")
+        self.online, self.order = True, ("AniSkip", "IntroDB.app", "TheIntroDB")
         self.segments[self.ONE] = [("credits", 2810.0, 3000.0)]
         self.segments[self.TWO] = [("credits", 2811.0, 3000.0)]
         self.answers = {"IntroDB.app": lambda f: self.confirms(f) if f["show"] == "One" else [], "TheIntroDB": self.near(1.0)}
         self.run_job(do="start")
         self.assertEqual(self.found(), [("Two", 5)])  # the second source confirms the other one
-        self.assertEqual([name for name, episode in self.asked if episode == 3], ["IntroHater", "IntroDB.app"])  # no further
+        self.assertEqual([name for name, episode in self.asked if episode == 3], ["AniSkip", "IntroDB.app"])  # no further
         self.assertEqual([name for name, episode in self.asked if episode == 5], list(self.order))
         self.assertEqual({e for (name, _n), e in zip(self.asked, self.exports) if name == "IntroDB.app"}, {"the open data"})
         self.assertEqual(len(self.fetches), 1)
-        self.assertEqual({k: v for k, v in job.load_results()["asked"].items() if k != "day"}, {"IntroHater": 2, "TheIntroDB": 1})
+        self.assertEqual({k: v for k, v in job.load_results()["asked"].items() if k != "day"}, {"AniSkip": 2, "TheIntroDB": 1})
         self.assertTrue(job.open_findings()[0]["sure"])  # that one names the season's time too
 
     def test_the_first_with_a_time_decides(self):
@@ -317,9 +317,9 @@ class JobTests(JobCase):
     def test_answers_of_the_last_check_are_kept_and_only_new_sources_asked(self):
         self.online, self.order = True, ("TheIntroDB",)
         self.run_job(do="start")
-        self.asked, self.order = [], ("TheIntroDB", "IntroHater")
+        self.asked, self.order = [], ("TheIntroDB", "AniSkip")
         self.run_job(do="start")
-        self.assertEqual(sorted(self.asked), [("IntroHater", 3), ("IntroHater", 5)])
+        self.assertEqual(sorted(self.asked), [("AniSkip", 3), ("AniSkip", 5)])
 
     def test_a_check_of_one_show_asks_about_that_show_only(self):
         self.run_job(do="start")
@@ -383,35 +383,35 @@ class JobTests(JobCase):
         self.assertEqual((self.fix(), ui.fixable_ones(job.open_findings())), ({}, []))  # lookup is off
 
     def test_the_next_source_is_for_what_the_first_does_not_have(self):
-        self.answers = {"IntroDB.app": lambda f: self.near(4.0)(f) if f["show"] == "One" else [], "IntroHater": self.near(6.0)}
+        self.answers = {"IntroDB.app": lambda f: self.near(4.0)(f) if f["show"] == "One" else [], "AniSkip": self.near(6.0)}
         self.run_job(do="start")
-        self.online, self.order = True, HATER_LAST
+        self.online, self.order = True, ANISKIP_LAST
         wanted = {self.ONE: self.usual(self.ONE) + 4.0, self.TWO: self.usual(self.TWO) + 6.0}
         self.asked, self.exports = [], []
         self.assertEqual(self.fix(), wanted)
-        self.assertEqual(self.asked, [("TheIntroDB", 3), ("IntroDB.app", 3), ("TheIntroDB", 5), ("IntroDB.app", 5), ("IntroHater", 5)])
+        self.assertEqual(self.asked, [("TheIntroDB", 3), ("IntroDB.app", 3), ("TheIntroDB", 5), ("IntroDB.app", 5), ("AniSkip", 5)])
         self.assertEqual(self.exports, [None, "the open data", None, "the open data", None])  # never its API
         self.assertEqual(len(self.fetches), 1)
 
     def test_the_users_first_choice_wins(self):
-        self.online, self.order = True, HATER_LAST
-        self.answers = {"TheIntroDB": self.near(1.0), "IntroDB.app": self.near(2.0), "IntroHater": self.near(3.0)}
-        for order, seconds in ((("IntroDB.app", "TheIntroDB", "IntroHater"), 2.0), (("IntroHater", "IntroDB.app", "TheIntroDB"), 3.0)):
+        self.online = True
+        self.answers = {"TheIntroDB": self.near(1.0), "IntroDB.app": self.near(2.0), "AniSkip": self.near(3.0)}
+        for order, seconds in ((("IntroDB.app", "TheIntroDB", "AniSkip"), 2.0), (("AniSkip", "IntroDB.app", "TheIntroDB"), 3.0)):
             self.order = order
             self.run_job(do="start", shows=[1])
             wanted = {self.ONE: self.usual(self.ONE) + seconds}
             self.assertEqual(self.fix(), wanted)
 
     def test_a_source_that_is_off_is_left_out(self):
-        self.online, self.answers = True, {"IntroHater": self.near(0.0)}
+        self.online, self.answers = True, {"AniSkip": self.near(0.0)}
         self.run_job(do="start")
         self.assertEqual(self.fix(), {})
-        self.assertNotIn("IntroHater", [name for name, _episode in self.asked])
+        self.assertNotIn("AniSkip", [name for name, _episode in self.asked])
 
     def test_when_a_source_does_not_answer_no_later_one_takes_its_place(self):
-        self.export, self.answers = None, {"IntroHater": self.near(0.0)}
+        self.export, self.answers = None, {"AniSkip": self.near(0.0)}
         self.run_job(do="start")
-        self.online, self.order = True, HATER_LAST
+        self.online, self.order = True, ANISKIP_LAST
         self.assertEqual(self.fix(), {})
         self.assertEqual((len(self.fetches), self.said()), (1, "0 of 2 sidecars fixed"))
         self.assertEqual(len(ui.fixable_ones(job.open_findings())), 2)  # can be tried again
@@ -427,12 +427,16 @@ class JobTests(JobCase):
         self.run_job(do="start")  # and the next check remembers it
         self.assertEqual(self.left(), [("Two", True), ("One", False)])
 
-    def test_introhater_alone_is_not_enough_away_from_the_season(self):
-        self.online, self.order = True, HATER_LAST
-        self.answers = {"IntroHater": self.near(-100.0)}
-        self.run_job(do="start")
-        self.assertEqual((self.fix(), self.looked), ({}, []))
-        self.assertEqual(self.left(), [("One", False), ("Two", False)])
+    def test_introhater_is_never_asked_about_many_episodes(self):
+        """It blocks an address that looks up a few episodes each of many shows, for playback too."""
+        self.online, self.answers = True, {"IntroHater": self.near(0.0)}
+        for self.order in (("IntroHater",), ("IntroHater", "TheIntroDB", "IntroDB.app", "AniSkip")):
+            for shows in ({}, {"shows": [1]}):
+                self.run_job(do="start", **shows)
+                self.assertEqual(self.fix(), {})
+        self.assertIn("TheIntroDB", [name for name, _episode in self.asked])
+        self.assertNotIn("IntroHater", [name for name, _episode in self.asked])
+        self.assertEqual(job.sources_in_order()[0], "IntroHater")  # the window of one episode does ask it
 
     def test_the_sidecars_own_time_or_a_later_one_is_not_written_unseen(self):
         self.online = True
