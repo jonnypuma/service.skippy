@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.48.0] - 2026-12-30
+
+### Changed
+
+- **IntroHater is asked about anime too**, in its place in the order of the online sources. By default that is after TheIntroDB and IntroDB.app and before AniSkip, which then adds what IntroHater does not have. Compared with TheIntroDB on 130 episodes, its credits are more often right than AniSkip's (84 of 86 against 92 of 120) and its openings about as often. This goes for playback and for the sidecar check.
+- An anime intro of exactly 90 seconds from IntroHater is used; for other shows it still counts as a guess and is left out.
+
 ## [8.47.0] - 2026-12-29
 
 ### Changed

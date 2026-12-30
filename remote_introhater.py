@@ -3,20 +3,21 @@
 
 It knows many lesser-known shows that TheIntroDB and IntroDB.app do not have, but part of its data is
 wrong. So it never counts beside a sidecar or chapters in the file that name known types, and after TheIntroDB
-and IntroDB.app in the user's order (the default) only when no other online source knows the episode either.
+and IntroDB.app in the user's order (the default) only when no source before it knows the episode either.
 During playback nothing it says is written to a sidecar, where it would pass for the user's own times. The
 sidecar check may write it: unseen only where the rest of the season agrees, else when the user picks it. What
 cannot be right is left out:
 
 - an "intro" of most of the episode, a second long, or credits in the first half;
 - an intro of exactly 90 seconds: a guess (checked on 107 episodes: all five such intros with a known
-  right time were wrong, and all 41 of another length began at the right time);
+  right time were wrong, and all 41 of another length began at the right time). Not for anime
+  (``is_anime`` in the context), whose openings are 90 seconds long: 27 of 29 such began at the right time;
 - one time meant for every episode of a show (``seriesSkip``);
 - entries its users voted down or reported;
 - in later seasons, the times that season 1's episode of the same number also has.
 
-Anime is not looked up at all (``remote_library.is_anime_show``): 17 of 42 openings were wrong, partly
-because episodes are stored by number alone, so that season 2 shows season 1's. AniSkip is for anime.
+For anime, against TheIntroDB (2026-12): 84 of 86 credits and 59 of 71 openings began at the right time;
+AniSkip's 92 of 120 and 92 of 123. IntroDB.app is no judge of openings: it has some of AniSkip's wrong ones.
 
 Segments are keyed by the show's IMDb id, the season and the episode. No key is needed. Never ask for
 the bare id: that answers with every episode of the show. For an episode it does not have, IntroHater
@@ -70,14 +71,14 @@ def _times(row):
     return label, start, end
 
 
-def _is_plausible(row, total_time) -> bool:
+def _is_plausible(row, total_time, anime=False) -> bool:
     label, start, end = _times(row)
     if row.get("seriesSkip") or (_number(row.get("votes")) or 0) < 0 or (_number(row.get("reportCount")) or 0) > 0:
         return False
     if start < 0 or not MIN_SECONDS <= end - start <= min(MAX_SECONDS, total_time * MAX_SHARE):
         return False
     if label == "intro":
-        return start < total_time / 2 and abs(end - start - GUESSED_INTRO) > 0.05
+        return start < total_time / 2 and (anime or abs(end - start - GUESSED_INTRO) > 0.05)
     if label == "credits":
         return total_time / 2 <= start < total_time
     return start < total_time
@@ -118,7 +119,7 @@ def fetch_introhater_segments(context, total_time):
     found = _fetch_rows(imdb_id, season, episode)
     if found is None:
         return None
-    rows = [row for row in found if _is_plausible(row, total_time)]
+    rows = [row for row in found if _is_plausible(row, total_time, bool(context.get("is_anime")))]
     if rows and season > 1:
         first = _fetch_rows(imdb_id, 1, episode)
         if first is None:

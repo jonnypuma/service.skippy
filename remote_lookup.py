@@ -465,14 +465,16 @@ def fetch_remote_movie_segments(total_time, cache, snapshot=None):
 
 
 def _introhaters_turn(order, found) -> bool:
-    """After TheIntroDB and IntroDB.app it is only asked when the others have nothing. A failed lookup (None) is not
-    "nothing": the well-known shows are where IntroHater is wrong. Placed before one of them, the user wants it asked."""
+    """After TheIntroDB and IntroDB.app it is only asked when the sources before it have nothing. A failed lookup
+    (None) is not "nothing": the well-known shows are where IntroHater is wrong. Placed before one of them, the user
+    wants it asked. AniSkip after it does not count: its times for anime are no better."""
     if INTROHATER not in order:
         return False
-    after = order[order.index(INTROHATER) + 1:]
+    place = order.index(INTROHATER)
+    after = order[place + 1:]
     if THEINTRODB in after or INTRODB in after:
         return True
-    return not any(segments is None or segments for segments in found.values())
+    return not any(found.get(name, ()) is None or found.get(name) for name in order[:place])
 
 
 def fetch_remote_tv_segments_core(item, total_time, cache, in_background=False, last_resort=True, also=()):
@@ -511,11 +513,9 @@ def fetch_remote_tv_segments_core(item, total_time, cache, in_background=False, 
     fetchers = {THEINTRODB: fetch_theintrodb_segments, INTRODB: fetch_introdb_segments, ANISKIP: fetch_aniskip_segments}
     found = {name: fetch(context, tt) for name, fetch in fetchers.items() if name in order}
     if last_resort and _introhaters_turn(order, found):
-        if is_anime_show(item):
-            _rlog("IntroHater lookup skipped: its times for anime are often wrong")
-        else:
-            wait = LAST_RESORT_LONG_WAIT if in_background else LAST_RESORT_WAIT
-            found[INTROHATER] = _answer_within(wait, fetch_introhater_segments, context, tt)
+        wait = LAST_RESORT_LONG_WAIT if in_background else LAST_RESORT_WAIT
+        asked = dict(context, is_anime=is_anime_show(item))
+        found[INTROHATER] = _answer_within(wait, fetch_introhater_segments, asked, tt)
     answers = [(name, found.get(name, ())) for name in order]
     merged = _merge_remote_sources_for_cache(cache, key, answers)
     _rlog("Remote TV segments: using %d (first choice first: %s)" % (len(merged), _counts(answers)))

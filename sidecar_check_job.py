@@ -578,9 +578,9 @@ def ask_source(name, finding, export=None):
     try:
         row, _error = _fetch_episode_details(finding["id"])
         item = dict(row or {}, type="episode", id=finding["id"])
-        if name == INTROHATER and is_anime_show(item):
-            return []  # its times for anime are often wrong
         context = build_tv_episode_context(item)
+        if context and name == INTROHATER:
+            context["is_anime"] = is_anime_show(item)
         found = fetch(context, finding["duration"]) if context else []
     except Exception as error:
         log("Sidecar check: %s: %r" % (name, error))

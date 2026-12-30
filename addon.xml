@@ -1,6 +1,6 @@
 <addon id="service.skippy"
        name="Skippy - Video Segment Skipper"
-       version="8.47.0"
+       version="8.48.0"
        provider-name="Skippy-McSkipface">
        
     <requires>
@@ -44,7 +44,8 @@
         <platform>all</platform>
         <license>MIT</license>
         <source>https://github.com/jonnypuma/service.skippy</source>
-        <news>v8.47.0: Upload to online sources has a switch for each source (TheIntroDB.org, IntroDB.app, IntroHater); the row for its API key shows while it is on.
+        <news>v8.48.0: IntroHater is asked about anime too, before AniSkip in the default order.
+v8.47.0: Upload to online sources has a switch for each source (TheIntroDB.org, IntroDB.app, IntroHater); the row for its API key shows while it is on.
 v8.46.0: The online sources for TV episodes have four places: TheIntroDB, IntroDB.app, IntroHater and AniSkip, in your order; None leaves one out. The separate switches for IntroHater and AniSkip are gone. New: upload to IntroHater (needs a key they give on request).
 v8.45.0: Choose the order of the online sources for TV episodes: TheIntroDB, IntroDB.app and IntroHater. The next one is for what the one before does not have. Check all sidecars now only writes times that an online source has for that very episode, never the season's usual time.
 v8.44.0: New: Check all sidecars (settings, Segment Editor). Finds TV episodes whose credits or intro do not match the rest of their season, shows them with pictures and can correct the times. Runs in the background; no file is changed until you choose it.

@@ -51,10 +51,10 @@ class LookupTests(unittest.TestCase):
         self.urls.append(url)
         return self.answers.get(url.rsplit("/", 1)[1], [])
 
-    def found(self, *rows, season=1, episode=2, length=LENGTH, first=()):
+    def found(self, *rows, season=1, episode=2, length=LENGTH, first=(), **more):
         self.answers["tt0903747:1:%d" % episode] = list(first)
         self.answers["tt0903747:%d:%d" % (season, episode)] = list(rows)
-        context = {"show_imdb_id": "tt0903747", "season": season, "episode": episode}
+        context = dict({"show_imdb_id": "tt0903747", "season": season, "episode": episode}, **more)
         out = hater.fetch_introhater_segments(context, length)
         return out if out is None else _plain(out)
 
@@ -94,6 +94,10 @@ class LookupTests(unittest.TestCase):
         self.assertEqual(self.found(_row(38, 128)), [])
         self.assertEqual(len(self.found(_row(38, 127), length=2900)), 1)
         self.assertEqual(len(self.found(_row(2700, 2790, "Outro"), length=2900)), 1)
+
+    def test_an_anime_opening_may_be_90_seconds(self):
+        self.assertEqual(self.found(_row(38, 128), is_anime=True), [("intro", 38.0, 128.0)])
+        self.assertEqual(self.found(_row(900, 990), _row(0, 1335), is_anime=True), [])
 
     def test_rows_without_votes_or_marks_are_fine(self):
         self.assertEqual(self.found({"start": 0, "end": 80, "label": "Intro"}), [("intro", 0.0, 80.0)])
@@ -162,24 +166,37 @@ class LastResortTests(unittest.TestCase):
         self.assertEqual(self.lookup(ani=[]), ([("credits", "introhater")], 1))
 
     def test_whoever_else_knows_something_shuts_it_out(self):
+        aniskip_before = ("TheIntroDB", "IntroDB.app", "AniSkip", "IntroHater")
         for name, source in (("the", "theintrodb"), ("app", "introdb"), ("ani", "aniskip")):
             with self.subTest(source):
                 known = [_seg(314, 331, "intro", source)]
-                self.assertEqual(self.lookup(**{name: known}), ([("intro", source)], 0))
+                self.assertEqual(self.lookup(order=aniskip_before, **{name: known}), ([("intro", source)], 0))
 
     def test_a_source_that_failed_may_still_know_better(self):
+        aniskip_before = ("TheIntroDB", "IntroDB.app", "AniSkip", "IntroHater")
         for failed in ({"the": None}, {"app": None}, {"ani": "failed"}):
             with self.subTest(failed):
                 cache = {}
-                self.assertEqual(self.lookup(cache=cache, **failed), ([], 0))
+                self.assertEqual(self.lookup(cache=cache, order=aniskip_before, **failed), ([], 0))
                 self.assertEqual(cache, {})
 
     def test_not_asked_when_off_or_when_the_video_has_its_own(self):
         self.assertEqual(self.lookup(order=("TheIntroDB", "IntroDB.app", "AniSkip")), ([], 0))
         self.assertEqual(self.lookup(last_resort=False), ([], 0))
 
-    def test_not_asked_about_anime(self):
-        self.assertEqual(self.lookup(anime=True), ([], 0))
+    def test_anime_is_asked_before_aniskip_when_the_user_has_it_there(self):
+        ani = [_seg(20, 110, "intro", "aniskip"), _seg(1310, 1400, "credits", "aniskip")]
+        self.assertEqual(self.lookup(ani=ani, anime=True), ([("intro", "aniskip"), ("credits", "introhater")], 1))
+        cache = {}
+        self.assertEqual(self.lookup(ani="failed", anime=True, cache=cache), ([("credits", "introhater")], 1))
+        self.assertEqual(cache, {})  # AniSkip may still have an opening
+
+    def test_it_is_told_whether_the_show_is_anime(self):
+        for anime in (True, False):
+            told = []
+            self.lookup(lambda context, _length: told.append(context["is_anime"]) or [], anime=anime)
+            self.assertEqual(told, [anime])
+        self.assertNotIn("is_anime", self.CONTEXT)
 
     def test_what_counts_as_anime(self):
         import remote_library
@@ -232,7 +249,6 @@ class LastResortTests(unittest.TestCase):
         self.assertEqual(self.lookup([], app=app, order=first), ([("credits", "introdb")], 1))
         self.assertEqual(self.lookup(the=the, order=first, last_resort=False), ([("credits", "theintrodb")], 0))
         self.assertEqual(self.lookup(the=the, order=("TheIntroDB",)), ([("credits", "theintrodb")], 0))
-        self.assertEqual(self.lookup(the=the, order=first, anime=True), ([("credits", "theintrodb")], 0))
 
     def test_what_it_stood_in_for_comes_back_where_it_may_not_count(self):
         merge, one = remote_lookup.merge_remote_segments, _seg(1300, 1390, "credits", "introhater")
