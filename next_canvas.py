@@ -251,7 +251,7 @@ def _cancel(ops, x, y, h, look, texts, options, on_plate=True, ghost=False):
     if ghost:
         ops.append({"t": "button", "which": "close", "rect": (x, y, width, h), "pill": True, "off": "ghost"})
         ops.append({"t": "text", "rect": (x, y, width, h), "text": _c(texts.close, look), "size": 24, "bold": True, "align": "c",
-                    "ink": "close", "key": "close_label"})
+                    "two": cv.ghost_inks(look, "close"), "key": "close_label"})
     else:
         cv._button(ops, "close", x, y, width, h, look, _c(texts.close, look), "cv_ic_close.png", "close_label", options,
                    on_plate=on_plate)

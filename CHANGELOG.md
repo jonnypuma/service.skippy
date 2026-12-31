@@ -1,5 +1,25 @@
 # Changelog
 
+## [8.51.0] - 2026-12-31
+
+### Changed
+
+- **The preset pictures of both Studios show the dialogs as they look on the screen**: real words, buttons, posters and progress over a scene of a film, instead of bars on an empty background. All 30 skip designs and all 34 Up Next designs have one in each of the 20 looks. The Up Next Studio had no pictures of its designs before.
+- **Your saved presets have pictures of their own**, painted with the options they were saved with. Each is painted once, in the background while the preset wall is open; until it is ready the wall shows its design in its look. A saved preset of the classic card shows the card the Studio turns it into.
+
+### Fixed
+
+- **Segment editor: the video filled the screen, or the small window showed a piece of it, instead of the whole picture small.** Two causes: Kodi opens no window under the editor while its video controls are up (they are closed first now), and a box with an Amlogic chip fits the video to its place only when a new frame comes (a paused video now goes on by one frame, when the editor opens and when it closes). A paused video also gets the whole screen back at once when you leave the editor. The same holds for Takeover + video in Up Next.
+- Skip dialog, Poster card in the looks whose buttons run to the edge (Fused Glass Style, Aeon, Brutal, Mono): Skip covered the lower part of the poster. In Compact and Minimal the poster's corners stay inside a round card.
+- Brutal: the time ring and other parts straight on the video were black, and so was Close on its dark pill (Float, and Cancel in Up Next).
+- Up Next, Clapperboard in the looks with square corners: the episode's picture was missing.
+
+### Technical
+
+- `preset_picture.py` paints a drawing of the canvas engine into a picture in the order of the skin file (Pillow only); `preset_pictures.py` paints and keeps the pictures of saved presets (`addon_data/service.skippy/preset_pictures`). `tools/gen_preset_thumbs.py` writes `pt_<Layout>_<look>.jpg` and `pn_<Layout>_<look>.jpg` with it; `tools/gen_preset_art.py` draws the scene and the show in them (`resources/preset_art`). `tools/paint_canvas.py` is gone.
+- The Studios ask the library once for the fanart and the poster of their preview (`preview_art.py`), which opens them up to a second sooner with a large library.
+- `skip_canvas.draw` makes one drawing at a time. `tests/test_preset_picture.py`, `tests/test_video_stage.py`, `tests/test_preview_art.py`.
+
 ## [8.50.0] - 2026-12-30
 
 ### Added

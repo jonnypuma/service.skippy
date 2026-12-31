@@ -584,8 +584,8 @@ def texture(code, part, resolution="1080i") -> str:
 
 
 def thumb(layout, code) -> str:
-    """The miniature of a layout in a look (tools/gen_preset_thumbs.py), for the preset wall."""
-    return "pt_%s_%s.png" % (normalize_layout(layout), normalize_look(code))
+    """The picture of a layout in a look (tools/gen_preset_thumbs.py), for the preset wall."""
+    return "pt_%s_%s.jpg" % (normalize_layout(layout), normalize_look(code))
 
 
 def ring_frame(percent) -> str:

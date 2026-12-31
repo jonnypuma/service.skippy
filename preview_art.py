@@ -4,28 +4,32 @@
 
 from __future__ import annotations
 
-_FOUND = {}
+_FOUND = {}  # "fanart" and "poster", once looked for
 
 
 def library_fanart(fallback="") -> str:
     """The fanart of the TV show (else film) played most recently; ``fallback`` when the library has none."""
-    if "fanart" not in _FOUND:
-        _FOUND["fanart"] = _look_up("fanart")
-    return _FOUND["fanart"] or fallback
+    return _art("fanart") or fallback
 
 
 def library_poster(fallback="") -> str:
     """The poster of the TV show (else film) played most recently; ``fallback`` when the library has none."""
-    if "poster" not in _FOUND:
-        _FOUND["poster"] = _look_up("poster")
-    return _FOUND["poster"] or fallback
+    return _art("poster") or fallback
 
 
-def _look_up(kind="fanart") -> str:
+def _art(kind) -> str:
+    if kind not in _FOUND:
+        _FOUND.update(_look_up())
+    return _FOUND[kind]
+
+
+def _look_up() -> dict:
+    """Both pictures from one question: a large library takes most of a second to answer it."""
+    out = {"fanart": "", "poster": ""}
     try:
         from remote_http import jsonrpc
     except Exception:
-        return ""
+        return out
     for method, key in (("VideoLibrary.GetTVShows", "tvshows"), ("VideoLibrary.GetMovies", "movies")):
         try:
             found = jsonrpc(method, {"properties": ["art"], "limits": {"start": 0, "end": 25},
@@ -33,7 +37,8 @@ def _look_up(kind="fanart") -> str:
         except Exception:
             continue
         for item in (found.get("result") or {}).get(key) or []:
-            found = (item.get("art") or {}).get(kind)
-            if found:
-                return found
-    return ""
+            for kind in out:
+                out[kind] = out[kind] or (item.get("art") or {}).get(kind) or ""
+            if all(out.values()):
+                return out
+    return out

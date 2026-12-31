@@ -23,6 +23,7 @@ import next_canvas as nc
 import next_episode_appearance as app
 import next_layouts as nl
 import next_studio as ns
+import preset_pictures
 import skip_canvas as cv
 import skip_layouts as sl
 import skip_studio as st
@@ -55,7 +56,7 @@ def scroll_for(index, scroll, count, page) -> int:
     return max(0, min(count - page, scroll))
 
 
-class NextStudio(xbmcgui.WindowXMLDialog):
+class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
     def __init__(self, *args, **kwargs):
         skippy_modal_style.apply(self, style="fg_dark")  # the Studio is always Fused Glass Dark
         self._skin_resolution = init_window_xml_dialog(super(NextStudio, self), args)
@@ -491,23 +492,25 @@ class NextStudio(xbmcgui.WindowXMLDialog):
         self._apply_preset(kind, value)
 
     def _draw_strip(self):
-        """The presets around the one in use, as tiles in their look."""
-        resolution = self._skin_resolution
+        """The presets around the one in use, as their pictures."""
         presets = self._presets()
         current = max(0, self._current_preset(presets))
-        for index, item in enumerate(st.window_of(presets, current)):
-            name, tile = "", {}
-            if item:
-                name, kind, value = item
-                look = value[1] if kind == "built" else (value or {}).get(app.KEY_LAYOUT_LOOK)
-                code = sl.normalize_look(look) if look else sl.DEFAULT_SKIP_LOOK
-                tile = {"plate": sl.texture(code, "plate"), "tint": "FFFFFFFF", "pill": sl.texture(code, "focus", resolution),
-                        "bar": "sl_white.png", "bartint": sl.look(code).accent}
+        shown = [(item[0], self._tile(item[1], item[2])) if item else ("", {}) for item in st.window_of(presets, current)]
+        self.strip_tiles(tile for _name, tile in shown)
+        for index, (name, tile) in enumerate(shown):
             self._prop("st_t%d_name" % index, name)
             for part in TILE_PARTS:
                 self._prop("st_t%d_%s" % (index, part), tile.get(part, ""))
 
     def _tile(self, kind, value) -> dict:
+        """The picture of a built-in preset, or of the popup a saved look gives; the popup of earlier versions, which
+        is not drawn by Skippy, from the parts of its look."""
+        if kind == "built" and nl.is_drawn(value[0]):
+            return {"thumb": nl.thumb(*value)}
+        if kind == "saved":
+            found = preset_pictures.tile("next", self.addon, preset_pictures.next_draft(self._draft, value))
+            if found:
+                return found
         look = value[1] if kind == "built" else (value or {}).get(app.KEY_LAYOUT_LOOK)
         code = sl.normalize_look(look) if look else sl.DEFAULT_SKIP_LOOK
         return {"plate": sl.texture(code, "plate"), "tint": "FFFFFFFF", "pill": sl.texture(code, "focus", self._skin_resolution),
@@ -601,6 +604,10 @@ class NextStudio(xbmcgui.WindowXMLDialog):
         self._about_for = key
         presets = bool(item and item.kind == "preset")
         self._prop("st_mode", "presets" if presets else "about")
+        if presets:
+            self.paint_strip()
+        else:
+            self.stop_strip()
         self._prop("st_strip", get_localized(self.addon, 49028, "PRESETS") if presets
                    else get_localized(self.addon, 49128, "ABOUT THIS SETTING"))
         self._prop("st_about", "" if presets or item is None else self.about_text(item))
@@ -686,6 +693,7 @@ class NextStudio(xbmcgui.WindowXMLDialog):
     # ----------------------------------------------------------- save / close
     def _stop(self):
         self._playing = False
+        self.stop_strip()
 
     def _save_and_close(self):
         self._stop()

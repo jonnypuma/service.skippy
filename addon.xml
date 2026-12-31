@@ -1,6 +1,6 @@
 <addon id="service.skippy"
        name="Skippy - Video Segment Skipper"
-       version="8.50.0"
+       version="8.51.0"
        provider-name="Skippy-McSkipface">
        
     <requires>
@@ -44,7 +44,8 @@
         <platform>all</platform>
         <license>MIT</license>
         <source>https://github.com/jonnypuma/service.skippy</source>
-        <news>v8.50.0: Ten new designs in the Studios: Videotape, Clapperboard, Marquee, Comic, Instant photo, Ribbon, Camcorder, Brush stroke and Slant for the skip dialog and Up Next, and Front page for Up Next.
+        <news>v8.51.0: The preset pictures in the Skip Studio and the Up Next Studio show the dialogs as they look on the screen, your saved presets included. Segment editor: the video is small above the timeline also when it is paused, or when you open the editor from the video controls.
+v8.50.0: Ten new designs in the Studios: Videotape, Clapperboard, Marquee, Comic, Instant photo, Ribbon, Camcorder, Brush stroke and Slant for the skip dialog and Up Next, and Front page for Up Next.
 v8.49.0: New in Up Next, each off until you switch it on (Next episode in the settings): a warning when episodes are missing from your library, the date of the next episode when you are up to date with a show (from TMDB), and up to three unwatched movies to choose from after a movie.
 v8.48.5: The names of the segment types are shown in your language. Segment Marker and Segment Editor say why they cannot be used for a video that is played from a web address (Emby in its add-on mode).
 v8.48.4: Check all sidecars always lists intros of more than 3 minutes, also when a whole season has them. Skipping such an intro can skip most of the episode.

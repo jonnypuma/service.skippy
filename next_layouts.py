@@ -153,6 +153,11 @@ def is_drawn(layout) -> bool:
     return normalize_layout(layout) in DRAWN_LAYOUTS
 
 
+def thumb(layout, code) -> str:
+    """The picture of a drawn popup in a look (tools/gen_preset_thumbs.py), for the preset wall."""
+    return "pn_%s_%s.jpg" % (normalize_layout(layout), sl.normalize_look(code))
+
+
 def get(layout) -> Layout:
     """The file of a layout (``Card`` and a drawn layout that never had one raise ``KeyError``)."""
     return _BY_NAME[normalize_layout(layout)]

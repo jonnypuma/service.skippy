@@ -555,16 +555,31 @@ def edge_minimal(look, texts, options):
 
 
 # --- Poster card ---------------------------------------------------------------------------------
-def _with_poster(found, texts, pad):
+def _with_poster(found, texts, pad, indent=0.0):
     """The Stack card with the poster of the show (or film) down its left side, as tall as the card allows.
-    8.36.3: the Poster card of earlier versions was a skin file of its own; drawn, it takes every option."""
+    8.36.3: the Poster card of earlier versions was a skin file of its own; drawn, it takes every option.
+    ``indent``: how much further in it stands on a card with round ends, so that its corners stay on the card."""
     import canvas_extras
 
     height = float(found.height)
-    tall = max(24.0, height - 2 * pad)
+    # a look whose buttons run from edge to edge: over the foot of the card (the poster stands above them), or, in the
+    # small forms, down its whole height (the poster stands beside them). Never under the Skip button.
+    edge = [op for op in found.ops if op["t"] == "button" and op["rect"][0] < 1.0]
+    foot = min([op["rect"][1] for op in edge if op["rect"][1] > 0.0] or [height])
+    tall = max(24.0, foot - 2 * pad)
     wide = round(tall * 2.0 / 3.0)
-    canvas_extras.room_beside(found, 1.0, wide + pad)  # the panel (at 0) grows, everything on it moves over
-    found.ops.append({"t": "pic", "shape": "p", "rect": (pad, pad, wide, tall), "src": getattr(texts, "poster", "") or ""})
+    room = wide + pad + indent
+    beside = []
+    if any(op["rect"][1] <= 0.0 for op in edge):
+        room += pad
+        beside = [op for op in found.ops if op["t"] in ("button", "fillslot") and op["rect"][0] < 1.0]
+    ops = found.ops
+    found.ops = [op for op in ops if not any(op is other for other in beside)]
+    canvas_extras.room_beside(found, 1.0, room)  # the panel (at 0) grows, everything on it moves over
+    for op in beside:
+        canvas_extras._move(op, dx=room)
+    found.ops = ops
+    found.ops.append({"t": "pic", "shape": "p", "rect": (pad + indent, pad, wide, tall), "src": getattr(texts, "poster", "") or ""})
     return found
 
 
@@ -572,12 +587,16 @@ def poster_full(look, texts, options):
     return _with_poster(cv.stack_full(look, texts, options), texts, 16.0)
 
 
+def _round_ends(look, options) -> float:
+    return 7.0 if look["r"] > 0 and options.look != "hc" else 0.0
+
+
 def poster_compact(look, texts, options):
-    return _with_poster(cv.stack_compact(look, texts, options), texts, 10.0)
+    return _with_poster(cv.stack_compact(look, texts, options), texts, 10.0, _round_ends(look, options))
 
 
 def poster_minimal(look, texts, options):
-    return _with_poster(cv.stack_minimal(look, texts, options), texts, 7.0)
+    return _with_poster(cv.stack_minimal(look, texts, options), texts, 7.0, _round_ends(look, options))
 
 
 BUILDERS = {

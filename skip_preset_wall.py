@@ -1,16 +1,18 @@
 # -*- coding: utf-8 -*-
 """The preset wall: every skip dialog preset as a tile, a page of twelve at a time.
 
-A layout preset shows the miniature of its layout in its look (``tools/gen_preset_thumbs.py``); a
-card preset is drawn from its own pictures (card, highlight, bar). OK takes the preset under the
-focus, Back leaves without choosing. The last tile opens the list that saves, deletes, exports and
-imports presets.
+A built-in preset shows the picture of its design in its look (``tools/gen_preset_thumbs.py``), a saved
+one a picture painted with the options it was saved with (``preset_pictures``; made while the wall is
+open when it is not there yet); a built-in preset of the classic card is drawn from its own pictures
+(card, highlight, bar). OK takes the preset under the focus, Back leaves without choosing. The last
+tile opens the list that saves, deletes, exports and imports presets.
 
 ``tiles()`` and the two tile functions need no Kodi; the Studio's strip uses them too.
 """
 
 from __future__ import annotations
 
+import preset_pictures
 import skip_dialog_card
 import skip_dialog_presets as sp
 import skip_layouts
@@ -44,12 +46,19 @@ def preset_tile(values) -> dict:
     return card_tile(values)
 
 
-def tiles(presets=None) -> list:
-    """``[(stored name, shown name, values, tile)]`` in the order of the pickers."""
+def tiles(presets=None, addon=None, draft=None) -> list:
+    """``[(stored name, shown name, values, tile)]`` in the order of the pickers. ``draft``: what the Studio has now;
+    a saved preset shows the dialog it would make of that."""
     out = []
     for name, values, builtin in (sp.list_presets() if presets is None else presets):
-        out.append((name, sp.display_name(name) if builtin else name, values, preset_tile(values)))
+        out.append((name, sp.display_name(name) if builtin else name, values,
+                    preset_tile(values) if builtin or draft is None else saved_tile(addon, draft, values)))
     return out
+
+
+def saved_tile(addon, draft, values) -> dict:
+    """The tile of a preset the user saved: the dialog it gives, with the options it kept."""
+    return preset_pictures.tile("skip", addon, preset_pictures.skip_draft(draft, values)) or preset_tile(values)
 
 
 def page_of(index) -> int:
@@ -68,7 +77,7 @@ def show_preset_wall(addon, draft, entries=None, current=None, presets=None):
     from settings_utils import get_localized
 
     if entries is None:
-        items = tiles(presets)  # presets: (name, values, built in) to show instead of every one
+        items = tiles(presets, addon, draft)  # presets: (name, values, built in) to show instead of every one
         current = sp.detect_preset(draft)
         entries = [(name, shown, tile) for name, shown, _values, tile in items]
         entries.append((MANAGE, get_localized(addon, 49046, "Save, delete, export…"), {}))
@@ -79,6 +88,7 @@ def show_preset_wall(addon, draft, entries=None, current=None, presets=None):
             init_window_xml_dialog(super(Wall, self), args)
             self.result = None
             self.index = names.index(current) if current in names else 0
+            self.painter = None
 
         def onInit(self):
             self.setProperty("pw_title", get_localized(addon, 49045, "Presets"))
@@ -87,6 +97,15 @@ def show_preset_wall(addon, draft, entries=None, current=None, presets=None):
                 get_localized(addon, 49047, "Arrows: choose     OK: use this preset     Back: keep the current one"),
             )
             self._draw()
+            if self.painter is None:
+                first = page_of(self.index) * st.WALL_TILES
+                self.painter = preset_pictures.Painter(addon, [entry[2] for entry in entries], self._painted, first).start()
+
+        def _painted(self, index, path):
+            """The picture of a saved preset is ready: it takes its tile when that is on screen."""
+            slot = index - page_of(self.index) * st.WALL_TILES
+            if 0 <= slot < st.WALL_TILES:
+                self.setProperty("pw_t%d_thumb" % slot, path)
 
         def _draw(self):
             page = page_of(self.index)
@@ -137,6 +156,9 @@ def show_preset_wall(addon, draft, entries=None, current=None, presets=None):
 
     wall = Wall(st.WALL_XML, addon.getAddonInfo("path"), "default")
     wall.doModal()
+    if wall.painter:
+        wall.painter.stop()
+        wall.painter = None  # (it knows the window: kept, neither would ever be freed)
     result = wall.result
     del wall
     return result

@@ -145,6 +145,8 @@ def slate_full(look, texts, options):
     ops, k, w, h = [], r8.slate_of(options), 1000.0, 64.0
     y = r8.slate(ops, w, h, 382.0, k, r8.OPEN)
     x = 480.0 if n7.picture(ops, texts, options, (0, y, 480, 270), "h") else 0.0
+    if x and k["square"]:  # its board is made by the dialog itself, which lies over the pictures of the skin file
+        ops[-1] = {"t": "frame", "rect": ops[-1]["rect"], "src": ops[-1]["src"], "crop": True}
     r8.cell(ops, x, y, w - x, 134, texts.scene_next, texts.title, 76, k, options, last=True, most=2)
     r8.box(ops, (x, y + 134, w - x, 2), k["line"])
     at = x

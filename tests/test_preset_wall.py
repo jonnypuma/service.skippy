@@ -8,6 +8,7 @@ from tests.kodi_stubs import install_kodi_stubs
 
 install_kodi_stubs()
 
+import next_layouts as nl  # noqa: E402
 import skip_dialog_presets as sp  # noqa: E402
 import skip_layouts as sl  # noqa: E402
 import skip_preset_wall as wall  # noqa: E402
@@ -68,8 +69,16 @@ class ThumbTests(unittest.TestCase):
             picture = sl.thumb(values[sl.KEY_LAYOUT], values[sl.KEY_LOOK])
             self.assertTrue(os.path.isfile(os.path.join(MEDIA, picture)), picture)
 
-    def test_the_miniatures_are_up_to_date(self):
-        self.assertEqual(thumbs.stale(), [])
+    def test_every_up_next_design_has_its_picture(self):
+        for layout in nl.DRAWN_LAYOUTS:
+            for look in sl.LOOKS:
+                picture = nl.thumb(layout, look)
+                self.assertTrue(os.path.isfile(os.path.join(MEDIA, picture)), picture)
+
+    def test_the_pictures_are_up_to_date(self):
+        """A sample of every design; ``tools/gen_preset_thumbs.py --check`` looks at all of them."""
+        self.assertEqual(sorted(thumbs.stale(thumbs.names()[::21], workers=1)), [])
+        self.assertEqual(thumbs.left_over(), [])
 
 
 class WallTests(unittest.TestCase):

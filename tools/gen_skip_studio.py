@@ -29,7 +29,6 @@ for _path in (ROOT, TOOLS):
         sys.path.insert(0, _path)
 
 import gen_fuse_preset_textures as fuse  # noqa: E402
-import gen_preset_thumbs as thumbs  # noqa: E402
 import gen_skin_1080i as gen  # noqa: E402
 import skip_layouts as sl  # noqa: E402
 import skip_studio as st  # noqa: E402
@@ -95,12 +94,23 @@ def check(size=40) -> Image.Image:
     return picture.resize((size, size), Image.LANCZOS)
 
 
+def backdrop() -> Image.Image:
+    """Something like a film frame: a soft diagonal sweep, lighter at the top left."""
+    small = Image.new("RGB", (32, 18))
+    pixels = small.load()
+    for y in range(18):
+        for x in range(32):
+            t = (x / 31.0 + y / 17.0) / 2.0
+            pixels[x, y] = (int(96 - 62 * t), int(112 - 70 * t), int(132 - 74 * t))
+    return small.resize((sl.CANVAS_W, sl.CANVAS_H), Image.BICUBIC).resize((320, 180), Image.LANCZOS)
+
+
 def pictures() -> dict:
     seg_720, seg_1080 = st.SEG_H, st.SEG_H * 3 // 2
     return {
         "st_back.png": Image.new("RGBA", (16, 16), (8, 9, 12, 255)),
         # the picture behind a preset tile that is drawn from parts (the miniatures have it built in)
-        "pt_back.png": thumbs.backdrop().convert("RGB").resize((thumbs.OUT_W, thumbs.OUT_H), Image.LANCZOS),
+        "pt_back.png": backdrop(),
         "st_shadow.png": shadow(),
         "st_toggle_on.png": toggle(True),
         "st_toggle_off.png": toggle(False),

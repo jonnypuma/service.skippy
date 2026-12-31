@@ -19,12 +19,13 @@ import xbmcvfs
 
 import skip_canvas as cv
 import skip_design_caps as caps
+import preset_pictures
 import skip_dialog_customize_ui as base
 import skip_dialog_presets as sp
 import skip_layouts
 import skip_studio as st
 import studio_busy
-from skip_preset_wall import MANAGE, PARTS, preset_tile, show_preset_wall
+from skip_preset_wall import MANAGE, PARTS, preset_tile, saved_tile, show_preset_wall
 from settings_utils import get_localized
 from skip_dialog_appearance import (
     FULL_SKIP_PANEL_GROUP_ID,
@@ -339,7 +340,7 @@ def look_tile(code, resolution) -> dict:
     }
 
 
-class SkipStudio(base.SkipDialogCustomize):
+class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
     CARD_PRESETS = False  # the presets of the classic card are not offered here (8.36.7)
 
     def __init__(self, *args, **kwargs):
@@ -480,6 +481,7 @@ class SkipStudio(base.SkipDialogCustomize):
 
     def _stop_preview(self):
         self._playing = False
+        self.stop_strip()
 
     def _save_and_close(self):
         self._stop_preview()
@@ -787,15 +789,24 @@ class SkipStudio(base.SkipDialogCustomize):
         presets = sp.list_presets(card=False)
         found = sp.detect_preset(draft)
         names = [n for n, _v, _b in presets]
-        items = [(sp.display_name(n) if b else n, preset_tile(v)) for n, v, b in presets]
+        items = list(presets)
         if found in names:
             current = names.index(found)
         else:
             # a look of your own: it stands in the middle, the first presets beside it
-            items = [(get_localized(addon, 46016, "Custom"), preset_tile(sp.snapshot(draft)))] + items
+            items = [(None, sp.snapshot(draft), True)] + items
             current = 0
-        for index, item in enumerate(st.window_of(items, current)):
-            name, tile = item if item else ("", {})
+        shown = []
+        for item in st.window_of(items, current):
+            name, values, builtin = item if item else ("", None, True)
+            if not item:
+                shown.append(("", {}))
+            elif builtin:
+                shown.append((get_localized(addon, 46016, "Custom") if name is None else sp.display_name(name), preset_tile(values)))
+            else:
+                shown.append((name, saved_tile(addon, draft, values)))
+        self.strip_tiles(tile for _name, tile in shown)
+        for index, (name, tile) in enumerate(shown):
             self._prop("st_t%d_name" % index, name)
             for part in PARTS:
                 self._prop("st_t%d_%s" % (index, part), (tile or {}).get(part, ""))
@@ -836,6 +847,10 @@ class SkipStudio(base.SkipDialogCustomize):
         self._about_for = cid
         presets = cid == base.ID_PRESET
         self._prop("st_mode", "presets" if presets else "about")
+        if presets:
+            self.paint_strip()
+        else:
+            self.stop_strip()
         self._prop("st_strip", get_localized(self.addon, 49028, "PRESETS") if presets
                    else get_localized(self.addon, 49128, "ABOUT THIS SETTING"))
         self._prop("st_about", "" if presets or cid is None else self.about_text(cid))

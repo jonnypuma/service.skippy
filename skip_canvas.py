@@ -16,6 +16,7 @@ Measures: a design works in the stylesheet pixels of the mockups, which are pixe
 from __future__ import annotations
 
 import dataclasses
+import threading
 from dataclasses import dataclass, field
 
 import canvas_extras
@@ -908,7 +909,7 @@ def float_full(look, texts, options) -> Drawing:
         cx = width - skip_w - look["gap"] - close_w
         ops.append({"t": "button", "which": "close", "rect": (cx, y, close_w, 60.0), "pill": True, "off": "ghost"})
         ops.append({"t": "text", "rect": (cx, y, close_w, 60.0), "text": close_label, "size": 24, "bold": True, "align": "c",
-                    "ink": "close", "key": "close_label"})
+                    "two": ghost_inks(look, "close"), "key": "close_label"})
     return Drawing(width, y + 60.0, ops=ops)
 
 
@@ -1537,8 +1538,17 @@ def stands_low(design, size, place) -> bool:
     return place_name(rule.get("place") or place).startswith("Bottom")
 
 
+_ONE_AT_A_TIME = threading.RLock()
+
+
 def draw(options: Options, texts: Texts) -> Drawing:
-    """The finished drawing in screen pixels (1920 x 1080), placed where the options say."""
+    """The finished drawing in screen pixels (1920 x 1080), placed where the options say. One at a time: the widths of
+    the texts follow the drawing that is being built (``_TEXT``), and the preset wall paints beside the live preview."""
+    with _ONE_AT_A_TIME:
+        return _draw(options, texts)
+
+
+def _draw(options: Options, texts: Texts) -> Drawing:
     rule = rule_of(options.design, options.size)
     corners = rule.get("corners") or options.corners
     if corners == "Soft":
@@ -1743,7 +1753,22 @@ def bare_look(look, corners="Skin") -> dict:
             dark = looks.look(BARE_BUTTONS, corners)
             out.update({key: dark[key] for key in ("btn", "btn_ink", "foc", "foc_ink", "foc_acc") if key in dark})
             out["button_code"] = BARE_BUTTONS
+    if _dark(look["acc"]):  # a black accent (Brutal) is not seen on the video: the colour of its card there
+        plate = tuple(look.get("plate") or ())
+        out["acc"] = plate[:3] + (255,) if len(plate) > 2 and not _dark(plate) else looks.white(1)
     return out
+
+
+def _dark(colour) -> bool:
+    r, g, b = colour[:3]
+    return 0.299 * r + 0.587 * g + 0.114 * b < 60
+
+
+def ghost_inks(look, which) -> tuple:
+    """What is written on a dark pill that lies on the video (``off``: ghost), for ``two``: with the focus, and without.
+    A look that writes black on its buttons writes white there."""
+    ink = look["btn_ink"]
+    return which, look["foc_ink"], looks.white(1) if _dark(ink) else ink
 
 
 def ink(look, which, focused) -> tuple:
