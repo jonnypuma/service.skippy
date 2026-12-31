@@ -2,7 +2,7 @@
 """Draw the pictures the preset miniatures are made with: what is playing, the next episodes, a poster and a logo of a
 show that does not exist ("Northern Light").
 
-    python tools/gen_preset_art.py        (write resources/preset_art/)
+    python tools/gen_preset_art.py        (write tools/preset_art/)
 
 They are drawn here and belong to Skippy: a still of a real show could not be given away with the add-on.
 """
@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "resources", "preset_art")
+OUT = os.path.join(ROOT, "tools", "preset_art")
 FONTS = os.path.join(ROOT, "resources", "fonts")
 W, H = 1280, 720
 

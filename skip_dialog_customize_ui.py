@@ -1513,7 +1513,7 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
                 skip_layouts.LOOKS, skip_layouts.normalize_look(d.get(skip_layouts.KEY_LOOK)), delta
             )
         elif control_id == ID_PRESET:
-            picked = sp.cycle_preset(d, delta, getattr(self, "CARD_PRESETS", True))
+            picked = sp.cycle_preset(d, delta)
             if not picked:
                 return
             sp.apply_preset(d, picked[1])
@@ -1623,15 +1623,18 @@ class SkipDialogCustomize(xbmcgui.WindowXMLDialog):
                     except Exception:
                         pass
         self._saved = True
-        # A look that matches no preset is "Custom": offer to keep it as a preset.
-        changed = payload != original if addon else False
-        if addon and changed and not sp.detect_preset(self._draft):
-            try:
-                prompt_save_preset(addon, self._draft)
-            except Exception:
-                pass
+        if addon and payload != original:
+            self._offer_preset()
         self._closing = True
         self.close()
+
+    def _offer_preset(self):
+        """A look that matches no preset is "Custom": offer to keep it as a preset."""
+        try:
+            if not sp.detect_preset(self._draft):
+                prompt_save_preset(self.addon, self._draft)
+        except Exception:
+            pass
 
     def _cancel_and_close(self):
         self._saved = False

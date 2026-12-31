@@ -2,8 +2,8 @@
 """The Studio of the Up Next popup: three panels, as the round-3 mockup (board CN3) draws them.
 
 Settings in six tabs at the left (Look, Layout, Picture, Buttons, Motion, Autoplay), the live
-preview at the top right, and under it what the row in focus does (the presets while the Preset row
-has the focus). The window file is the skip dialog Studio's (``SkipStudio.xml``): the same row
+preview at the top right, and under it what the row in focus does (pictures while the Preset or the Look
+row has the focus). The window file is the skip dialog Studio's (``SkipStudio.xml``): the same row
 slots, switches, toggles, sliders and colour dots, filled from ``next_studio``.
 
 The preview is the popup itself, drawn small by the engine of the drawn dialogs and played: it
@@ -21,13 +21,14 @@ import xbmcvfs
 
 import next_canvas as nc
 import next_episode_appearance as app
+import next_episode_saved_looks as saved
 import next_layouts as nl
 import next_studio as ns
-import preset_pictures
 import skip_canvas as cv
 import skip_layouts as sl
 import skip_studio as st
 import studio_busy
+import studio_presets
 from settings_pending import with_pending
 import skippy_modal_style
 from addon_skin_resolution import init_window_xml_dialog, reconcile_window_xml_skin_resolution, scale_skin_coord
@@ -43,20 +44,14 @@ ACCENT_ARGB = {"Auto": "", "Gold": "FFE8B04B", "Blue": "FF7FB4FF", "Red": "FFFF5
 CLASSIC_GROUPS = (3080, 5090)  # the skip dialog's card and chip in the borrowed stage: never shown here
 PLOT = ("The organizers bet on which contestant will reach the next checkpoint first. Shujiro shares his past with "
         "Futaba, then reunites with his estranged sister.")
-TILE_PARTS = ("plate", "tint", "pill", "bar", "bartint", "thumb")
+PICTURE_ROWS = ("preset", "look")  # the kinds of row with pictures under the preview, and a wall of them behind OK
+scroll_for = st.scroll_for
 
 
-def scroll_for(index, scroll, count, page) -> int:
-    if count <= page:
-        return 0
-    if index < scroll:
-        scroll = index
-    elif index >= scroll + page:
-        scroll = index - page + 1
-    return max(0, min(count - page, scroll))
+class NextStudio(studio_presets.StudioPresets, xbmcgui.WindowXMLDialog):
+    KEY_DESIGN = app.KEY_LAYOUT
+    EXPORT_PREFIX = "skippy-upnext-presets"
 
-
-class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
     def __init__(self, *args, **kwargs):
         skippy_modal_style.apply(self, style="fg_dark")  # the Studio is always Fused Glass Dark
         self._skin_resolution = init_window_xml_dialog(super(NextStudio, self), args)
@@ -75,6 +70,7 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
         self._show = None  # (options, texts) the preview is showing
         self._guard = threading.RLock()
         self._playing = False
+        self._came_from = self._p_saved_name()  # saving again offers its name
 
     def load(self) -> dict:
         addon = self.addon
@@ -166,17 +162,13 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
         self._prop("st_well", "st_well_%s.png" % suffix)
         self._prop("st_chip", "st_chip_%s.png" % suffix)
         self._prop("st_kicker", KICKER)
-        self._prop("st_hint", get_localized(
-            addon, 49133,
-            "[B]Up / Down[/B]  choose a row      [B]Left / Right[/B]  pick      [B]OK[/B]  next choice      [B]Back[/B]  close without saving"))
+        self._prop("st_hint", get_localized(addon, *studio_presets.HINT))
         self._prop("st_tag", get_localized(addon, 49027, "LIVE PREVIEW"))
         for index, pair in enumerate(ns.TAB_LABELS):
             name = self._loc(pair)
             self._prop("st_tab%d" % index, name)
             self._set_button(st.tab_id(index), name)
-        self._set_button(st.ID_SAVE, get_localized(addon, 44103, "Save"))
-        self._set_button(st.ID_SAVE_PRESET, get_localized(addon, 49025, "Save as preset"))
-        self._set_button(st.ID_RESET, get_localized(addon, 49026, "Reset"))
+        self._label_foot()
         for cid in CLASSIC_GROUPS:
             ctrl = self._ctrl(cid)
             if ctrl:
@@ -272,6 +264,7 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
 
     def _play_preview(self):
         import next_canvas_dialog as ncd
+        import preview_art
 
         monitor = xbmc.Monitor()
 
@@ -291,13 +284,14 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
                 with self._guard:
                     if self._show is not show:
                         continue
+                    preview_art.fill(texts)
                     canvas.draw(options, texts, animate=True, build=nc.draw)
                 self.setProperty("cv_mock_ready", "true")
                 steps = int(PLAY_SECONDS * 1000 / PLAY_STEP_MS)
                 for step in range(steps + 1):
                     if rest(PLAY_STEP_MS):
                         return
-                    if self._show is not show:
+                    if self._show is not show or preview_art.came_late(texts):
                         break  # drawn again for a new choice: it stands still until the next round
                     left = PLAY_SECONDS * (1.0 - step / float(steps))
                     with self._guard:
@@ -342,18 +336,8 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
         addon, draft = self.addon, self._draft
         key = item.key
         if item.kind == "preset":
-            import next_episode_saved_looks as saved
-
-            mine = saved.detect_saved_look(draft)
-            if mine:
-                return mine  # a look saved under a name
-            if any(str(draft.get(key, default)) != default for key, default in saved.canvas_look_defaults().items()):
-                return get_localized(addon, 46016, "Custom")  # a preset changed in the Studio
-            found = app.preset_of(draft)
-            return app.preset_name(*found) if found else dict(nl.LAYOUT_NAMES)[nl.normalize_layout(draft.get(app.KEY_LAYOUT))]
-        if key == app.KEY_LAYOUT:
-            return dict(nl.LAYOUT_NAMES)[nl.normalize_layout(draft.get(key))]
-        if key == app.KEY_LAYOUT_LOOK:
+            return self._preset_text()
+        if item.kind == "look":
             return dict(sl.LOOK_NAMES)[sl.normalize_look(draft.get(key))]
         if item.kind == "slider":
             number = ns.number(draft, item)
@@ -395,6 +379,9 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
         return view
 
     def _draw_rows(self):
+        if self._listing:
+            self._draw_list()
+            return
         draft = self._draft
         everything = ns.tab_rows(draft)
         self._all = everything[self._tab]
@@ -405,43 +392,9 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
                    if len(self._all) > st.ROWS else "")
         self._prop("st_tab", str(self._tab))
         self._draw_title("%s %s" % (get_localized(self.addon, 49192, "Up next"), self._props.get("st_tab%d" % self._tab, "").lower()))
-        empty = {"name": "", "kind": "", "value": "", "seg": [], "on": -1, "toggle": "", "dots": [], "dot": -1, "share": None,
-                 "place": ""}
         for slot in range(st.ROWS):
-            ctrl = self._ctrl(st.row_id(slot))
             item, why = shown[slot] if slot < len(shown) else (None, "")
-            view = self._view(item) if item else dict(empty)
-            dimmed = bool(item and why)
-            if dimmed:
-                view = dict(empty, name=view["name"])  # a row that does not apply: its name only
-            prefix = "st_r%d_" % slot
-            self._prop(prefix + "dim", "true" if dimmed else "")
-            self._prop(prefix + "name", view["name"])
-            self._prop(prefix + "kind", view["kind"] if view["kind"] in ("pick", "slider", "pos") else "")
-            self._prop(prefix + "val", view["value"] if view["kind"] in ("pick", "slider", "pos") else "")
-            choices = view["seg"]
-            offset = st.SEG_OPTIONS - len(choices)
-            for option in range(st.SEG_OPTIONS):
-                self._prop(prefix + "s%d" % option, choices[option - offset] if choices and option >= offset else "")
-            self._prop(prefix + "n", str(len(choices)) if choices else "")
-            self._prop(prefix + "on", str(view["on"] + offset) if choices and view["on"] >= 0 else "")
-            self._prop(prefix + "tog", view["toggle"])
-            dots = view["dots"]
-            shift = st.SWATCHES - len(dots)
-            for index in range(st.SWATCHES):
-                texture, colour = dots[index - shift] if dots and index >= shift else ("", "")
-                self._prop(prefix + "t%d" % index, texture)
-                self._prop(prefix + "c%d" % index, colour)
-            self._prop(prefix + "con", str(view["dot"] + shift) if dots and view["dot"] >= 0 else "")
-            self._prop(prefix + "pos", view["place"])
-            if view["share"] is not None:
-                self._place_slider(slot, view["share"])
-            if ctrl:
-                try:
-                    ctrl.setVisible(item is not None)
-                except Exception:
-                    pass
-        self._draw_strip()
+            self._draw_slot(slot, self._view(item) if item else studio_presets.EMPTY_VIEW, item is not None, bool(item and why))
         self._about_for = None
         self._update_about()
 
@@ -458,103 +411,95 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
             pass
 
     # ---------------------------------------------------------------- presets
-    def _presets(self) -> list:
-        """``(name, kind, value)`` of every preset: the looks saved under a name first, then the drawn designs in
-        every look, and the popup of earlier versions last."""
-        import next_episode_saved_looks as saved
+    # what differs from the skip dialog's Studio (see studio_presets.py)
+    def _p_designs(self):
+        # the popup of earlier versions comes last: it has looks and options of its own
+        return list(nl.DRAWN_LAYOUTS) + [nl.LAYOUT_CARD]
 
-        built = app.presets()
-        # your own looks first: the wall opens on them and they are not lost among the built-in ones
-        out = [(name, "saved", values) for name, values in saved.list_user_looks()]
-        out += [(app.preset_name(*item), "built", item) for item in built]
-        return out
+    def _p_design(self):
+        return nl.normalize_layout(self._draft.get(app.KEY_LAYOUT))
 
-    def _current_preset(self, presets) -> int:
-        import next_episode_saved_looks as saved
+    def _p_design_name(self, design):
+        return dict(nl.LAYOUT_NAMES)[design]
 
-        name = saved.detect_saved_look(self._draft)
-        for index, (label, kind, _value) in enumerate(presets):
-            if kind == "saved" and label == name:
-                return index
-        if any(str(self._draft.get(key, default)) != default for key, default in saved.canvas_look_defaults().items()):
-            return -1  # changed in the Studio: none of the presets
-        found = app.preset_of(self._draft)
-        for index, (_label, kind, value) in enumerate(presets):
-            if kind == "built" and value == found:
-                return index
-        return -1
+    def _p_look(self):
+        import next_canvas_dialog as ncd
 
-    def _step_preset(self, delta):
-        presets = self._presets()
-        current = self._current_preset(presets)
-        index = (current + delta) % len(presets) if current >= 0 else (0 if delta > 0 else len(presets) - 1)
-        _name, kind, value = presets[index]
-        self._apply_preset(kind, value)
+        return sl.normalize_look(ncd.look_for(self.addon, self._draft))
 
-    def _draw_strip(self):
-        """The presets around the one in use, as their pictures."""
-        presets = self._presets()
-        current = max(0, self._current_preset(presets))
-        shown = [(item[0], self._tile(item[1], item[2])) if item else ("", {}) for item in st.window_of(presets, current)]
-        self.strip_tiles(tile for _name, tile in shown)
-        for index, (name, tile) in enumerate(shown):
-            self._prop("st_t%d_name" % index, name)
-            for part in TILE_PARTS:
-                self._prop("st_t%d_%s" % (index, part), tile.get(part, ""))
+    def _p_set_look(self, look):
+        self._draft[app.KEY_LAYOUT_LOOK] = look
 
-    def _tile(self, kind, value) -> dict:
-        """The picture of a built-in preset, or of the popup a saved look gives; the popup of earlier versions, which
-        is not drawn by Skippy, from the parts of its look."""
-        if kind == "built" and nl.is_drawn(value[0]):
-            return {"thumb": nl.thumb(*value)}
-        if kind == "saved":
-            found = preset_pictures.tile("next", self.addon, preset_pictures.next_draft(self._draft, value))
-            if found:
-                return found
-        look = value[1] if kind == "built" else (value or {}).get(app.KEY_LAYOUT_LOOK)
-        code = sl.normalize_look(look) if look else sl.DEFAULT_SKIP_LOOK
-        return {"plate": sl.texture(code, "plate"), "tint": "FFFFFFFF", "pill": sl.texture(code, "focus", self._skin_resolution),
-                "bar": "sl_white.png", "bartint": sl.look(code).accent}
+    def _p_tile(self, design, look):
+        if nl.is_drawn(design):
+            return {"thumb": nl.thumb(design, look)}
+        # the popup of earlier versions is not drawn by Skippy: the parts of the look
+        return {"plate": sl.texture(look, "plate"), "tint": "FFFFFFFF", "pill": sl.texture(look, "focus", self._skin_resolution),
+                "bar": "sl_white.png", "bartint": sl.look(look).accent}
 
-    def _apply_preset(self, kind, value):
-        import next_episode_saved_looks as saved
+    def _p_drawn(self):
+        return ns.drawn_options()
 
-        if kind == "saved":
-            saved.apply_look(self._draft, value)
-        else:
-            layout, look = value
-            self._draft[app.KEY_LAYOUT] = layout
-            if look is not None:
-                self._draft[app.KEY_LAYOUT_LOOK] = look
+    def _p_plain(self):
+        return ns.plain_options()
 
-    def _open_looks_menu(self):
-        """OK on the Preset row: the preset wall, as in the skip dialog's Studio: the built-in presets and the
-        looks saved under a name; its last tile opens the list that saves and deletes saved looks."""
-        from next_episode_looks_ui import present_looks_menu
-        from settings_utils import get_localized
-        from skip_preset_wall import MANAGE, show_preset_wall
+    def _as_drawn(self, before=False):
+        if nl.is_drawn(self._p_design()):
+            return super(NextStudio, self)._as_drawn(before)
+        return saved.builtin_look_name(saved.snapshot(self._draft)) is not None
 
-        try:
-            presets = self._presets()
-            current = self._current_preset(presets)
-            entries = [("%d" % index, name, self._tile(kind, value)) for index, (name, kind, value) in enumerate(presets)]
-            entries.append((MANAGE, get_localized(self.addon, 47128, "Looks…"), {}))  # save, delete, reset
-            chosen = show_preset_wall(self.addon, self._draft, entries, "%d" % current if current >= 0 else None)
-            if chosen == MANAGE:
-                present_looks_menu(self.addon, self._draft)
-            elif chosen is not None:
-                _name, kind, value = presets[int(chosen)]
-                self._apply_preset(kind, value)
-        except Exception as exc:
-            log("Up Next Studio: the preset wall failed: %s" % exc)
+    def _p_part(self, draft):
+        return saved.snapshot(draft)
 
-    def _save_preset(self):
-        from next_episode_looks_ui import _save_current
+    def _p_changed(self):
+        return bool(ns.changed(self._draft, self._original))
 
-        try:
-            _save_current(self.addon, self._draft)
-        except Exception as exc:
-            log("Up Next Studio: saving the look failed: %s" % exc)
+    def _p_native(self):
+        return app.is_native_style(self._draft)
+
+    def _p_facts(self):
+        addon, draft = self.addon, self._draft
+        design, place = self._p_design(), ns.place_of(draft)
+        facts = [self._p_design_name(design)]
+        if nl.is_drawn(design):
+            facts += [dict(sl.LOOK_NAMES)[self._p_look()], self._value_text(ns.find(app.KEY_FORM))]
+        return facts + [get_localized(addon, PLACE_STRING_FIRST + cv.PLACES.index(place), place)]
+
+    def _p_saved(self):
+        return saved.list_user_looks()
+
+    def _p_saved_name(self):
+        return saved.detect_saved_look(self._draft) or ""
+
+    def _p_apply(self, values):
+        self._draft[app.KEY_STYLE] = app.STYLE_CUSTOM  # a preset is Skippy's own popup
+        # the whole preset: an option that did not exist when it was saved is as the design has it, not as the dialog
+        # before it had it; one from before the designs is the popup of that time
+        self._draft.update(saved.canvas_look_defaults())
+        self._draft[app.KEY_LAYOUT] = nl.LAYOUT_CARD
+        saved.apply_look(self._draft, values)
+
+    def _p_store(self, name):
+        return saved.save_user_look(name, self._draft)
+
+    def _p_forget(self, name):
+        return saved.delete_user_look(name)
+
+    def _p_reserved(self):
+        return saved.builtin_names()
+
+    def _p_most(self):
+        return saved.MAX_USER_LOOKS
+
+    def _p_export(self):
+        return saved.export_user_looks()
+
+    def _p_import(self, blob):
+        return saved.merge_user_looks_from_backup(blob)
+
+    def _p_refresh(self):
+        self._draw()
+        self._refresh_preview()
 
     def _open_legacy(self):
         """The options of the popup of earlier versions: its own Customize screen, on this draft."""
@@ -573,14 +518,11 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
     def about_text(self, item) -> str:
         addon = self.addon
         name = self._loc(item.name)
-        why = dict((row.key, reason) for row, reason in self._all).get(item.key, "")
+        why = self._why(item)
         if why:
             body = get_localized(addon, *ns.WHY[why])
         elif item.about:
             body = get_localized(addon, *item.about)
-        elif item.kind == "preset":
-            body = get_localized(addon, 49217, "A preset is a design in a look. Left and Right step through all of them, your "
-                                               "saved ones included; OK opens the list that loads, saves and deletes them.")
         else:
             from skip_studio_ui import help_ids
 
@@ -596,21 +538,22 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
         return ("[B]%s[/B]   %s" % (name, body)).strip()
 
     def _update_about(self):
+        if self._listing:
+            return
         slot = self._row_slot(self._focus_id())
         item = self._rows[slot] if slot is not None else None
         key = item.key if item else None
         if key == self._about_for and key is not None:
             return
         self._about_for = key
-        presets = bool(item and item.kind == "preset")
-        self._prop("st_mode", "presets" if presets else "about")
-        if presets:
-            self.paint_strip()
+        if item and item.kind in PICTURE_ROWS and not self._why(item):
+            self._show_strip(item.kind)
         else:
-            self.stop_strip()
-        self._prop("st_strip", get_localized(self.addon, 49028, "PRESETS") if presets
-                   else get_localized(self.addon, 49128, "ABOUT THIS SETTING"))
-        self._prop("st_about", "" if presets or item is None else self.about_text(item))
+            self._show_about(self._foot_text(self._focus_id()) if item is None else self.about_text(item))
+
+    def _why(self, item) -> str:
+        """Why a row of the open tab is dimmed ("" when it applies)."""
+        return dict((row.key, reason) for row, reason in self._all).get(item.key, "")
 
     # ------------------------------------------------------------- navigation
     def _row_slot(self, cid):
@@ -628,6 +571,9 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
         self._focus(st.row_id(index - self._scroll))
 
     def _move(self, delta):
+        if self._listing:
+            self._list_move(delta)
+            return
         cid = self._focus_id()
         count = len(self._all)
         slot = self._row_slot(cid)
@@ -639,7 +585,7 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
                 self._focus(st.ID_SAVE)
             else:
                 self._show_row(index)
-        elif cid in (st.ID_SAVE, st.ID_SAVE_PRESET, st.ID_RESET):
+        elif cid in (st.ID_SAVE, st.ID_LOAD, st.ID_RESET):
             if delta < 0 and count:
                 self._show_row(count - 1)
             else:
@@ -652,8 +598,11 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
         self._update_about()
 
     def _side(self, delta):
+        if self._listing:
+            self._list_side(delta)
+            return
         cid = self._focus_id()
-        foot = (st.ID_SAVE, st.ID_SAVE_PRESET, st.ID_RESET)
+        foot = (st.ID_SAVE, st.ID_LOAD, st.ID_RESET)
         if cid in foot:
             self._focus(foot[(foot.index(cid) + delta) % len(foot)])
             return
@@ -666,12 +615,12 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
 
     def _change(self, item, delta):
         """Step a row's choice; the focus stays on the row, wherever it now is."""
-        if dict((row.key, reason) for row, reason in self._all).get(item.key):
+        if self._why(item):
             return  # dimmed: it does not apply
         if item.kind == "action":
             return
-        if item.kind == "preset":
-            self._step_preset(delta)
+        if item.kind in PICTURE_ROWS:
+            self._step_choice(item.kind, delta)
         else:
             ns.step(self._draft, item, delta)
         self._after_change(item.key)
@@ -693,7 +642,6 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
     # ----------------------------------------------------------- save / close
     def _stop(self):
         self._playing = False
-        self.stop_strip()
 
     def _save_and_close(self):
         self._stop()
@@ -711,21 +659,25 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
         self.close()
 
     def onFocus(self, controlId):
-        self._update_about()
+        if self._listing:
+            self._list_focus(controlId)
+        else:
+            self._update_about()
 
     def onClick(self, controlId):
         try:
             cid = int(controlId)
         except (TypeError, ValueError):
             return
-        if cid == st.ID_SAVE:
-            self._save_and_close()
-        elif cid == st.ID_SAVE_PRESET:
-            self._save_preset()
-            self._draw()
-            self._focus(st.ID_SAVE_PRESET)
+        if self._listing:
+            self._list_click(cid)
+        elif cid == st.ID_SAVE:
+            self._save()
+        elif cid == st.ID_LOAD:
+            self._open_list()
         elif cid == st.ID_RESET:
             self._draft = ns.default_draft()
+            self._came_from, self._loaded_part = "", None
             self._draw()
             self._refresh_preview()
             self._focus(st.ID_RESET)
@@ -736,10 +688,10 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
             if slot is None:
                 return
             item = self._rows[slot]
-            if dict((row.key, reason) for row, reason in self._all).get(item.key):
+            if self._why(item):
                 return
-            if item.kind == "preset":
-                self._open_looks_menu()
+            if item.kind in PICTURE_ROWS:
+                self._open_wall(item.kind)
                 self._after_change(item.key)
             elif item.key == ns.KEY_LEGACY:
                 self._open_legacy()
@@ -750,7 +702,10 @@ class NextStudio(preset_pictures.StripPictures, xbmcgui.WindowXMLDialog):
     def onAction(self, action):
         aid = action.getId()
         if aid in CANCEL_ACTIONS:
-            self._cancel_and_close()
+            if self._listing:
+                self._close_list(False)
+            else:
+                self._cancel_and_close()
         elif aid == MOVE_DOWN:
             self._move(1)
         elif aid == MOVE_UP:
@@ -770,6 +725,7 @@ def show_next_studio(draft=None, original=None) -> bool:
     if original is not None:
         kwargs["original"] = original
     studio_busy.show()  # from any way in: the spinner until it is drawn
+    studio_presets.drop_old_pictures()
     try:
         dialog = NextStudio(st.XML, addon.getAddonInfo("path"), "default", **kwargs)
         dialog.doModal()

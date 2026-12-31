@@ -4,23 +4,54 @@
 
 from __future__ import annotations
 
-_FOUND = {}  # "fanart" and "poster", once looked for
+import threading
+
+WAIT_S = 0.6  # a library that is busy (just after a film) takes seconds to answer: a Studio does not wait for that
+_FOUND = {}  # "fanart" and "poster", once the library has answered
+_GIVEN = {}  # the stand-in a caller got because the answer was late
+_ASKING = []  # the thread that asks, while it does
 
 
 def library_fanart(fallback="") -> str:
     """The fanart of the TV show (else film) played most recently; ``fallback`` when the library has none."""
-    return _art("fanart") or fallback
+    return _picture("fanart", fallback)
 
 
 def library_poster(fallback="") -> str:
     """The poster of the TV show (else film) played most recently; ``fallback`` when the library has none."""
-    return _art("poster") or fallback
+    return _picture("poster", fallback)
 
 
-def _art(kind) -> str:
+def _picture(kind, fallback) -> str:
     if kind not in _FOUND:
+        if not _ASKING:
+            asking = threading.Thread(target=_ask, name="skippy-preview-art", daemon=True)
+            _ASKING.append(asking)
+            asking.start()
+            asking.join(WAIT_S)
+        if kind not in _FOUND:
+            _GIVEN[kind] = fallback
+            return fallback
+    return _FOUND[kind] or fallback
+
+
+def _ask() -> None:
+    try:
         _FOUND.update(_look_up())
-    return _FOUND[kind]
+    finally:
+        del _ASKING[:]
+
+
+def came_late(texts) -> bool:
+    """The library has answered since ``texts`` got a stand-in from here."""
+    return any(_FOUND.get(kind) and getattr(texts, kind, None) == given for kind, given in list(_GIVEN.items()))
+
+
+def fill(texts) -> None:
+    """Put the pictures that came late in ``texts``."""
+    for kind, given in list(_GIVEN.items()):
+        if _FOUND.get(kind) and getattr(texts, kind, None) == given:
+            setattr(texts, kind, _FOUND[kind])
 
 
 def _look_up() -> dict:

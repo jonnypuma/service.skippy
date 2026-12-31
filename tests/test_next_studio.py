@@ -96,8 +96,6 @@ class RowTests(unittest.TestCase):
         self.assertEqual(d[P + "caps"], "On")
         ns.step(d, ns.find("next_episode_popup_end_action"), 1)
         self.assertEqual(d["next_episode_popup_end_action"], "Play")
-        ns.step(d, ns.find(ns.KEY_PRESET), 1)
-        self.assertEqual(app.preset_name(*app.preset_of(d)), "Card · Fused Glass Frost")
         ns.step(d, ns.find(P + "focus_style"), 1)
         self.assertEqual(d[P + "focus_style"], "Accent")
         ns.step(d, ns.find(P + "subtitles"), 1)
@@ -121,7 +119,7 @@ class RowTests(unittest.TestCase):
         for lang in os.listdir(folder):
             with open(os.path.join(folder, lang, "strings.po"), encoding="utf-8") as handle:
                 text = handle.read()
-            for sid in range(49199, 49227):
+            for sid in set(range(49199, 49227)) - {49217}:  # 49217: the Preset row has pictures in place of a text (8.52.0)
                 self.assertIn('msgctxt "#%d"' % sid, text, (lang, sid))
 
     def test_the_settings_screen_opens_the_studio(self):

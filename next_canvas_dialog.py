@@ -60,6 +60,21 @@ def _yes(text) -> bool:
     return str(text).strip().lower() in ("true", "1", "yes")
 
 
+def look_for(addon, draft):
+    """The look the popup of a draft is drawn in: its own, the skip dialog's or the one that goes with the skin."""
+    get = reader(addon, draft)
+    look = (draft or {}).get(nl.KEY_LAYOUT_LOOK)
+    if _yes(get("follow_skin")):
+        # Follow the skin style: the look that goes with what the skin is showing (a skin without one keeps the popup's)
+        import skin_look
+
+        return skin_look.current() or look
+    if _yes(get("same_look")):
+        # Same look as the skip dialog: whatever look that one has now
+        return (addon_get_setting_text(addon, sl.KEY_LOOK, "") if addon else "") or look
+    return look
+
+
 def options_for(addon, draft, design) -> cv.Options:
     """The options of a drawn Up Next design: the skip dialog's own reading of the same choices."""
     get = reader(addon, draft)
@@ -74,15 +89,7 @@ def options_for(addon, draft, design) -> cv.Options:
         return _yes(get(_TWINS[key])) if key in _TWINS else default
 
     layout = types.SimpleNamespace(name=design, size=sl.SIZE_FULL)
-    look = draft.get(nl.KEY_LAYOUT_LOOK)
-    if _yes(get("follow_skin")):
-        # Follow the skin style: the look that goes with what the skin is showing (a skin without one keeps the popup's)
-        import skin_look
-
-        look = skin_look.current() or look
-    elif _yes(get("same_look")):
-        # Same look as the skip dialog: whatever look that one has now
-        look = (addon_get_setting_text(addon, sl.KEY_LOOK, "") if addon else "") or look
+    look = look_for(addon, draft)
     options = scd.options_from(get_text, get_bool, layout, look, draft.get(KEY_POSITION), preview=bool(draft.get("_preview")))
     picture = picture_choice(get("picture"))
     if nl.normalize_layout(draft.get(nl.KEY_LAYOUT)) == "Poster" and picture != "Off":

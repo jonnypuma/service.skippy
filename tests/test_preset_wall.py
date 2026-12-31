@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Layout presets (a layout in a look, by name) and the preset wall of the Studio."""
+"""Layout presets (a layout in a look, by name) and the wall of pictures of the Studios."""
 import os
 import unittest
 import xml.etree.ElementTree as ET
@@ -82,22 +82,6 @@ class ThumbTests(unittest.TestCase):
 
 
 class WallTests(unittest.TestCase):
-    def test_tiles_follow_the_list(self):
-        listed = sp.list_presets()
-        tiles = wall.tiles(listed)
-        self.assertEqual([t[0] for t in tiles], [n for n, _v, _b in listed])
-        for _name, shown, values, tile in tiles:
-            self.assertTrue(shown)
-            if sp.is_layout_preset(values):
-                self.assertEqual(list(tile), ["thumb"])
-            else:
-                self.assertNotIn("thumb", tile)
-
-    def test_legacy_tiles_say_so(self):
-        for name, shown, _values, _tile in wall.tiles():
-            if sp.is_legacy(name):
-                self.assertTrue(shown.endswith("(legacy)"), shown)
-
     def test_pages(self):
         self.assertEqual(st.wall_pages(0), 1)
         self.assertEqual(st.wall_pages(12), 1)

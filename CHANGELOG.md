@@ -1,5 +1,25 @@
 # Changelog
 
+## [8.52.0] - 2026-12-31
+
+### Changed
+
+- **Both Studios: Preset chooses the design, Look its variation.** Preset goes from Stack card to Videotape, Marquee, Ticket and so on; Look, right under it, goes through the 20 looks of that design. OK on either row opens a wall with pictures of just those. The separate Design row is gone: it did half of what Preset did.
+- **One Save button.** Save puts the dialog into use, and when it has options of your own it asks for a name and keeps it as a preset. "Save as preset" is gone. Cancel the name to use the dialog without keeping a preset.
+- **Load**, next to Save, lists your saved presets and plays the one in focus in the live preview beside the list. Delete, Export and Import are there too, now also for Up Next. A loaded preset's name stands in the Preset row until you change something.
+- The panel under the preview says what Save, Load and Reset do, and whether Save will ask for a name.
+- Another design keeps the place, the size and the motion of your dialog. Options you gave a design are back when you return to it before closing the Studio.
+
+### Fixed
+
+- A Studio opened right after a film could stand still for five seconds: it waited for the library, which was busy, to say which poster to show. It opens without waiting now and the poster follows.
+- A preset saved by an older version, before newer options existed, took those from the dialog you had before, and lost its name when you saved and opened the Studio again. It is complete by itself now: what it does not know is as the design was drawn.
+
+### Technical
+
+- `studio_presets.py`: the two rows, their strip and wall, Save and the Load list, once for both Studios. `tests/test_studio_presets.py` presses through both.
+- The box no longer paints pictures of saved presets: `preset_pictures.py` and the profile folder `preset_pictures` are gone. The painter of the built-in pictures and its art moved to `tools/`, out of the zip.
+
 ## [8.51.0] - 2026-12-31
 
 ### Changed

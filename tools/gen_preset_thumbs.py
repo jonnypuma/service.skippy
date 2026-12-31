@@ -5,7 +5,7 @@
     python tools/gen_preset_thumbs.py --check         (exit 1 when a file is missing or differs)
     python tools/gen_preset_thumbs.py --only Stack,NQueue   (these designs only)
 
-A picture shows the dialog as Kodi draws it (``preset_picture.py``: the same drawing list, the same pictures of the
+A picture shows the dialog as Kodi draws it (``tools/preset_picture.py``: the same drawing list, the same pictures of the
 look, real words), over a scene of a show that does not exist (``tools/gen_preset_art.py``). It is cut out around the
 dialog and as large as a tile of the wall is on a 1920 x 1080 screen, 426 x 240. A third of the segment has run (Up
 Next: twenty seconds are left) and Skip, or Play, has the focus.

@@ -3735,10 +3735,6 @@ msgctxt "#49024"
 msgid "Bar"
 msgstr "Bjælke"
 
-msgctxt "#49025"
-msgid "Save as preset"
-msgstr "Gem som forudindstilling"
-
 msgctxt "#49026"
 msgid "Reset"
 msgstr "Nulstil"
@@ -3811,13 +3807,9 @@ msgctxt "#49045"
 msgid "Presets"
 msgstr "Forudindstillinger"
 
-msgctxt "#49046"
-msgid "Save, delete, export…"
-msgstr "Gem, slet, eksportér…"
-
 msgctxt "#49047"
-msgid "Arrows: choose     OK: use this preset     Back: keep the current one"
-msgstr "Piletaster: vælg     OK: brug denne forudindstilling     Tilbage: behold den nuværende"
+msgid "Arrows: choose     OK: use this one     Back: keep the current one"
+msgstr "Piletaster: vælg     OK: brug denne     Tilbage: behold den nuværende"
 
 msgctxt "#49048"
 msgid "Fanart and poster"
@@ -4219,17 +4211,9 @@ msgctxt "#49147"
 msgid "Skip dialog"
 msgstr "Spring over-dialog"
 
-msgctxt "#49148"
-msgid "A preset sets the design, its look and its colours in one step. Left and Right step through the presets; OK opens the wall with all of them, yours included."
-msgstr "En forudindstilling sætter layout, udseende og farver i ét trin. Venstre og Højre går gennem forudindstillingerne; OK åbner væggen med dem alle, også dine egne."
-
 msgctxt "#49149"
 msgid "Skin"
 msgstr "Skin"
-
-msgctxt "#49150"
-msgid "Design"
-msgstr "Design"
 
 msgctxt "#49151"
 msgid "Position"
@@ -4260,8 +4244,8 @@ msgid "Which segment the live preview shows: an intro, the credits, or a segment
 msgstr "Hvilket segment forhåndsvisningen viser: en intro, rulleteksterne eller et segment inde i et andet, som tilføjer linjen der siger hvor Spring over lander."
 
 msgctxt "#49158"
-msgid "For the drawn designs: choose a Design other than Card to use it."
-msgstr "Til de tegnede layouts: vælg et andet design end Kort for at bruge den."
+msgid "For the drawn designs: choose a Preset other than Card (legacy) to use it."
+msgstr "Til de tegnede layouts: vælg en anden preset end Card (legacy) for at bruge den."
 
 msgctxt "#49159"
 msgid "For the classic Card only; the design in use does not have it."
@@ -4546,10 +4530,6 @@ msgstr "Bjælke"
 msgctxt "#49216"
 msgid "Speed"
 msgstr "Hastighed"
-
-msgctxt "#49217"
-msgid "A preset is a design in a look. Left and Right step through all of them, your saved ones included; OK opens the list that loads, saves and deletes them."
-msgstr "En forudindstilling er et design i et udseende. Venstre og Højre går gennem dem alle, også dine gemte; OK åbner listen, der indlæser, gemmer og sletter dem."
 
 msgctxt "#49218"
 msgid "Watch credits"
@@ -5666,3 +5646,51 @@ msgstr "Også i denne sæson"
 msgctxt "#49497"
 msgid "Tonight"
 msgstr "I aften"
+
+msgctxt "#49498"
+msgid "Load a preset"
+msgstr "Hent en preset"
+
+msgctxt "#49499"
+msgid "ABOUT THIS PRESET"
+msgstr "OM DENNE PRESET"
+
+msgctxt "#49500"
+msgid "You have no saved presets yet. Change a dialog the way you like it and press Save: it asks for a name, and then the dialog is in this list."
+msgstr "Du har ingen gemte presets endnu. Tilpas en dialog, som du vil have den, og tryk på Gem: du bliver bedt om et navn, og så er dialogen på denne liste."
+
+msgctxt "#49501"
+msgid "[B]Up / Down[/B]  choose a preset      [B]OK[/B]  load it      [B]Right[/B]  delete, export, import      [B]Back[/B]  keep what you had"
+msgstr "[B]Op / Ned[/B]  vælg en preset      [B]OK[/B]  hent den      [B]Højre[/B]  slet, eksporter, importer      [B]Tilbage[/B]  behold det, du havde"
+
+msgctxt "#49502"
+msgid "Load"
+msgstr "Hent"
+
+msgctxt "#49503"
+msgid "Export"
+msgstr "Eksporter"
+
+msgctxt "#49504"
+msgid "You can save up to %s presets. Delete one first."
+msgstr "Du kan gemme op til %s presets. Slet en først."
+
+msgctxt "#49505"
+msgid "%s   ·   OK shows all of them"
+msgstr "%s   ·   OK viser dem alle"
+
+msgctxt "#49506"
+msgid "Puts this dialog into use and closes the Studio."
+msgstr "Tager denne dialog i brug og lukker Studio."
+
+msgctxt "#49507"
+msgid "It has options of your own, so you are asked for a name and it is kept as a preset. Cancel the name to use it without keeping a preset."
+msgstr "Den har dine egne valg: du bliver bedt om et navn, og den gemmes som preset. Annuller navnet for at bruge den uden at gemme en preset."
+
+msgctxt "#49508"
+msgid "Shows the presets you saved, with a live preview of each."
+msgstr "Viser de presets, du har gemt, hver med en levende forhåndsvisning."
+
+msgctxt "#49509"
+msgid "Goes back to the dialog as it was when you opened the Studio."
+msgstr "Går tilbage til dialogen, som den var, da du åbnede Studio."

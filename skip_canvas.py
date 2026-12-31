@@ -1543,7 +1543,7 @@ _ONE_AT_A_TIME = threading.RLock()
 
 def draw(options: Options, texts: Texts) -> Drawing:
     """The finished drawing in screen pixels (1920 x 1080), placed where the options say. One at a time: the widths of
-    the texts follow the drawing that is being built (``_TEXT``), and the preset wall paints beside the live preview."""
+    the texts follow the drawing that is being built (``_TEXT``)."""
     with _ONE_AT_A_TIME:
         return _draw(options, texts)
 

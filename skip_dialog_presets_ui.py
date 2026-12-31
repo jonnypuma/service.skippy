@@ -111,6 +111,11 @@ def _export_saved(addon):
         notify_skippy(addon, _loc(addon, 46041, "There are no saved presets to export."),
                       title="Skippy", prefer_builtin=True)
         return
+    export_presets(addon, blob)
+
+
+def export_presets(addon, blob, prefix=PRESETS_FILE_PREFIX):
+    """Ask for a folder and write saved presets there (of the skip dialog, or of the Up Next popup)."""
     from settings_backup import _join_writable_folder_file
 
     folder = xbmcgui.Dialog().browse(
@@ -118,7 +123,7 @@ def _export_saved(addon):
     )
     if not folder or not str(folder).strip():
         return
-    name = "%s-%s.json" % (PRESETS_FILE_PREFIX, time.strftime("%Y%m%d-%H%M%S"))
+    name = "%s-%s.json" % (prefix, time.strftime("%Y%m%d-%H%M%S"))
     dest = _join_writable_folder_file(folder, name)
     handle = None
     try:
@@ -138,14 +143,15 @@ def _export_saved(addon):
     )
 
 
-def _import_presets(addon):
+def import_presets(addon, merge=None) -> int:
+    """Ask for a file and add its presets with ``merge(what is in the file)`` (the skip dialog's without one). Returns how many were added."""
     from settings_backup import _restore_browse_result_is_json_file
 
     path = xbmcgui.Dialog().browse(
         1, _loc(addon, 46038, "Import presets…"), "files", ".json", False, False, ""
     )
     if not _restore_browse_result_is_json_file(path):
-        return
+        return 0
     blob = None
     handle = None
     try:
@@ -156,7 +162,7 @@ def _import_presets(addon):
     finally:
         if handle is not None:
             handle.close()
-    added = sp.merge_user_presets_from_backup(blob)
+    added = (merge or sp.merge_user_presets_from_backup)(blob)
     notify_skippy(
         addon,
         _loc(addon, 46040, "Presets imported: %s", added) if added
@@ -164,12 +170,12 @@ def _import_presets(addon):
         title="Skippy",
         prefer_builtin=True,
     )
+    return added
 
 
-def present_preset_menu(addon, draft, card=True):
-    """Pick / save / delete. Returns the applied preset's name, else None (``card=False``: without the classic
-    card's presets, as in the Skip Studio)."""
-    presets = sp.list_presets(card)
+def present_preset_menu(addon, draft):
+    """Pick / save / delete. Returns the applied preset's name, else None."""
+    presets = sp.list_presets()
     current = sp.detect_preset(draft)
     items = [_item_label(addon, n, b, current) for n, _v, b in presets]
     names = [n for n, _v, _b in presets]
@@ -197,7 +203,7 @@ def present_preset_menu(addon, draft, card=True):
         _export_saved(addon)
         return None
     if pick == import_idx:
-        _import_presets(addon)
+        import_presets(addon)
         return None
     name, values, _builtin = presets[pick]
     sp.apply_preset(draft, values)

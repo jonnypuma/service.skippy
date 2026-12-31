@@ -38,6 +38,8 @@ MEDIA = os.path.join(SKINS, "media")
 CUSTOMIZE = "SkipDialogCustomize.xml"
 P = "$INFO[Window.Property(%s)]"
 
+LIST = "String.IsEqual(Window.Property(st_load),true)"  # the list of saved presets is open
+
 TEXT, TEXT2, TEXT3, INK = "FFFFFFFF", "FFB9BEC8", "FF8A909C", "FF101216"
 
 
@@ -160,7 +162,7 @@ def label(rect, text, font="font10", color=TEXT, align="left", visible=None, cid
     return out + "    </control>\n"
 
 
-def button(cid, rect, text, align="left", offset=14):
+def button(cid, rect, text, align="left", offset=14, visible=None):
     """A row or a button of the screen. Python owns the navigation, so every direction stays put."""
     out = '    <control type="button" id="%d">\n' % cid + tags(box(rect))
     out += tags([("label", text), ("font", "font12")])
@@ -169,6 +171,8 @@ def button(cid, rect, text, align="left", offset=14):
     out += tags([("textcolor", TEXT), ("focusedcolor", INK), ("disabledcolor", TEXT3), ("shadowcolor", "00000000"),
                  ("align", align), ("aligny", "center"), ("textoffsetx", offset),
                  ("onup", cid), ("ondown", cid), ("onleft", cid), ("onright", cid)])
+    if visible:
+        out += tags([("visible", visible)])
     return out + "    </control>\n"
 
 
@@ -197,7 +201,7 @@ def tab_button(cid, rect):
     out += "      <texturenofocus>-</texturenofocus>\n"
     out += tags([("textcolor", TEXT2), ("focusedcolor", INK), ("disabledcolor", "FF4A4F5A"), ("shadowcolor", "00000000"),
                  ("align", "center"), ("aligny", "center"), ("textoffsetx", 0),
-                 ("onup", cid), ("ondown", cid), ("onleft", cid), ("onright", cid)])
+                 ("onup", cid), ("ondown", cid), ("onleft", cid), ("onright", cid), ("visible", "!" + LIST)])
     return out + "    </control>\n"
 
 
@@ -209,13 +213,16 @@ def left_panel() -> str:
     for index in range(len(st.TABS)):
         rect = st.tab_box(index)
         # the open tab keeps a grey pill while the focus is somewhere else
-        chosen = "String.IsEqual(Window.Property(st_tab),%d) + !Control.HasFocus(%d)" % (index, st.tab_id(index))
+        chosen = "String.IsEqual(Window.Property(st_tab),%d) + !Control.HasFocus(%d) + !%s" % (index, st.tab_id(index), LIST)
         out += image(rect, "ms_fgd_focus.png", border=13, visible=chosen, diffuse="24FFFFFF")
         out += tab_button(st.tab_id(index), rect)
         out += label(rect, P % ("st_tab%d" % index), font="font12", color=TEXT, align="center", visible=chosen)
     for row in range(st.ROWS):
         rect = st.row_box(row)
         rid = st.row_id(row)
+        # the preset the list has chosen keeps a grey pill while a button under the list has the focus
+        out += image(rect, "ms_fgd_focus.png", border=14, diffuse="24FFFFFF",
+                     visible="%s + String.IsEqual(Window.Property(st_pick),%d) + !Control.HasFocus(%d)" % (LIST, row, rid))
         out += row_button(rid, rect)
         shown = "Control.IsVisible(%d)" % rid
         focus, blur = "Control.HasFocus(%d)" % rid, "!Control.HasFocus(%d)" % rid
@@ -286,13 +293,16 @@ def left_panel() -> str:
     # which rows of a long tab are on screen ("1 - 10 of 14")
     last = st.row_box(st.ROWS - 1)
     out += label((last[0], last[1] + last[3] + 2, last[2] - st.ROW_PAD, 16), P % "st_more", color=TEXT3, align="right")
-    boxes = st.foot_boxes()
-    out += button(st.ID_SAVE, boxes[0], "Save", align="left", offset=40)
+    boxes, rows = st.foot_boxes(), "!" + LIST
+    out += button(st.ID_SAVE, boxes[0], "Save", align="center", offset=0, visible=rows)
     tick = (boxes[0][0] + 17, boxes[0][1] + (boxes[0][3] - 13) // 2, 13, 13)
-    out += image(tick, "st_check.png", visible="!Control.HasFocus(%d)" % st.ID_SAVE)
-    out += image(tick, "st_check.png", diffuse=INK, visible="Control.HasFocus(%d)" % st.ID_SAVE)
-    out += button(st.ID_SAVE_PRESET, boxes[1], "Save as preset", align="center", offset=0)
-    out += button(st.ID_RESET, boxes[2], "Reset", align="center", offset=0)
+    out += image(tick, "st_check.png", visible="!Control.HasFocus(%d) + %s" % (st.ID_SAVE, rows))
+    out += image(tick, "st_check.png", diffuse=INK, visible="Control.HasFocus(%d) + %s" % (st.ID_SAVE, rows))
+    out += button(st.ID_LOAD, boxes[1], "Load", align="center", offset=0, visible=rows)
+    out += button(st.ID_RESET, boxes[2], "Reset", align="center", offset=0, visible=rows)
+    for cid, rect, text in zip((st.ID_LIST_DELETE, st.ID_LIST_EXPORT, st.ID_LIST_IMPORT, st.ID_LIST_CANCEL), st.foot_boxes(4),
+                               ("Delete", "Export", "Import", "Cancel")):
+        out += button(cid, rect, text, align="center", offset=0, visible=LIST)
     return out
 
 
@@ -346,7 +356,7 @@ def stage() -> str:
 
 
 def strip() -> str:
-    """Under the preview: what the row in focus does, or the presets while the Preset row has the focus."""
+    """Under the preview: what the row in focus does, or pictures while the Preset or the Look row has the focus."""
     left, top, width, height = st.STRIP
     out = panel(st.STRIP)
     out += label((left + st.PAD, top + 16, width - 2 * st.PAD, 16), P % "st_strip", color=TEXT3)
@@ -426,7 +436,7 @@ def skin_720() -> str:
 
 
 def wall_720() -> str:
-    """The preset wall: twelve tiles a page, each a miniature (or a card drawn from its parts)."""
+    """The wall of the presets or the looks: twelve tiles a page, each a miniature (or a card drawn from its parts)."""
     out = HEAD % st.wall_id(0)
     out += image((0, 0, 1280, 720), "st_back.png")
     out += label((st.WALL_LEFT, 26, 700, 30), P % "pw_title", font="font16")

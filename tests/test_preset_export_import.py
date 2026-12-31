@@ -58,7 +58,7 @@ class PresetExportImportTests(unittest.TestCase):
              patch.object(ui.sp, "merge_user_presets_from_backup", return_value=2) as merge, \
              patch.object(ui, "notify_skippy"):
             dlg.return_value.browse.return_value = "/x/p.json"
-            ui._import_presets(MagicMock())
+            self.assertEqual(ui.import_presets(MagicMock()), 2)
         merge.assert_called_once_with({"presets": {}})
 
 

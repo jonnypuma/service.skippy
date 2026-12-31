@@ -3729,10 +3729,6 @@ msgctxt "#49024"
 msgid "Bar"
 msgstr "Bar"
 
-msgctxt "#49025"
-msgid "Save as preset"
-msgstr "Save as preset"
-
 msgctxt "#49026"
 msgid "Reset"
 msgstr "Reset"
@@ -3805,13 +3801,9 @@ msgctxt "#49045"
 msgid "Presets"
 msgstr "Presets"
 
-msgctxt "#49046"
-msgid "Save, delete, export…"
-msgstr "Save, delete, export…"
-
 msgctxt "#49047"
-msgid "Arrows: choose     OK: use this preset     Back: keep the current one"
-msgstr "Arrows: choose     OK: use this preset     Back: keep the current one"
+msgid "Arrows: choose     OK: use this one     Back: keep the current one"
+msgstr "Arrows: choose     OK: use this one     Back: keep the current one"
 
 msgctxt "#49048"
 msgid "Fanart and poster"
@@ -4213,17 +4205,9 @@ msgctxt "#49147"
 msgid "Skip dialog"
 msgstr "Skip dialog"
 
-msgctxt "#49148"
-msgid "A preset sets the design, its look and its colours in one step. Left and Right step through the presets; OK opens the wall with all of them, yours included."
-msgstr "A preset sets the design, its look and its colours in one step. Left and Right step through the presets; OK opens the wall with all of them, yours included."
-
 msgctxt "#49149"
 msgid "Skin"
 msgstr "Skin"
-
-msgctxt "#49150"
-msgid "Design"
-msgstr "Design"
 
 msgctxt "#49151"
 msgid "Position"
@@ -4254,8 +4238,8 @@ msgid "Which segment the live preview shows: an intro, the credits, or a segment
 msgstr "Which segment the live preview shows: an intro, the credits, or a segment that lies inside another, which adds the line that says where Skip lands."
 
 msgctxt "#49158"
-msgid "For the drawn designs: choose a Design other than Card to use it."
-msgstr "For the drawn designs: choose a Design other than Card to use it."
+msgid "For the drawn designs: choose a Preset other than Card (legacy) to use it."
+msgstr "For the drawn designs: choose a Preset other than Card (legacy) to use it."
 
 msgctxt "#49159"
 msgid "For the classic Card only; the design in use does not have it."
@@ -4540,10 +4524,6 @@ msgstr "Bar"
 msgctxt "#49216"
 msgid "Speed"
 msgstr "Speed"
-
-msgctxt "#49217"
-msgid "A preset is a design in a look. Left and Right step through all of them, your saved ones included; OK opens the list that loads, saves and deletes them."
-msgstr "A preset is a design in a look. Left and Right step through all of them, your saved ones included; OK opens the list that loads, saves and deletes them."
 
 msgctxt "#49218"
 msgid "Watch credits"
@@ -5660,3 +5640,51 @@ msgstr "Also this season"
 msgctxt "#49497"
 msgid "Tonight"
 msgstr "Tonight"
+
+msgctxt "#49498"
+msgid "Load a preset"
+msgstr "Load a preset"
+
+msgctxt "#49499"
+msgid "ABOUT THIS PRESET"
+msgstr "ABOUT THIS PRESET"
+
+msgctxt "#49500"
+msgid "You have no saved presets yet. Change a dialog the way you like it and press Save: it asks for a name, and then the dialog is in this list."
+msgstr "You have no saved presets yet. Change a dialog the way you like it and press Save: it asks for a name, and then the dialog is in this list."
+
+msgctxt "#49501"
+msgid "[B]Up / Down[/B]  choose a preset      [B]OK[/B]  load it      [B]Right[/B]  delete, export, import      [B]Back[/B]  keep what you had"
+msgstr "[B]Up / Down[/B]  choose a preset      [B]OK[/B]  load it      [B]Right[/B]  delete, export, import      [B]Back[/B]  keep what you had"
+
+msgctxt "#49502"
+msgid "Load"
+msgstr "Load"
+
+msgctxt "#49503"
+msgid "Export"
+msgstr "Export"
+
+msgctxt "#49504"
+msgid "You can save up to %s presets. Delete one first."
+msgstr "You can save up to %s presets. Delete one first."
+
+msgctxt "#49505"
+msgid "%s   ·   OK shows all of them"
+msgstr "%s   ·   OK shows all of them"
+
+msgctxt "#49506"
+msgid "Puts this dialog into use and closes the Studio."
+msgstr "Puts this dialog into use and closes the Studio."
+
+msgctxt "#49507"
+msgid "It has options of your own, so you are asked for a name and it is kept as a preset. Cancel the name to use it without keeping a preset."
+msgstr "It has options of your own, so you are asked for a name and it is kept as a preset. Cancel the name to use it without keeping a preset."
+
+msgctxt "#49508"
+msgid "Shows the presets you saved, with a live preview of each."
+msgstr "Shows the presets you saved, with a live preview of each."
+
+msgctxt "#49509"
+msgid "Goes back to the dialog as it was when you opened the Studio."
+msgstr "Goes back to the dialog as it was when you opened the Studio."

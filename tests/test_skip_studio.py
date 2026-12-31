@@ -10,10 +10,10 @@ from tests.kodi_stubs import install_kodi_stubs
 install_kodi_stubs()
 
 import skip_dialog_customize_ui as base  # noqa: E402
-import skip_dialog_presets as sp  # noqa: E402
 import skip_layouts as sl  # noqa: E402
 import skip_studio as st  # noqa: E402
 import skip_studio_ui as ui  # noqa: E402
+import studio_presets  # noqa: E402
 from tools import gen_skip_studio as gen  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -88,7 +88,7 @@ class GeneratedFileTests(unittest.TestCase):
             ids = [c.get("id") for c in root.iter("control") if c.get("id")]
             self.assertEqual(len(ids), len(set(ids)), res)
             wanted = [st.tab_id(i) for i in range(len(st.TABS))] + [st.row_id(i) for i in range(st.ROWS)]
-            wanted += [st.ID_SAVE, st.ID_SAVE_PRESET, st.ID_RESET, st.ID_SCREEN, st.ID_FANART, 3080, 3081, 5090]
+            wanted += [st.ID_SAVE, st.ID_LOAD, st.ID_RESET, st.ID_SCREEN, st.ID_FANART, 3080, 3081, 5090]
             for cid in wanted:
                 self.assertIn(str(cid), ids, (res, cid))
             for index in range(len(sl.all_layouts())):
@@ -103,16 +103,16 @@ class GeneratedFileTests(unittest.TestCase):
         for name in gen.pictures():
             self.assertTrue(os.path.isfile(os.path.join(MEDIA, name)), name)
 
-    def test_the_only_buttons_are_tabs_rows_and_the_three_at_the_bottom(self):
+    def test_the_only_buttons_are_tabs_rows_and_those_at_the_bottom(self):
         root = ET.fromstring(read("720p").split("?>", 1)[1])
         buttons = sorted(int(c.get("id")) for c in root.iter("control") if c.get("type") == "button")
         expected = [st.tab_id(i) for i in range(len(st.TABS))] + [st.row_id(i) for i in range(st.ROWS)]
-        self.assertEqual(buttons, sorted(expected + [st.ID_SAVE, st.ID_SAVE_PRESET, st.ID_RESET]))
+        self.assertEqual(buttons, sorted(expected + [st.ID_SAVE, st.ID_LOAD, st.ID_RESET] + list(studio_presets.LIST_FOOT)))
 
     def test_every_property_read_is_set_by_the_screen(self):
         used = set(re.findall(r"Window\.Property\((st_[A-Za-z0-9_]+)\)", read("720p")))
         known = {"st_tab", "st_well", "st_chip", "st_hint", "st_strip", "st_kicker", "st_tag", "st_mode",
-                 "st_about", "st_more", "st_ready", "st_loading"}
+                 "st_about", "st_more", "st_ready", "st_loading", "st_load", "st_pick"}
         known |= {"st_tab%d" % i for i in range(len(st.TABS))}
         known |= {"st_tag%d" % i for i in range(st.PREVIEWS)}
         for row in range(st.ROWS):
@@ -120,9 +120,11 @@ class GeneratedFileTests(unittest.TestCase):
             known |= {"st_r%d_s%d" % (row, o) for o in range(st.SEG_OPTIONS)}
             known |= {"st_r%d_%s%d" % (row, part, i) for part in ("t", "c") for i in range(st.SWATCHES)}
         # every one of them is written by the screen
-        with open(os.path.join(ROOT, "skip_studio_ui.py"), encoding="utf-8") as handle:
-            source = handle.read()
-        for name in ("st_kicker", "st_tag", "st_mode", "st_about", "st_strip", "st_hint", "st_tab", "st_ready", "st_loading"):
+        source = ""
+        for name in ("skip_studio_ui.py", "studio_presets.py"):
+            with open(os.path.join(ROOT, name), encoding="utf-8") as handle:
+                source += handle.read()
+        for name in ("st_kicker", "st_tag", "st_mode", "st_about", "st_strip", "st_hint", "st_tab", "st_ready", "st_loading", "st_load", "st_pick"):
             self.assertIn('"%s"' % name, source, name)
         for tile in range(st.TILES):
             known |= {"st_t%d_%s" % (tile, part) for part in ("name", "thumb", "plate", "tint", "pill", "bar", "bartint")}
@@ -133,7 +135,7 @@ class GeneratedFileTests(unittest.TestCase):
         for folder in sorted(os.listdir(lang_root)):
             with open(os.path.join(lang_root, folder, "strings.po"), encoding="utf-8") as handle:
                 text = handle.read()
-            for sid in list(st.TAB_LABEL_IDS) + [49025, 49026, 49027, 49028, 49029, 49030]:
+            for sid in list(st.TAB_LABEL_IDS) + [49026, 49027, 49028, 49029, 49030] + list(range(49498, 49510)):
                 self.assertIn('msgctxt "#%d"' % sid, text, (folder, sid))
 
 
@@ -146,15 +148,16 @@ class RowTests(unittest.TestCase):
                       {"skip_dialog_mode": "Full", "compact_full_combined": True},
                       {"skip_dialog_mode": "Full", sl.KEY_LAYOUT: "Dial"}):
             shown = set(base.customize_nav_ids(draft)) | set(base.customize_picker_ids(draft))
-            shown -= {base.ID_SAVE, base.ID_CANCEL}
+            shown -= {base.ID_SAVE, base.ID_CANCEL, base.ID_LAYOUT}
             self.assertEqual(shown - set(placed) - ui.CARD_ROWS, set(), draft)  # the card's rows are gone (8.36.7)
             for rows in ui.tab_rows_all(draft):
                 self.assertEqual(len(rows), len(set(rows)), draft)  # a long tab scrolls; no row twice
         self.assertEqual(ui.CARD_ROWS & set(placed), set())
+        self.assertNotIn(base.ID_LAYOUT, placed)  # the design is what the Preset row chooses (8.52.0)
 
     def test_a_tab_shows_only_what_the_classic_screen_would(self):
         full = ui.tab_rows({"skip_dialog_mode": "Full"})
-        self.assertEqual(full[0][:3], [base.ID_PRESET, base.ID_LAYOUT, base.ID_MODE])  # Design is the second row of Look
+        self.assertEqual(full[0][:3], [base.ID_PRESET, base.ID_MODE, base.ID_PREVIEW_TYPE])
         dial = ui.tab_rows({"skip_dialog_mode": "Full", sl.KEY_LAYOUT: "Poster"})
         # Poster is drawn since 8.36.3: the drawn designs' rows apply to it (corners, progress, accent, edges, ...)
         for cid in (base.ID_CORNERS, base.ID_CV_PROGRESS, base.ID_CV_ACCENT, base.ID_CV_BAR_EDGES, base.ID_OPACITY):
@@ -168,12 +171,13 @@ class RowTests(unittest.TestCase):
                       ui.tab_rows({"skip_dialog_mode": "Full", sl.KEY_LAYOUT: "Stack", "skip_canvas_overlay_gradient": True})[0])
         self.assertNotIn(base.ID_BAR_COLOR, full[0])
         minimal = ui.tab_rows({"skip_dialog_mode": "Minimal"})
-        self.assertIn(base.ID_LAYOUT, minimal[0])  # every layout has a Minimal form
+        self.assertIn(base.ID_PRESET, minimal[0])  # every layout has a Minimal form
         rail = ui.tab_rows({"skip_dialog_mode": "Minimal", sl.KEY_LAYOUT: "Rail"})
         self.assertIn(base.ID_LOOK, rail[0])
 
     def test_no_row_is_left_out_a_row_that_does_not_apply_is_dimmed(self):
         drawn = ui.tab_rows_all({"skip_dialog_mode": "Full", sl.KEY_LAYOUT: "Stack"})
+        self.assertEqual(ui.TAB_ROWS[0][1:3], (base.ID_PRESET, base.ID_LOOK))  # the design, then its variation
         self.assertEqual([cid for cid, _why in drawn[0]], list(ui.TAB_ROWS[0]))  # every row of the tab, always
         self.assertEqual(dict(drawn[0])[base.ID_CORNERS], "")
         self.assertEqual([why for _cid, why in drawn[4]], [""] * 3)  # Motion applies to a drawn design
@@ -208,35 +212,7 @@ class RowTests(unittest.TestCase):
         self.assertLessEqual(len(choices), st.SEG_OPTIONS)
 
 
-class TileTests(unittest.TestCase):
-    def test_a_preset_tile_shows_its_card_focus_and_bar(self):
-        values = dict(sp.builtin_presets())["Fused Glass Frost"]
-        tile = ui.preset_tile(values)
-        self.assertEqual(tile["plate"], "skip_card_fgf.png")
-        self.assertEqual(tile["tint"], "FFFFFFFF")
-        self.assertEqual(tile["pill"], values["button_focus_style"])
-        self.assertEqual(tile["bar"], values["progress_bar_style"])
-
-    def test_no_card_and_minimal_tiles(self):
-        bare = ui.preset_tile(dict(sp.builtin_presets())["Aeon Bare"])
-        self.assertEqual(bare["plate"], "")
-        compact = ui.preset_tile(dict(sp.builtin_presets())["Aeon Compact"])
-        self.assertEqual(compact["plate"], "")
-        chip = ui.preset_tile(dict(sp.builtin_presets())["Aeon Minimal"])
-        self.assertEqual((chip["plate"], chip["bar"]), ("", ""))
-        self.assertEqual(chip["pill"], "minimal_fuse_square_640.png")
-
-    def test_every_tile_picture_exists(self):
-        for _name, values in sp.builtin_presets():
-            tile = ui.preset_tile(values)
-            for part in ("plate", "pill", "bar"):
-                if tile[part]:
-                    self.assertTrue(os.path.isfile(os.path.join(MEDIA, tile[part])), tile[part])
-        for code in sl.LOOKS:
-            tile = ui.look_tile(code, "1080i")
-            for part in ("plate", "pill", "bar"):
-                self.assertTrue(os.path.isfile(os.path.join(MEDIA, tile[part])), tile[part])
-
+class ScreenTests(unittest.TestCase):
     def test_customize_opens_the_studio_and_keeps_the_classic_screen(self):
         self.assertTrue(callable(base.show_skip_dialog_customize_classic))
         self.assertTrue(issubclass(ui.SkipStudio, base.SkipDialogCustomize))

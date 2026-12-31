@@ -56,7 +56,7 @@
       <height>44</height>
       <texture border="13">ms_fgd_focus.png</texture>
       <colordiffuse>24FFFFFF</colordiffuse>
-      <visible>String.IsEqual(Window.Property(st_tab),0) + !Control.HasFocus(4301)</visible>
+      <visible>String.IsEqual(Window.Property(st_tab),0) + !Control.HasFocus(4301) + !String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="button" id="4301">
       <left>86</left>
@@ -78,6 +78,7 @@
       <ondown>4301</ondown>
       <onleft>4301</onleft>
       <onright>4301</onright>
+      <visible>!String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="label">
       <left>86</left>
@@ -89,7 +90,7 @@
       <textcolor>FFFFFFFF</textcolor>
       <align>center</align>
       <aligny>center</aligny>
-      <visible>String.IsEqual(Window.Property(st_tab),0) + !Control.HasFocus(4301)</visible>
+      <visible>String.IsEqual(Window.Property(st_tab),0) + !Control.HasFocus(4301) + !String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="image">
       <left>170</left>
@@ -98,7 +99,7 @@
       <height>44</height>
       <texture border="13">ms_fgd_focus.png</texture>
       <colordiffuse>24FFFFFF</colordiffuse>
-      <visible>String.IsEqual(Window.Property(st_tab),1) + !Control.HasFocus(4302)</visible>
+      <visible>String.IsEqual(Window.Property(st_tab),1) + !Control.HasFocus(4302) + !String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="button" id="4302">
       <left>170</left>
@@ -120,6 +121,7 @@
       <ondown>4302</ondown>
       <onleft>4302</onleft>
       <onright>4302</onright>
+      <visible>!String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="label">
       <left>170</left>
@@ -131,7 +133,7 @@
       <textcolor>FFFFFFFF</textcolor>
       <align>center</align>
       <aligny>center</aligny>
-      <visible>String.IsEqual(Window.Property(st_tab),1) + !Control.HasFocus(4302)</visible>
+      <visible>String.IsEqual(Window.Property(st_tab),1) + !Control.HasFocus(4302) + !String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="image">
       <left>269</left>
@@ -140,7 +142,7 @@
       <height>44</height>
       <texture border="13">ms_fgd_focus.png</texture>
       <colordiffuse>24FFFFFF</colordiffuse>
-      <visible>String.IsEqual(Window.Property(st_tab),2) + !Control.HasFocus(4303)</visible>
+      <visible>String.IsEqual(Window.Property(st_tab),2) + !Control.HasFocus(4303) + !String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="button" id="4303">
       <left>269</left>
@@ -162,6 +164,7 @@
       <ondown>4303</ondown>
       <onleft>4303</onleft>
       <onright>4303</onright>
+      <visible>!String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="label">
       <left>269</left>
@@ -173,7 +176,7 @@
       <textcolor>FFFFFFFF</textcolor>
       <align>center</align>
       <aligny>center</aligny>
-      <visible>String.IsEqual(Window.Property(st_tab),2) + !Control.HasFocus(4303)</visible>
+      <visible>String.IsEqual(Window.Property(st_tab),2) + !Control.HasFocus(4303) + !String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="image">
       <left>350</left>
@@ -182,7 +185,7 @@
       <height>44</height>
       <texture border="13">ms_fgd_focus.png</texture>
       <colordiffuse>24FFFFFF</colordiffuse>
-      <visible>String.IsEqual(Window.Property(st_tab),3) + !Control.HasFocus(4304)</visible>
+      <visible>String.IsEqual(Window.Property(st_tab),3) + !Control.HasFocus(4304) + !String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="button" id="4304">
       <left>350</left>
@@ -204,6 +207,7 @@
       <ondown>4304</ondown>
       <onleft>4304</onleft>
       <onright>4304</onright>
+      <visible>!String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="label">
       <left>350</left>
@@ -215,7 +219,7 @@
       <textcolor>FFFFFFFF</textcolor>
       <align>center</align>
       <aligny>center</aligny>
-      <visible>String.IsEqual(Window.Property(st_tab),3) + !Control.HasFocus(4304)</visible>
+      <visible>String.IsEqual(Window.Property(st_tab),3) + !Control.HasFocus(4304) + !String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="image">
       <left>461</left>
@@ -224,7 +228,7 @@
       <height>44</height>
       <texture border="13">ms_fgd_focus.png</texture>
       <colordiffuse>24FFFFFF</colordiffuse>
-      <visible>String.IsEqual(Window.Property(st_tab),4) + !Control.HasFocus(4305)</visible>
+      <visible>String.IsEqual(Window.Property(st_tab),4) + !Control.HasFocus(4305) + !String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="button" id="4305">
       <left>461</left>
@@ -246,6 +250,7 @@
       <ondown>4305</ondown>
       <onleft>4305</onleft>
       <onright>4305</onright>
+      <visible>!String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="label">
       <left>461</left>
@@ -257,7 +262,7 @@
       <textcolor>FFFFFFFF</textcolor>
       <align>center</align>
       <aligny>center</aligny>
-      <visible>String.IsEqual(Window.Property(st_tab),4) + !Control.HasFocus(4305)</visible>
+      <visible>String.IsEqual(Window.Property(st_tab),4) + !Control.HasFocus(4305) + !String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="image">
       <left>566</left>
@@ -266,7 +271,7 @@
       <height>44</height>
       <texture border="13">ms_fgd_focus.png</texture>
       <colordiffuse>24FFFFFF</colordiffuse>
-      <visible>String.IsEqual(Window.Property(st_tab),5) + !Control.HasFocus(4306)</visible>
+      <visible>String.IsEqual(Window.Property(st_tab),5) + !Control.HasFocus(4306) + !String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="button" id="4306">
       <left>566</left>
@@ -288,6 +293,7 @@
       <ondown>4306</ondown>
       <onleft>4306</onleft>
       <onright>4306</onright>
+      <visible>!String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="label">
       <left>566</left>
@@ -299,7 +305,16 @@
       <textcolor>FFFFFFFF</textcolor>
       <align>center</align>
       <aligny>center</aligny>
-      <visible>String.IsEqual(Window.Property(st_tab),5) + !Control.HasFocus(4306)</visible>
+      <visible>String.IsEqual(Window.Property(st_tab),5) + !Control.HasFocus(4306) + !String.IsEqual(Window.Property(st_load),true)</visible>
+    </control>
+    <control type="image">
+      <left>77</left>
+      <top>237</top>
+      <width>644</width>
+      <height>62</height>
+      <texture border="14">ms_fgd_focus.png</texture>
+      <colordiffuse>24FFFFFF</colordiffuse>
+      <visible>String.IsEqual(Window.Property(st_load),true) + String.IsEqual(Window.Property(st_pick),0) + !Control.HasFocus(4311)</visible>
     </control>
     <control type="button" id="4311">
       <left>77</left>
@@ -1491,6 +1506,15 @@
       <colordiffuse>FFE8B04B</colordiffuse>
       <visible>Control.IsVisible(4311) + !String.IsEmpty(Window.Property(st_r0_pos)) + String.IsEqual(Window.Property(st_r0_pos),8)</visible>
     </control>
+    <control type="image">
+      <left>77</left>
+      <top>303</top>
+      <width>644</width>
+      <height>62</height>
+      <texture border="14">ms_fgd_focus.png</texture>
+      <colordiffuse>24FFFFFF</colordiffuse>
+      <visible>String.IsEqual(Window.Property(st_load),true) + String.IsEqual(Window.Property(st_pick),1) + !Control.HasFocus(4312)</visible>
+    </control>
     <control type="button" id="4312">
       <left>77</left>
       <top>303</top>
@@ -2680,6 +2704,15 @@
       <texture>st_dot.png</texture>
       <colordiffuse>FFE8B04B</colordiffuse>
       <visible>Control.IsVisible(4312) + !String.IsEmpty(Window.Property(st_r1_pos)) + String.IsEqual(Window.Property(st_r1_pos),8)</visible>
+    </control>
+    <control type="image">
+      <left>77</left>
+      <top>369</top>
+      <width>644</width>
+      <height>62</height>
+      <texture border="14">ms_fgd_focus.png</texture>
+      <colordiffuse>24FFFFFF</colordiffuse>
+      <visible>String.IsEqual(Window.Property(st_load),true) + String.IsEqual(Window.Property(st_pick),2) + !Control.HasFocus(4313)</visible>
     </control>
     <control type="button" id="4313">
       <left>77</left>
@@ -3871,6 +3904,15 @@
       <colordiffuse>FFE8B04B</colordiffuse>
       <visible>Control.IsVisible(4313) + !String.IsEmpty(Window.Property(st_r2_pos)) + String.IsEqual(Window.Property(st_r2_pos),8)</visible>
     </control>
+    <control type="image">
+      <left>77</left>
+      <top>435</top>
+      <width>644</width>
+      <height>62</height>
+      <texture border="14">ms_fgd_focus.png</texture>
+      <colordiffuse>24FFFFFF</colordiffuse>
+      <visible>String.IsEqual(Window.Property(st_load),true) + String.IsEqual(Window.Property(st_pick),3) + !Control.HasFocus(4314)</visible>
+    </control>
     <control type="button" id="4314">
       <left>77</left>
       <top>435</top>
@@ -5060,6 +5102,15 @@
       <texture>st_dot.png</texture>
       <colordiffuse>FFE8B04B</colordiffuse>
       <visible>Control.IsVisible(4314) + !String.IsEmpty(Window.Property(st_r3_pos)) + String.IsEqual(Window.Property(st_r3_pos),8)</visible>
+    </control>
+    <control type="image">
+      <left>77</left>
+      <top>501</top>
+      <width>644</width>
+      <height>62</height>
+      <texture border="14">ms_fgd_focus.png</texture>
+      <colordiffuse>24FFFFFF</colordiffuse>
+      <visible>String.IsEqual(Window.Property(st_load),true) + String.IsEqual(Window.Property(st_pick),4) + !Control.HasFocus(4315)</visible>
     </control>
     <control type="button" id="4315">
       <left>77</left>
@@ -6251,6 +6302,15 @@
       <colordiffuse>FFE8B04B</colordiffuse>
       <visible>Control.IsVisible(4315) + !String.IsEmpty(Window.Property(st_r4_pos)) + String.IsEqual(Window.Property(st_r4_pos),8)</visible>
     </control>
+    <control type="image">
+      <left>77</left>
+      <top>567</top>
+      <width>644</width>
+      <height>62</height>
+      <texture border="14">ms_fgd_focus.png</texture>
+      <colordiffuse>24FFFFFF</colordiffuse>
+      <visible>String.IsEqual(Window.Property(st_load),true) + String.IsEqual(Window.Property(st_pick),5) + !Control.HasFocus(4316)</visible>
+    </control>
     <control type="button" id="4316">
       <left>77</left>
       <top>567</top>
@@ -7440,6 +7500,15 @@
       <texture>st_dot.png</texture>
       <colordiffuse>FFE8B04B</colordiffuse>
       <visible>Control.IsVisible(4316) + !String.IsEmpty(Window.Property(st_r5_pos)) + String.IsEqual(Window.Property(st_r5_pos),8)</visible>
+    </control>
+    <control type="image">
+      <left>77</left>
+      <top>633</top>
+      <width>644</width>
+      <height>62</height>
+      <texture border="14">ms_fgd_focus.png</texture>
+      <colordiffuse>24FFFFFF</colordiffuse>
+      <visible>String.IsEqual(Window.Property(st_load),true) + String.IsEqual(Window.Property(st_pick),6) + !Control.HasFocus(4317)</visible>
     </control>
     <control type="button" id="4317">
       <left>77</left>
@@ -8631,6 +8700,15 @@
       <colordiffuse>FFE8B04B</colordiffuse>
       <visible>Control.IsVisible(4317) + !String.IsEmpty(Window.Property(st_r6_pos)) + String.IsEqual(Window.Property(st_r6_pos),8)</visible>
     </control>
+    <control type="image">
+      <left>77</left>
+      <top>699</top>
+      <width>644</width>
+      <height>62</height>
+      <texture border="14">ms_fgd_focus.png</texture>
+      <colordiffuse>24FFFFFF</colordiffuse>
+      <visible>String.IsEqual(Window.Property(st_load),true) + String.IsEqual(Window.Property(st_pick),7) + !Control.HasFocus(4318)</visible>
+    </control>
     <control type="button" id="4318">
       <left>77</left>
       <top>699</top>
@@ -9821,6 +9899,15 @@
       <colordiffuse>FFE8B04B</colordiffuse>
       <visible>Control.IsVisible(4318) + !String.IsEmpty(Window.Property(st_r7_pos)) + String.IsEqual(Window.Property(st_r7_pos),8)</visible>
     </control>
+    <control type="image">
+      <left>77</left>
+      <top>765</top>
+      <width>644</width>
+      <height>62</height>
+      <texture border="14">ms_fgd_focus.png</texture>
+      <colordiffuse>24FFFFFF</colordiffuse>
+      <visible>String.IsEqual(Window.Property(st_load),true) + String.IsEqual(Window.Property(st_pick),8) + !Control.HasFocus(4319)</visible>
+    </control>
     <control type="button" id="4319">
       <left>77</left>
       <top>765</top>
@@ -11010,6 +11097,15 @@
       <texture>st_dot.png</texture>
       <colordiffuse>FFE8B04B</colordiffuse>
       <visible>Control.IsVisible(4319) + !String.IsEmpty(Window.Property(st_r8_pos)) + String.IsEqual(Window.Property(st_r8_pos),8)</visible>
+    </control>
+    <control type="image">
+      <left>77</left>
+      <top>831</top>
+      <width>644</width>
+      <height>62</height>
+      <texture border="14">ms_fgd_focus.png</texture>
+      <colordiffuse>24FFFFFF</colordiffuse>
+      <visible>String.IsEqual(Window.Property(st_load),true) + String.IsEqual(Window.Property(st_pick),9) + !Control.HasFocus(4320)</visible>
     </control>
     <control type="button" id="4320">
       <left>77</left>
@@ -12215,7 +12311,7 @@
     <control type="button" id="4331">
       <left>77</left>
       <top>926</top>
-      <width>303</width>
+      <width>209</width>
       <height>59</height>
       <label>Save</label>
       <font>font12</font>
@@ -12225,13 +12321,14 @@
       <focusedcolor>FF101216</focusedcolor>
       <disabledcolor>FF8A909C</disabledcolor>
       <shadowcolor>00000000</shadowcolor>
-      <align>left</align>
+      <align>center</align>
       <aligny>center</aligny>
-      <textoffsetx>60</textoffsetx>
+      <textoffsetx>0</textoffsetx>
       <onup>4331</onup>
       <ondown>4331</ondown>
       <onleft>4331</onleft>
       <onright>4331</onright>
+      <visible>!String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="image">
       <left>102</left>
@@ -12239,7 +12336,7 @@
       <width>20</width>
       <height>20</height>
       <texture>st_check.png</texture>
-      <visible>!Control.HasFocus(4331)</visible>
+      <visible>!Control.HasFocus(4331) + !String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="image">
       <left>102</left>
@@ -12248,14 +12345,14 @@
       <height>20</height>
       <texture>st_check.png</texture>
       <colordiffuse>FF101216</colordiffuse>
-      <visible>Control.HasFocus(4331)</visible>
+      <visible>Control.HasFocus(4331) + !String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="button" id="4332">
-      <left>389</left>
+      <left>294</left>
       <top>926</top>
       <width>209</width>
       <height>59</height>
-      <label>Save as preset</label>
+      <label>Load</label>
       <font>font12</font>
       <texturefocus border="14">ms_fgd_focus.png</texturefocus>
       <texturenofocus border="14">ms_fgd_row.png</texturenofocus>
@@ -12270,11 +12367,12 @@
       <ondown>4332</ondown>
       <onleft>4332</onleft>
       <onright>4332</onright>
+      <visible>!String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="button" id="4333">
-      <left>606</left>
+      <left>512</left>
       <top>926</top>
-      <width>114</width>
+      <width>209</width>
       <height>59</height>
       <label>Reset</label>
       <font>font12</font>
@@ -12291,6 +12389,95 @@
       <ondown>4333</ondown>
       <onleft>4333</onleft>
       <onright>4333</onright>
+      <visible>!String.IsEqual(Window.Property(st_load),true)</visible>
+    </control>
+    <control type="button" id="4334">
+      <left>77</left>
+      <top>926</top>
+      <width>153</width>
+      <height>59</height>
+      <label>Delete</label>
+      <font>font12</font>
+      <texturefocus border="14">ms_fgd_focus.png</texturefocus>
+      <texturenofocus border="14">ms_fgd_row.png</texturenofocus>
+      <textcolor>FFFFFFFF</textcolor>
+      <focusedcolor>FF101216</focusedcolor>
+      <disabledcolor>FF8A909C</disabledcolor>
+      <shadowcolor>00000000</shadowcolor>
+      <align>center</align>
+      <aligny>center</aligny>
+      <textoffsetx>0</textoffsetx>
+      <onup>4334</onup>
+      <ondown>4334</ondown>
+      <onleft>4334</onleft>
+      <onright>4334</onright>
+      <visible>String.IsEqual(Window.Property(st_load),true)</visible>
+    </control>
+    <control type="button" id="4335">
+      <left>239</left>
+      <top>926</top>
+      <width>153</width>
+      <height>59</height>
+      <label>Export</label>
+      <font>font12</font>
+      <texturefocus border="14">ms_fgd_focus.png</texturefocus>
+      <texturenofocus border="14">ms_fgd_row.png</texturenofocus>
+      <textcolor>FFFFFFFF</textcolor>
+      <focusedcolor>FF101216</focusedcolor>
+      <disabledcolor>FF8A909C</disabledcolor>
+      <shadowcolor>00000000</shadowcolor>
+      <align>center</align>
+      <aligny>center</aligny>
+      <textoffsetx>0</textoffsetx>
+      <onup>4335</onup>
+      <ondown>4335</ondown>
+      <onleft>4335</onleft>
+      <onright>4335</onright>
+      <visible>String.IsEqual(Window.Property(st_load),true)</visible>
+    </control>
+    <control type="button" id="4336">
+      <left>401</left>
+      <top>926</top>
+      <width>153</width>
+      <height>59</height>
+      <label>Import</label>
+      <font>font12</font>
+      <texturefocus border="14">ms_fgd_focus.png</texturefocus>
+      <texturenofocus border="14">ms_fgd_row.png</texturenofocus>
+      <textcolor>FFFFFFFF</textcolor>
+      <focusedcolor>FF101216</focusedcolor>
+      <disabledcolor>FF8A909C</disabledcolor>
+      <shadowcolor>00000000</shadowcolor>
+      <align>center</align>
+      <aligny>center</aligny>
+      <textoffsetx>0</textoffsetx>
+      <onup>4336</onup>
+      <ondown>4336</ondown>
+      <onleft>4336</onleft>
+      <onright>4336</onright>
+      <visible>String.IsEqual(Window.Property(st_load),true)</visible>
+    </control>
+    <control type="button" id="4337">
+      <left>563</left>
+      <top>926</top>
+      <width>158</width>
+      <height>59</height>
+      <label>Cancel</label>
+      <font>font12</font>
+      <texturefocus border="14">ms_fgd_focus.png</texturefocus>
+      <texturenofocus border="14">ms_fgd_row.png</texturenofocus>
+      <textcolor>FFFFFFFF</textcolor>
+      <focusedcolor>FF101216</focusedcolor>
+      <disabledcolor>FF8A909C</disabledcolor>
+      <shadowcolor>00000000</shadowcolor>
+      <align>center</align>
+      <aligny>center</aligny>
+      <textoffsetx>0</textoffsetx>
+      <onup>4337</onup>
+      <ondown>4337</ondown>
+      <onleft>4337</onleft>
+      <onright>4337</onright>
+      <visible>String.IsEqual(Window.Property(st_load),true)</visible>
     </control>
     <control type="image">
       <left>705</left>

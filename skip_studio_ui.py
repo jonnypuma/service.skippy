@@ -19,13 +19,12 @@ import xbmcvfs
 
 import skip_canvas as cv
 import skip_design_caps as caps
-import preset_pictures
+import studio_presets
 import skip_dialog_customize_ui as base
 import skip_dialog_presets as sp
 import skip_layouts
 import skip_studio as st
 import studio_busy
-from skip_preset_wall import MANAGE, PARTS, preset_tile, saved_tile, show_preset_wall
 from settings_utils import get_localized
 from skip_dialog_appearance import (
     FULL_SKIP_PANEL_GROUP_ID,
@@ -47,8 +46,8 @@ CARD_ROWS = frozenset((base.ID_CARD, base.ID_FONT, base.ID_FOCUS_STYLE, base.ID_
 # stay in the classic Customize screen underneath for a dialog still set to it, which the Studio turns into Stack.
 TAB_ROWS = (
     # Look
-    (base.ID_STYLE, base.ID_PRESET, base.ID_LAYOUT, base.ID_MODE, base.ID_PREVIEW_TYPE, base.ID_LOOK, base.ID_CORNERS,
-     base.ID_CV_BACKGROUND, base.ID_OVERLAY, base.ID_CV_GRADIENT, base.ID_CV_GRADIENT_TYPE, base.ID_CV_PROGRESS,
+    (base.ID_STYLE, base.ID_PRESET, base.ID_LOOK, base.ID_MODE, base.ID_PREVIEW_TYPE, base.ID_CORNERS, base.ID_CV_BACKGROUND,
+     base.ID_OVERLAY, base.ID_CV_GRADIENT, base.ID_CV_GRADIENT_TYPE, base.ID_CV_PROGRESS,
      base.ID_CV_BAR_EDGES, base.ID_CV_ACCENT, base.ID_BAR_COLOR, base.ID_OPACITY),
     # Layout
     (base.ID_POSITION, base.ID_CV_DISTANCE, base.ID_CV_ZOOM, base.ID_CV_SUBTITLES, base.ID_CV_KICKER, base.ID_CV_NESTED),
@@ -88,7 +87,7 @@ SEG_ROWS = {
 # Why a row is dimmed: it belongs to the drawn designs, to the classic card, is not built yet, or
 # does not go with the choices made (the size, a switch).
 WHY = {
-    "drawn": (49158, "For the drawn designs: choose a Design other than Card to use it."),
+    "drawn": (49158, "For the drawn designs: choose a Preset other than Card (legacy) to use it."),
     "card": (49159, "For the classic Card only; the design in use does not have it."),
     "soon": (49160, "Not built for the drawn designs yet."),
     "other": (49163, "Not used with the choices made on this screen."),
@@ -106,6 +105,10 @@ DRAWN_ROWS = frozenset(base.CANVAS_ROW_IDS + (base.ID_LOOK, base.ID_BAR_COLOR, b
                                               base.ID_PULSE))
 # Progress: the four choices of the mockup. Line is the design's own way; Off hides it.
 PROGRESS_STATES = (("Line", 49113, "Line"), ("Circle", 49114, "Circle"), ("Fill", 49115, "Fill"), ("Off", 49088, "Off"))
+# Rows with a strip of pictures under the preview, and a wall of them behind OK
+PICTURE_ROWS = {base.ID_PRESET: "preset", base.ID_LOOK: "look"}
+# What stays as it is when another design is chosen: where the dialog sits and how large it is
+STAYS = ("skip_canvas_place", "skip_canvas_distance", "skip_canvas_zoom", "skip_canvas_text_size")
 # Rows with a slider: row id -> (draft key, least, most)
 SLIDER_ROWS = {
     base.ID_OPACITY: ("skip_card_opacity", 0, 100),
@@ -118,7 +121,7 @@ PLAY_SECONDS, PLAY_REST_MS, PLAY_STEP_MS, PLAY_SMOOTH_MS = 9, 900, 250, 40
 PLACE_STRING_FIRST = 49138  # the nine places, in the order of skip_canvas.PLACES
 # The names the mockup gives a few rows (the classic screen has longer ones)
 ROW_NAMES = {
-    base.ID_LAYOUT: (49150, "Design"), base.ID_POSITION: (49151, "Position"), base.ID_MODE: (49152, "Size"),
+    base.ID_LOOK: (49020, "Look"), base.ID_POSITION: (49151, "Position"), base.ID_MODE: (49152, "Size"),
     base.ID_MIN_POSITION: (49153, "Minimal position"), base.ID_CV_PROGRESS: (49154, "Progress"),
     base.ID_PREVIEW_TYPE: (49164, "Preview segment type"), base.ID_COUNTDOWN: (49168, "Progress countdown"),
 }
@@ -132,7 +135,7 @@ ROW_ABOUT = {
 }
 # The setting behind a row: its help text is what "About this setting" says.
 ROW_KEYS = {
-    base.ID_MODE: "skip_dialog_mode", base.ID_LAYOUT: skip_layouts.KEY_LAYOUT, base.ID_LOOK: skip_layouts.KEY_LOOK,
+    base.ID_MODE: "skip_dialog_mode", base.ID_PRESET: skip_layouts.KEY_LAYOUT, base.ID_LOOK: skip_layouts.KEY_LOOK,
     base.ID_BAR_COLOR: skip_layouts.KEY_BAR_COLOR, base.ID_OVERLAY: skip_layouts.KEY_OVERLAY,
     base.ID_APPEAR: skip_layouts.KEY_APPEAR, base.ID_LEAVE: skip_layouts.KEY_LEAVE, base.ID_PULSE: skip_layouts.KEY_PULSE,
     base.ID_CORNERS: "skip_canvas_corners", base.ID_CV_CLOSE: "skip_canvas_close", base.ID_CV_ICONS: "skip_canvas_icons",
@@ -264,15 +267,7 @@ def tab_rows_all(draft) -> list:
     return out
 
 
-def scroll_for(index, scroll, count, page) -> int:
-    """The first row on screen so that row ``index`` of ``count`` is among the ``page`` shown."""
-    if count <= page:
-        return 0
-    if index < scroll:
-        scroll = index
-    elif index >= scroll + page:
-        scroll = index - page + 1
-    return max(0, min(count - page, scroll))
+scroll_for = st.scroll_for
 
 
 def first_tab_with_rows(rows, wanted) -> int:
@@ -328,20 +323,17 @@ def nearest_corner(place) -> str:
     return ("Top" if place.startswith("Top") else "Bottom") + ("Left" if "Left" in place else "Right")
 
 
-def look_tile(code, resolution) -> dict:
-    """A tile for a look of the new layouts."""
-    found = skip_layouts.look(code)
-    return {
-        "plate": skip_layouts.texture(code, "plate"),
-        "tint": "FFFFFFFF",
-        "pill": skip_layouts.texture(code, "focus", resolution),
-        "bar": "sl_white.png",
-        "bartint": found.accent,
-    }
+def own_keys() -> list:
+    """The settings behind the rows of the Studio that a preset keeps, but for the design, its look and its place."""
+    kept = sp.whole_defaults()
+    keys = {ROW_KEYS[cid] for rows in TAB_ROWS for cid in rows if cid in ROW_KEYS} | {"show_progress_bar"}
+    return sorted(key for key in keys if key in kept and key not in (
+        skip_layouts.KEY_LAYOUT, skip_layouts.KEY_LOOK, "skip_canvas_place", "skip_canvas_distance"))
 
 
-class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
-    CARD_PRESETS = False  # the presets of the classic card are not offered here (8.36.7)
+class SkipStudio(studio_presets.StudioPresets, base.SkipDialogCustomize):
+    KEY_DESIGN = skip_layouts.KEY_LAYOUT
+    EXPORT_PREFIX = "skippy-presets"
 
     def __init__(self, *args, **kwargs):
         super(SkipStudio, self).__init__(*args, **kwargs)
@@ -356,10 +348,7 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
         self._about_for = None
         drop_card(self._draft)
         drop_card(self._original)  # Reset goes back to what is stored, as the Studio shows it
-        try:
-            sp.remember_preset(sp.detect_preset(self._draft) or "")  # saving again offers its name
-        except Exception:
-            pass
+        self._came_from = self._p_saved_name()  # saving again offers its name
 
     # ----------------------------------------------------------------- set-up
     def onInit(self):
@@ -380,17 +369,13 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
         self._prop("st_well", "st_well_%s.png" % suffix)
         self._prop("st_chip", "st_chip_%s.png" % suffix)
         self._prop("st_kicker", KICKER)
-        self._prop("st_hint", get_localized(
-            addon, 49133,
-            "[B]Up / Down[/B]  choose a row      [B]Left / Right[/B]  pick      [B]OK[/B]  next choice      [B]Back[/B]  close without saving"))
+        self._prop("st_hint", get_localized(addon, *studio_presets.HINT))
         self._prop("st_tag", get_localized(addon, 49027, "LIVE PREVIEW"))
         for index, (sid, text) in enumerate(zip(st.TAB_LABEL_IDS, st.TAB_LABELS)):
             name = get_localized(addon, sid, text)
             self._prop("st_tab%d" % index, name)
             self._set_button(st.tab_id(index), name)
-        self._set_button(st.ID_SAVE, get_localized(addon, 44103, "Save"))
-        self._set_button(st.ID_SAVE_PRESET, get_localized(addon, 49025, "Save as preset"))
-        self._set_button(st.ID_RESET, get_localized(addon, 49026, "Reset"))
+        self._label_foot()
         marks.append(("labels", time.time()))
         self._load_fanart()
         marks.append(("fanart", time.time()))
@@ -423,6 +408,7 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
         beats in its last seconds if Pulse is on, it leaves, and then it comes again."""
         import xbmc
 
+        import preview_art
         import skip_canvas_dialog as cvd
 
         monitor = xbmc.Monitor()
@@ -444,6 +430,7 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
                 with self._mock_lock():
                     if getattr(self, "_mock_show", None) is not show:
                         continue  # a choice changed meanwhile: play the new one
+                    preview_art.fill(texts)
                     canvas.draw(options, texts, animate=True)
                 self.setProperty("cv_mock_ready", "true")
                 # 8.36.7: the bar runs as the dialog's will. Smooth: it glides (a frame every 40 ms); off: it moves
@@ -455,7 +442,7 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
                 for step in range(steps + 1):
                     if rest(step_ms):
                         return
-                    if getattr(self, "_mock_show", None) is not show:
+                    if getattr(self, "_mock_show", None) is not show or preview_art.came_late(texts):
                         break  # the preview was drawn again for a new choice; it stands still until the next round
                     left = PLAY_SECONDS * (1.0 - step / float(steps))
                     done = step / float(steps) if smooth else int(step * step_ms / 1000.0) / float(PLAY_SECONDS)
@@ -481,7 +468,6 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
 
     def _stop_preview(self):
         self._playing = False
-        self.stop_strip()
 
     def _save_and_close(self):
         self._stop_preview()
@@ -578,20 +564,109 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
         kind = base.display_segment_label(getattr(self, "_preview_type", base.MOCK_SEGMENT_LABEL))
         self._prop("st_tag0", "·   %s" % kind)
 
-    def _open_preset_menu(self):
-        """OK on the Preset row: the preset wall. Its last tile opens the list that saves, deletes,
-        exports and imports presets."""
-        presets = sp.list_presets(card=False)
-        chosen = show_preset_wall(self.addon, self._draft, presets=presets)
-        if chosen == MANAGE:
-            base.present_preset_menu(self.addon, self._draft, card=False)
-        elif chosen:
-            for name, values, _builtin in presets:
-                if name == chosen:
-                    sp.apply_preset(self._draft, values)
-                    sp.remember_preset(name)
-                    break
+    # --------------------------------------------- presets (see studio_presets.py)
+    def _p_designs(self):
+        # the classic card is no longer one of the designs (8.36.7)
+        return [name for name in skip_layouts.LAYOUTS if name != skip_layouts.LAYOUT_CARD]
+
+    def _p_design(self):
+        return skip_layouts.normalize_layout(self._draft.get(skip_layouts.KEY_LAYOUT))
+
+    def _p_design_name(self, design):
+        return dict(skip_layouts.LAYOUT_NAMES)[design]
+
+    def _p_look(self):
+        return skip_layouts.normalize_look(self._draft.get(skip_layouts.KEY_LOOK))
+
+    def _p_set_look(self, look):
+        # the bar goes with the look (its own colour, or the segment type's), unless another colour was chosen for it
+        draft, now = self._draft, self._p_look()
+        if skip_layouts.normalize_bar_color(draft.get(skip_layouts.KEY_BAR_COLOR)) == sp.bar_of(now):
+            draft[skip_layouts.KEY_BAR_COLOR] = sp.bar_of(look)
+        draft[skip_layouts.KEY_LOOK] = look
+
+    def _p_tile(self, design, look):
+        return {"thumb": skip_layouts.thumb(design, look)}
+
+    def _p_drawn(self):
+        return dict({key: value for key, value in sp.DESIGN_DEFAULTS.items() if key not in STAYS},
+                    **{skip_layouts.KEY_OVERLAY: skip_layouts.OVERLAY_AUTO, "show_progress_bar": True})
+
+    def _p_plain(self):
+        plain = dict(sp.whole_defaults(), **{"skip_dialog_mode": "Full", skip_layouts.KEY_BAR_COLOR: sp.bar_of(self._p_look())})
+        return {key: plain[key] for key in own_keys()}
+
+    def _p_part(self, draft):
+        return sp.snapshot(draft)
+
+    def _p_changed(self):
+        return base.draft_setting_payload(self._draft) != base.draft_setting_payload(self._original)
+
+    def _p_native(self):
+        return is_native(self._draft)
+
+    def _p_facts(self):
+        addon, draft = self.addon, self._draft
+        size = sp.mode_name(draft.get("skip_dialog_mode"))
+        return [self._p_design_name(self._p_design()), dict(skip_layouts.LOOK_NAMES)[self._p_look()],
+                dict(mode_choices(addon)).get(size, size),
+                get_localized(addon, PLACE_STRING_FIRST + cv.PLACES.index(place_of(draft)), place_of(draft))]
+
+    def _p_saved(self):
+        return sp.saved_presets()
+
+    def _p_saved_name(self):
+        presets = sp.saved_presets()
+        found = sp.detect_preset(self._draft, [(name, values, False) for name, values in presets])
+        if not found and self._p_design() == skip_layouts.DEFAULT_LAYOUT and not is_native(self._draft):
+            # a preset of the classic card is a Stack card here: the draft has it when loading it changes nothing
+            for name, values in presets:
+                if not sp.layout_values(values) and self._p_part(self._p_given(values)) == self._p_part(self._draft):
+                    return name
+        return found or ""
+
+    def _p_given(self, values) -> dict:
+        """The draft as it would be with a saved preset."""
+        kept, self._draft = self._draft, dict(self._draft)
+        try:
+            self._p_apply(values)
+            return self._draft
+        finally:
+            self._draft = kept
+
+    def _p_apply(self, values):
+        """The whole preset: an option that did not exist when it was saved is as the design was drawn, not as the
+        dialog before it had it."""
+        draft = self._draft
+        draft["skip_dialog_type"] = "Custom"  # a preset is Skippy's own dialog
+        draft[skip_layouts.KEY_LOOK] = sp.layout_values(values).get(skip_layouts.KEY_LOOK) or skip_layouts.DEFAULT_LOOK
+        draft.update(self._p_plain())
+        sp.apply_preset(draft, values)
+        drop_card(self._draft)
+
+    def _p_store(self, name):
+        return sp.save_user_preset(name, self._draft)
+
+    def _p_forget(self, name):
+        return sp.delete_user_preset(name)
+
+    def _p_reserved(self):
+        return sp.reserved_names()
+
+    def _p_most(self):
+        return sp.MAX_USER_PRESETS
+
+    def _p_export(self):
+        return sp.export_user_presets()
+
+    def _p_import(self, blob):
+        return sp.merge_user_presets_from_backup(blob)
+
+    def _p_refresh(self):
         self.refresh_mockup()
+
+    def _offer_preset(self):
+        return  # Save has asked for the name already
 
     # ------------------------------------------------------------ the preview
     def _mock_stage(self):
@@ -666,7 +741,9 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
             name = get_localized(addon, *ROW_NAMES[cid])
         view = {"name": name, "kind": "pick", "value": value, "seg": [], "on": -1, "toggle": "", "dots": [], "dot": -1,
                 "share": None, "place": ""}
-        if cid == base.ID_MODE:
+        if cid == base.ID_PRESET:
+            view["value"] = "‹  %s  ›" % self._preset_text()
+        elif cid == base.ID_MODE:
             pairs = mode_choices(addon)
             stored = sp.mode_name(draft.get("skip_dialog_mode"))
             view.update(kind="seg", seg=[shown for _stored, shown in pairs],
@@ -712,6 +789,9 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
         return view
 
     def _draw_rows(self):
+        if self._listing:
+            self._draw_list()
+            return
         addon, draft = self.addon, self._draft
         everything = tab_rows_all(draft)
         self._tab_rows = [[cid for cid, _why in rows] for rows in everything]
@@ -732,42 +812,9 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
                 except Exception:
                     pass
         for slot in range(st.ROWS):
-            ctrl = self._ctrl(st.row_id(slot))
             cid = self._rows[slot] if slot < len(self._rows) else None
-            view = self._row_view(cid) if cid else {"name": "", "kind": "", "value": "", "seg": [], "on": -1, "toggle": "",
-                                                    "dots": [], "dot": -1, "share": None, "place": ""}
-            prefix = "st_r%d_" % slot
-            dimmed = bool(cid and why.get(cid))
-            if dimmed:
-                # a row that does not apply: its name only
-                view = dict(view, kind="", value="", seg=[], on=-1, toggle="", dots=[], dot=-1, share=None, place="")
-            self._prop(prefix + "dim", "true" if dimmed else "")
-            self._prop(prefix + "name", view["name"])
-            self._prop(prefix + "kind", view["kind"] if view["kind"] in ("pick", "slider", "pos") else "")
-            self._prop(prefix + "val", view["value"] if view["kind"] in ("pick", "slider", "pos") else "")
-            choices = view["seg"]
-            offset = st.SEG_OPTIONS - len(choices)
-            for option in range(st.SEG_OPTIONS):
-                self._prop(prefix + "s%d" % option, choices[option - offset] if choices and option >= offset else "")
-            self._prop(prefix + "n", str(len(choices)) if choices else "")
-            self._prop(prefix + "on", str(view["on"] + offset) if choices and view["on"] >= 0 else "")
-            self._prop(prefix + "tog", view["toggle"])
-            dots = view["dots"]
-            shift = st.SWATCHES - len(dots)
-            for index in range(st.SWATCHES):
-                texture, colour = dots[index - shift] if dots and index >= shift else ("", "")
-                self._prop(prefix + "t%d" % index, texture)
-                self._prop(prefix + "c%d" % index, colour)
-            self._prop(prefix + "con", str(view["dot"] + shift) if dots and view["dot"] >= 0 else "")
-            self._prop(prefix + "pos", view["place"])
-            if view["share"] is not None:
-                self._place_slider(slot, view["share"])
-            if ctrl:
-                try:
-                    ctrl.setVisible(cid is not None)
-                except Exception:
-                    pass
-        self._draw_strip()
+            self._draw_slot(slot, self._row_view(cid) if cid else studio_presets.EMPTY_VIEW, cid is not None,
+                            bool(cid and why.get(cid)))
         self._about_for = None
         self._update_about()
 
@@ -783,34 +830,6 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
         except Exception:
             pass
 
-    def _draw_strip(self):
-        """The presets around the one in use: card presets from their parts, layout presets as miniatures."""
-        addon, draft = self.addon, self._draft
-        presets = sp.list_presets(card=False)
-        found = sp.detect_preset(draft)
-        names = [n for n, _v, _b in presets]
-        items = list(presets)
-        if found in names:
-            current = names.index(found)
-        else:
-            # a look of your own: it stands in the middle, the first presets beside it
-            items = [(None, sp.snapshot(draft), True)] + items
-            current = 0
-        shown = []
-        for item in st.window_of(items, current):
-            name, values, builtin = item if item else ("", None, True)
-            if not item:
-                shown.append(("", {}))
-            elif builtin:
-                shown.append((get_localized(addon, 46016, "Custom") if name is None else sp.display_name(name), preset_tile(values)))
-            else:
-                shown.append((name, saved_tile(addon, draft, values)))
-        self.strip_tiles(tile for _name, tile in shown)
-        for index, (name, tile) in enumerate(shown):
-            self._prop("st_t%d_name" % index, name)
-            for part in PARTS:
-                self._prop("st_t%d_%s" % (index, part), (tile or {}).get(part, ""))
-
     def about_text(self, cid) -> str:
         """What "About this setting" says for a row of the classic screen."""
         addon = self.addon
@@ -824,9 +843,6 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
             body = "%s %s" % (self._row_help(cid), get_localized(addon, *GREYED_NOTE))
         elif cid in ROW_ABOUT:
             body = get_localized(addon, *ROW_ABOUT[cid])
-        elif cid == base.ID_PRESET:
-            body = get_localized(addon, 49148, "A preset sets the design, its look and its colours in one step. Left and Right step "
-                                               "through the presets; OK opens the wall with all of them, yours included.")
         else:
             sid = help_ids().get(ROW_KEYS.get(cid, ""))
             body = get_localized(addon, sid, "") if sid else ""
@@ -839,21 +855,18 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
         return get_localized(self.addon, sid, "") if sid else ""
 
     def _update_about(self):
-        """The panel under the preview follows the focus: the presets on the Preset row, else the help of the row."""
+        """The panel under the preview follows the focus: pictures on the Preset and Look rows, else the help of the row."""
+        if self._listing:
+            return
         slot = self._row_slot(self._focus_id())
         cid = self._rows[slot] if slot is not None else None
         if cid == self._about_for and self._about_for is not None:
             return
         self._about_for = cid
-        presets = cid == base.ID_PRESET
-        self._prop("st_mode", "presets" if presets else "about")
-        if presets:
-            self.paint_strip()
+        if cid in PICTURE_ROWS and not dict(self._all).get(cid):
+            self._show_strip(PICTURE_ROWS[cid])
         else:
-            self.stop_strip()
-        self._prop("st_strip", get_localized(self.addon, 49028, "PRESETS") if presets
-                   else get_localized(self.addon, 49128, "ABOUT THIS SETTING"))
-        self._prop("st_about", "" if presets or cid is None else self.about_text(cid))
+            self._show_about(self._foot_text(self._focus_id()) if cid is None else self.about_text(cid))
 
     # ------------------------------------------------------------- navigation
     def _row_slot(self, cid):
@@ -873,6 +886,9 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
 
     def _move(self, delta):
         """Up / Down: the open tab, its rows (a long tab scrolls), then the three buttons."""
+        if self._listing:
+            self._list_move(delta)
+            return
         cid = self._focus_id()
         count = len(self._all)
         slot = self._row_slot(cid)
@@ -884,7 +900,7 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
                 self._focus(st.ID_SAVE)
             else:
                 self._show_row(index)
-        elif cid in (st.ID_SAVE, st.ID_SAVE_PRESET, st.ID_RESET):
+        elif cid in (st.ID_SAVE, st.ID_LOAD, st.ID_RESET):
             if delta < 0 and count:
                 self._show_row(count - 1)
             else:
@@ -898,8 +914,11 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
 
     def _side(self, delta):
         """Left / Right: another tab, another choice of the row, or another of the three buttons."""
+        if self._listing:
+            self._list_side(delta)
+            return
         cid = self._focus_id()
-        foot = (st.ID_SAVE, st.ID_SAVE_PRESET, st.ID_RESET)
+        foot = (st.ID_SAVE, st.ID_LOAD, st.ID_RESET)
         if cid in foot:
             self._focus(foot[(foot.index(cid) + delta) % len(foot)])
             return
@@ -927,12 +946,8 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
                     break
             set_progress_state(draft, states[index])
             self.refresh_mockup()
-        elif row == base.ID_LAYOUT:
-            # the classic card is no longer one of the designs (8.36.7): it is passed over
-            designs = [name for name in skip_layouts.LAYOUTS if name != skip_layouts.LAYOUT_CARD]
-            now = skip_layouts.normalize_layout(draft.get(skip_layouts.KEY_LAYOUT))
-            index = designs.index(now) if now in designs else -1 if delta > 0 else 0
-            draft[skip_layouts.KEY_LAYOUT] = designs[(index + delta) % len(designs)]
+        elif row in PICTURE_ROWS:
+            self._step_choice(PICTURE_ROWS[row], delta)
             self.refresh_mockup()
         elif row == base.ID_POSITION and self._is_canvas():
             place = cv.PLACES[(cv.PLACES.index(place_of(draft)) + delta) % len(cv.PLACES)]
@@ -958,20 +973,25 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
         self._update_about()
 
     def onFocus(self, controlId):
-        self._update_about()
+        if self._listing:
+            self._list_focus(controlId)
+        else:
+            self._update_about()
 
     def onClick(self, controlId):
         try:
             cid = int(controlId)
         except (TypeError, ValueError):
             return
-        if cid == st.ID_SAVE:
-            self._save_and_close()
-        elif cid == st.ID_SAVE_PRESET:
-            base.prompt_save_preset(self.addon, self._draft)
-            self.refresh_mockup()
+        if self._listing:
+            self._list_click(cid)
+        elif cid == st.ID_SAVE:
+            self._save()
+        elif cid == st.ID_LOAD:
+            self._open_list()
         elif cid == st.ID_RESET:
             self._draft = dict(self._original)
+            self._came_from, self._loaded_part = self._p_saved_name(), None
             self.refresh_mockup()
         elif st.ID_TAB_FIRST <= cid < st.ID_TAB_FIRST + len(st.TABS):
             if self._tab_rows[cid - st.ID_TAB_FIRST]:
@@ -980,16 +1000,21 @@ class SkipStudio(preset_pictures.StripPictures, base.SkipDialogCustomize):
             slot = self._row_slot(cid)
             if slot is None:
                 return
-            if self._rows[slot] == base.ID_PRESET:
-                self._open_preset_menu()
-                self._show_row(0)
+            row = self._rows[slot]
+            if row in PICTURE_ROWS and not dict(self._all).get(row):
+                self._open_wall(PICTURE_ROWS[row])
+                self.refresh_mockup()
+                self._show_row([cid for cid, _why in self._all].index(row))
             else:
-                self._change(self._rows[slot], 1)
+                self._change(row, 1)
 
     def onAction(self, action):
         aid = action.getId()
         if aid in base._CANCEL_ACTIONS:
-            self._cancel_and_close()
+            if self._listing:
+                self._close_list(False)
+            else:
+                self._cancel_and_close()
         elif aid == base._MOVE_DOWN:
             self._move(1)
         elif aid == base._MOVE_UP:
@@ -1008,6 +1033,7 @@ def show_skip_studio(draft=None, original=None) -> bool:
         kwargs["draft"] = draft
         kwargs["original"] = original or base.load_skip_dialog_draft(addon)
     studio_busy.show()  # from any way in (settings, a preset): the spinner until it is drawn
+    studio_presets.drop_old_pictures()
     try:
         dialog = SkipStudio(st.XML, addon.getAddonInfo("path"), "default", **kwargs)
         dialog.doModal()

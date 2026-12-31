@@ -26,7 +26,7 @@ P = nc.PREFIX
 KEY_PRESET = app.KEY_PRESET
 KEY_LEGACY = "next_studio_legacy"  # the row that opens the options of the popup of earlier versions
 
-# kinds: preset, seg (choices side by side), pick (step through), toggle, slider, pos (nine places), swatch
+# kinds: preset (the design), look, seg (choices side by side), pick (step through), toggle, slider, pos (nine places), swatch
 # (accent colours), action (OK does something), soon (in the mockup, not built yet)
 Row = namedtuple("Row", "key kind name choices about low high")
 
@@ -75,7 +75,7 @@ TAB_ROWS = (
     (
         row(app.KEY_STYLE, "seg", (47030, "Popup style"), STYLES),
         row(KEY_PRESET, "preset", (46015, "Preset")),
-        row(app.KEY_LAYOUT_LOOK, "pick", (49012, "Layout look")),
+        row(app.KEY_LAYOUT_LOOK, "look", (49020, "Look")),
         row(P + "form", "seg", (49152, "Size"), FORMS),
         row(P + "corners", "seg", (49072, "Corners"), CORNERS),
         row(P + "overlay", "pick", (49050, "Background overlay"), sl.OVERLAY_NAMES),
@@ -91,7 +91,6 @@ TAB_ROWS = (
     ),
     # Layout
     (
-        row(app.KEY_LAYOUT, "pick", (49150, "Design")),
         row(P + "place", "pos", (49151, "Position")),
         row(P + "distance", "slider", (49129, "Distance from the edge"), low=0, high=160),
         row(P + "zoom", "seg", (49099, "Size on screen"), ZOOMS),
@@ -168,12 +167,32 @@ DRAWN_ONLY = frozenset(r.key for rows in TAB_ROWS[:5] for r in rows
                        if r.key.startswith(P) or r.key in (app.KEY_LAYOUT_LOOK,)) - {KEY_PRESET}
 DRAWN_ONLY |= frozenset(P + "extra_" + name for name in ("bedtime", "season", "rate", "spoiler", "mark"))
 WHY = {
-    "drawn": (49158, "For the drawn designs: choose a Design other than Card to use it."),
+    "drawn": (49158, "For the drawn designs: choose a Preset other than Card (legacy) to use it."),
     "soon": (49160, "Not built for the drawn designs yet."),
     "other": (49163, "Not used with the choices made on this screen."),
     "design": (49310, "Not used by this design: whatever you choose here, it looks the same."),
     "bottom": (49360, "Applies to a dialog at the bottom of the screen: see Position."),
 }
+
+
+# The options a design has back when it is chosen: as it was drawn. What stays is where the popup sits and how large it
+# is, how it moves, what it does (Watch credits, the extras, room for subtitles) and whose look it follows.
+DRAWN_OPTIONS = ("corners", "close", "icons", "plot", "picture", "progress", "accent", "overlay", "overlay_gradient", "gradient",
+                 "text_shadow", "outline", "kicker", "logo", "fill_on", "caps", "time", "focus_style", "background", "art_edges",
+                 "bar_edges")
+FOLLOWS = (P + "same_look", P + "follow_skin", P + "subtitles")
+
+
+def drawn_options() -> dict:
+    return dict({P + name: nc.OPTION_KEYS[name] for name in DRAWN_OPTIONS}, **{app.KEY_PROGRESS: True})
+
+
+def plain_options() -> dict:
+    """What a saved preset keeps, without any choice of one's own (but for the design, its look and what it follows)."""
+    import next_episode_saved_looks as saved
+
+    plain = dict(saved.canvas_look_defaults(), **{app.KEY_FORM: "Full", app.KEY_ZOOM: "100", app.KEY_PROGRESS: True})
+    return {key: value for key, value in plain.items() if key not in FOLLOWS}
 
 
 def canvas_keys() -> list:
@@ -290,9 +309,9 @@ def step(draft, item, delta) -> bool:
     """Change a row's value by one step. True when something changed."""
     key = item.key
     before = dict(draft)
-    if item.kind == "preset":
-        app.cycle_preset(draft, delta)
-    elif item.kind == "toggle":
+    if item.kind in ("preset", "look"):
+        raise ValueError("studio_presets steps the designs and their looks")
+    if item.kind == "toggle":
         if key in (app.KEY_THUMBNAIL, app.KEY_COUNTDOWN):
             draft[key] = not draft.get(key)
         else:
@@ -310,7 +329,7 @@ def step(draft, item, delta) -> bool:
     elif key == app.KEY_PROGRESS:
         states = [choice[0] for choice in PROGRESS4]
         set_progress_state(draft, states[(states.index(progress_state(draft)) + delta) % len(states)])
-    elif key in (app.KEY_LAYOUT, app.KEY_LAYOUT_LOOK, app.KEY_FOCUS, app.KEY_STYLE):
+    elif key in (app.KEY_FOCUS, app.KEY_STYLE):
         draft[key] = app.cycle_choice(key, draft.get(key), delta)
     elif item.choices:
         values = [choice[0] for choice in item.choices]

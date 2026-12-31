@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
 """Paint a drawn dialog into a picture, the way ``skip_canvas_draw`` puts it on a Kodi window (needs Pillow, no Kodi).
 
-The pictures on the walls of the two Studios come from here: the ones of the built-in presets are made ahead of time
-(``tools/gen_preset_thumbs.py``), those of a saved preset on the machine it was saved on (``preset_pictures.py``), with
-the options it was saved with. What is painted is a moment of the real dialog: its own pictures (``resources/skins/
-default/media``), its own words, over a scene of a show that does not exist (``resources/preset_art``).
+The pictures of the designs and their looks in the two Studios come from here (``tools/gen_preset_thumbs.py``). What is
+painted is a moment of the real dialog: its own pictures (``resources/skins/default/media``), its own words, over a scene
+of a show that does not exist (``tools/preset_art``).
 """
 
 from __future__ import annotations
@@ -15,17 +14,17 @@ import re
 import time
 
 import canvas_paint
-import canvas_type
 import skip_canvas as cv
 import skip_canvas_draw as draw
 import skip_canvas_ideas as ideas
 import skip_canvas_looks as looks
 import skip_canvas_round7 as cv7
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-MEDIA = os.path.join(HERE, "resources", "skins", "default", "media")
-FONTS = os.path.join(HERE, "resources", "fonts")
-ART = os.path.join(HERE, "resources", "preset_art")
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(TOOLS)
+MEDIA = os.path.join(ROOT, "resources", "skins", "default", "media")
+FONTS = os.path.join(ROOT, "resources", "fonts")
+ART = os.path.join(TOOLS, "preset_art")  # with the two weights of Figtree that only the pictures need
 SCREEN = (int(cv.SCREEN_W), int(cv.SCREEN_H))
 TILE = (426, 240)  # a tile of the wall on a 1920 x 1080 screen
 FOLDER = "1080"
@@ -57,7 +56,6 @@ _TAG = re.compile(r"\[(/?)(B|I|COLOR|UPPERCASE|LOWERCASE|LIGHT)(?: ([0-9A-Fa-f]{
 # --- pictures -------------------------------------------------------------------------------------
 _OPEN = {}
 _FACES = {}
-OTHER_FONT = ""  # a typeface file for words Figtree has no letters for (``preset_pictures`` sets it: Kodi's Arial)
 
 
 def _open(name):
@@ -145,15 +143,14 @@ def _inside(source, width, height):
     return out
 
 
-def _face(size, bold, words=""):
+def _face(size, bold):
     """The typeface of a text: Skippy brings the cuts a skin has (plain, half bold for small texts, bold for large)."""
     from PIL import ImageFont
 
-    other = bool(OTHER_FONT and words and not canvas_type.can_write(words, "figtree"))
-    key = (max(6, int(round(size))), bool(bold), other)
+    key = (max(6, int(round(size))), bool(bold))
     if key not in _FACES:
         name = "Figtree-Regular.ttf" if not bold else "Figtree-SemiBold.ttf" if key[0] < 34 else "Figtree-Bold.ttf"
-        _FACES[key] = ImageFont.truetype(OTHER_FONT if other else os.path.join(FONTS, name), key[0])
+        _FACES[key] = ImageFont.truetype(os.path.join(FONTS if name == "Figtree-Bold.ttf" else ART, name), key[0])
     return _FACES[key]
 
 
@@ -387,7 +384,7 @@ class _Painter:
         x, y, w, h = rect
         size = op["size"]
         runs = runs_of(op["text"], op.get("bold"), colour)
-        faces = [_face(size, bold, words) for words, bold, _colour in runs]
+        faces = [_face(size, bold) for words, bold, _colour in runs]
         wide = sum(face.getlength(words) for face, (words, _b, _c) in zip(faces, runs))
         while wide > w + 2 and len(runs) == 1 and len(runs[0][0]) > 1:  # no room: Kodi ends it in dots
             runs = [(runs[0][0].rstrip("…")[:-1].rstrip() + "…",) + runs[0][1:]]
@@ -468,7 +465,7 @@ class _Painter:
 
         x, y, w, h = rect
         size = op["size"]
-        face = _face(size, False, str(op.get("text") or ""))
+        face = _face(size, False)
         most = int(op.get("lines") or max(1, h // (size * 1.22)))
         lines, line = [], ""
         for word in str(op.get("text") or "").split():

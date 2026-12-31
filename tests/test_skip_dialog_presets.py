@@ -198,8 +198,11 @@ class SuggestedNameTests(PresetTestCase):
         sp.remember_preset("Fused Glass Dark")
         self.assertEqual(sp.suggested_name({"skip_dialog_layout": "Stack"}), "")
 
-    def test_the_studio_leaves_the_card_presets_out(self):
-        names = [name for name, _v, _b in sp.list_presets(card=False)]
-        self.assertFalse(any(sp.is_legacy(name) for name in names))
-        self.assertNotIn("Fused Glass Dark", names)
-        self.assertIn("Fused Glass Dark", [name for name, _v, _b in sp.list_presets()])
+    def test_the_studio_looks_among_the_saved_presets_only(self):
+        draft = sdc.load_skip_dialog_draft(None)
+        for name in ("beta", "Alpha"):
+            sp.save_user_preset(name, draft)
+        saved = [(name, values, False) for name, values in sp.saved_presets()]
+        self.assertEqual([name for name, _values, _b in saved], ["Alpha", "beta"])
+        self.assertIn(sp.detect_preset(draft, saved), ("Alpha", "beta"))
+        self.assertIsNone(sp.detect_preset(draft, []))

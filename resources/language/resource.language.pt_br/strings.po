@@ -3729,10 +3729,6 @@ msgctxt "#49024"
 msgid "Bar"
 msgstr "Barra"
 
-msgctxt "#49025"
-msgid "Save as preset"
-msgstr "Salvar como predefinição"
-
 msgctxt "#49026"
 msgid "Reset"
 msgstr "Redefinir"
@@ -3805,13 +3801,9 @@ msgctxt "#49045"
 msgid "Presets"
 msgstr "Predefinições"
 
-msgctxt "#49046"
-msgid "Save, delete, export…"
-msgstr "Salvar, excluir, exportar…"
-
 msgctxt "#49047"
-msgid "Arrows: choose     OK: use this preset     Back: keep the current one"
-msgstr "Setas: escolher     OK: usar esta predefinição     Voltar: manter a atual"
+msgid "Arrows: choose     OK: use this one     Back: keep the current one"
+msgstr "Setas: escolher     OK: usar esta opção     Voltar: manter a atual"
 
 msgctxt "#49048"
 msgid "Fanart and poster"
@@ -4213,17 +4205,9 @@ msgctxt "#49147"
 msgid "Skip dialog"
 msgstr "Diálogo de pular"
 
-msgctxt "#49148"
-msgid "A preset sets the design, its look and its colours in one step. Left and Right step through the presets; OK opens the wall with all of them, yours included."
-msgstr "Uma predefinição define o layout, o visual e as cores em um passo. Esquerda e Direita percorrem as predefinições; OK abre o mural com todas, inclusive as suas."
-
 msgctxt "#49149"
 msgid "Skin"
 msgstr "Skin"
-
-msgctxt "#49150"
-msgid "Design"
-msgstr "Design"
 
 msgctxt "#49151"
 msgid "Position"
@@ -4254,8 +4238,8 @@ msgid "Which segment the live preview shows: an intro, the credits, or a segment
 msgstr "Qual segmento a prévia mostra: uma intro, os créditos ou um segmento dentro de outro, que acrescenta a linha que diz onde Pular termina."
 
 msgctxt "#49158"
-msgid "For the drawn designs: choose a Design other than Card to use it."
-msgstr "Para os layouts desenhados: escolha um design diferente de Cartão para usá-lo."
+msgid "For the drawn designs: choose a Preset other than Card (legacy) to use it."
+msgstr "Para os layouts desenhados: escolha uma predefinição diferente de Card (legacy) para usá-lo."
 
 msgctxt "#49159"
 msgid "For the classic Card only; the design in use does not have it."
@@ -4540,10 +4524,6 @@ msgstr "Barra"
 msgctxt "#49216"
 msgid "Speed"
 msgstr "Velocidade"
-
-msgctxt "#49217"
-msgid "A preset is a design in a look. Left and Right step through all of them, your saved ones included; OK opens the list that loads, saves and deletes them."
-msgstr "Uma predefinição é um design em um visual. Esquerda e Direita percorrem todas, inclusive as salvas; OK abre a lista que carrega, salva e exclui."
 
 msgctxt "#49218"
 msgid "Watch credits"
@@ -5660,3 +5640,51 @@ msgstr "Também nesta temporada"
 msgctxt "#49497"
 msgid "Tonight"
 msgstr "Hoje à noite"
+
+msgctxt "#49498"
+msgid "Load a preset"
+msgstr "Carregar uma predefinição"
+
+msgctxt "#49499"
+msgid "ABOUT THIS PRESET"
+msgstr "SOBRE ESTA PREDEFINIÇÃO"
+
+msgctxt "#49500"
+msgid "You have no saved presets yet. Change a dialog the way you like it and press Save: it asks for a name, and then the dialog is in this list."
+msgstr "Você ainda não tem predefinições salvas. Ajuste um diálogo como preferir e pressione Salvar: um nome é solicitado e então o diálogo fica nesta lista."
+
+msgctxt "#49501"
+msgid "[B]Up / Down[/B]  choose a preset      [B]OK[/B]  load it      [B]Right[/B]  delete, export, import      [B]Back[/B]  keep what you had"
+msgstr "[B]Cima / Baixo[/B]  escolher uma predefinição      [B]OK[/B]  carregar      [B]Direita[/B]  excluir, exportar, importar      [B]Voltar[/B]  manter o que você tinha"
+
+msgctxt "#49502"
+msgid "Load"
+msgstr "Carregar"
+
+msgctxt "#49503"
+msgid "Export"
+msgstr "Exportar"
+
+msgctxt "#49504"
+msgid "You can save up to %s presets. Delete one first."
+msgstr "Você pode salvar até %s predefinições. Exclua uma primeiro."
+
+msgctxt "#49505"
+msgid "%s   ·   OK shows all of them"
+msgstr "%s   ·   OK mostra todos"
+
+msgctxt "#49506"
+msgid "Puts this dialog into use and closes the Studio."
+msgstr "Passa a usar este diálogo e fecha o Studio."
+
+msgctxt "#49507"
+msgid "It has options of your own, so you are asked for a name and it is kept as a preset. Cancel the name to use it without keeping a preset."
+msgstr "Ele tem opções suas: um nome é solicitado e ele é mantido como predefinição. Cancele o nome para usá-lo sem manter uma predefinição."
+
+msgctxt "#49508"
+msgid "Shows the presets you saved, with a live preview of each."
+msgstr "Mostra as predefinições que você salvou, cada uma com uma prévia ao vivo."
+
+msgctxt "#49509"
+msgid "Goes back to the dialog as it was when you opened the Studio."
+msgstr "Volta ao diálogo como estava quando você abriu o Studio."

@@ -3735,10 +3735,6 @@ msgctxt "#49024"
 msgid "Bar"
 msgstr "Balk"
 
-msgctxt "#49025"
-msgid "Save as preset"
-msgstr "Opslaan als preset"
-
 msgctxt "#49026"
 msgid "Reset"
 msgstr "Herstellen"
@@ -3811,13 +3807,9 @@ msgctxt "#49045"
 msgid "Presets"
 msgstr "Presets"
 
-msgctxt "#49046"
-msgid "Save, delete, export…"
-msgstr "Opslaan, verwijderen, exporteren…"
-
 msgctxt "#49047"
-msgid "Arrows: choose     OK: use this preset     Back: keep the current one"
-msgstr "Pijlen: kiezen     OK: deze preset gebruiken     Terug: de huidige houden"
+msgid "Arrows: choose     OK: use this one     Back: keep the current one"
+msgstr "Pijlen: kiezen     OK: deze gebruiken     Terug: de huidige houden"
 
 msgctxt "#49048"
 msgid "Fanart and poster"
@@ -4219,17 +4211,9 @@ msgctxt "#49147"
 msgid "Skip dialog"
 msgstr "Overslaanvenster"
 
-msgctxt "#49148"
-msgid "A preset sets the design, its look and its colours in one step. Left and Right step through the presets; OK opens the wall with all of them, yours included."
-msgstr "Een voorinstelling zet de indeling, het uiterlijk en de kleuren in één stap. Links en Rechts lopen door de voorinstellingen; OK opent de wand met alle, ook die van jou."
-
 msgctxt "#49149"
 msgid "Skin"
 msgstr "Skin"
-
-msgctxt "#49150"
-msgid "Design"
-msgstr "Ontwerp"
 
 msgctxt "#49151"
 msgid "Position"
@@ -4260,8 +4244,8 @@ msgid "Which segment the live preview shows: an intro, the credits, or a segment
 msgstr "Welk segment het voorbeeld toont: een intro, de aftiteling of een segment binnen een ander, wat de regel toevoegt die zegt waar Overslaan uitkomt."
 
 msgctxt "#49158"
-msgid "For the drawn designs: choose a Design other than Card to use it."
-msgstr "Voor de getekende indelingen: kies een ander ontwerp dan Kaart om het te gebruiken."
+msgid "For the drawn designs: choose a Preset other than Card (legacy) to use it."
+msgstr "Voor de getekende indelingen: kies een andere preset dan Card (legacy) om het te gebruiken."
 
 msgctxt "#49159"
 msgid "For the classic Card only; the design in use does not have it."
@@ -4546,10 +4530,6 @@ msgstr "Balk"
 msgctxt "#49216"
 msgid "Speed"
 msgstr "Snelheid"
-
-msgctxt "#49217"
-msgid "A preset is a design in a look. Left and Right step through all of them, your saved ones included; OK opens the list that loads, saves and deletes them."
-msgstr "Een voorinstelling is een ontwerp in een uiterlijk. Links en Rechts lopen ze allemaal langs, ook je opgeslagen; OK opent de lijst die ze laadt, opslaat en verwijdert."
 
 msgctxt "#49218"
 msgid "Watch credits"
@@ -5666,3 +5646,51 @@ msgstr "Ook dit seizoen"
 msgctxt "#49497"
 msgid "Tonight"
 msgstr "Vanavond"
+
+msgctxt "#49498"
+msgid "Load a preset"
+msgstr "Preset laden"
+
+msgctxt "#49499"
+msgid "ABOUT THIS PRESET"
+msgstr "OVER DEZE PRESET"
+
+msgctxt "#49500"
+msgid "You have no saved presets yet. Change a dialog the way you like it and press Save: it asks for a name, and then the dialog is in this list."
+msgstr "Je hebt nog geen opgeslagen presets. Pas een dialoog aan zoals je wilt en druk op Opslaan: er wordt om een naam gevraagd, en daarna staat de dialoog in deze lijst."
+
+msgctxt "#49501"
+msgid "[B]Up / Down[/B]  choose a preset      [B]OK[/B]  load it      [B]Right[/B]  delete, export, import      [B]Back[/B]  keep what you had"
+msgstr "[B]Omhoog / Omlaag[/B]  kies een preset      [B]OK[/B]  laden      [B]Rechts[/B]  verwijderen, exporteren, importeren      [B]Terug[/B]  houden wat je had"
+
+msgctxt "#49502"
+msgid "Load"
+msgstr "Laden"
+
+msgctxt "#49503"
+msgid "Export"
+msgstr "Exporteren"
+
+msgctxt "#49504"
+msgid "You can save up to %s presets. Delete one first."
+msgstr "Je kunt maximaal %s presets opslaan. Verwijder er eerst een."
+
+msgctxt "#49505"
+msgid "%s   ·   OK shows all of them"
+msgstr "%s   ·   OK toont ze allemaal"
+
+msgctxt "#49506"
+msgid "Puts this dialog into use and closes the Studio."
+msgstr "Neemt deze dialoog in gebruik en sluit de Studio."
+
+msgctxt "#49507"
+msgid "It has options of your own, so you are asked for a name and it is kept as a preset. Cancel the name to use it without keeping a preset."
+msgstr "Hij heeft eigen opties: er wordt om een naam gevraagd en hij wordt als preset bewaard. Annuleer de naam om hem zonder preset te gebruiken."
+
+msgctxt "#49508"
+msgid "Shows the presets you saved, with a live preview of each."
+msgstr "Toont de presets die je hebt opgeslagen, elk met een live voorbeeld."
+
+msgctxt "#49509"
+msgid "Goes back to the dialog as it was when you opened the Studio."
+msgstr "Gaat terug naar de dialoog zoals die was toen je de Studio opende."

@@ -2,9 +2,10 @@
 """The Studio: the Customize screen of the skip dialog (geometry and ids; no Kodi needed).
 
 Three panels in the Fused Glass Dark look, each with a shadow: the settings at the left (six tabs,
-a page of rows, Save / Save as preset / Reset), the live preview at the top right (the whole screen
+a page of rows, Save / Load / Reset), the live preview at the top right (the whole screen
 drawn small, with the dialog where it will sit) and, under it, what the row in focus does (the
-presets while the Preset row has the focus). The measures are those of the round-3 mockup.
+designs or their looks as pictures while Preset or Look has the focus). Load puts the list of the saved
+presets where the tabs and rows are. The measures are those of the round-3 mockup.
 
 ``tools/gen_skip_studio.py`` writes ``SkipStudio.xml`` from this; ``skip_studio_ui.py`` runs it.
 Everything is in 720p units.
@@ -18,8 +19,10 @@ XML = "SkipStudio.xml"
 ID_TAB_FIRST = 4301
 ID_ROW_FIRST = 4311
 ID_SAVE = 4331
-ID_SAVE_PRESET = 4332
+ID_LOAD = 4332
 ID_RESET = 4333
+# the buttons under the list of saved presets
+ID_LIST_DELETE, ID_LIST_EXPORT, ID_LIST_IMPORT, ID_LIST_CANCEL = 4334, 4335, 4336, 4337
 ID_SCREEN = 4400  # the small screen of the live preview
 ID_FANART = 4071  # the picture behind the preview (same id as in the classic Customize screen)
 
@@ -177,15 +180,23 @@ def value_right(row, kind="pick") -> int:
     return control_right(row)
 
 
-def foot_boxes() -> tuple:
-    """Save, Save as preset, Reset."""
-    left, right = ROW_LEFT, ROW_LEFT + ROW_W
-    reset, preset = 76, 139
-    return (
-        (left, FOOT_TOP, right - left - reset - preset - 12, FOOT_H),
-        (right - reset - 6 - preset, FOOT_TOP, preset, FOOT_H),
-        (right - reset, FOOT_TOP, reset, FOOT_H),
-    )
+def foot_boxes(count=3) -> tuple:
+    """The buttons under the rows, as wide as each other: Save, Load, Reset; under the list of presets four."""
+    wide = (ROW_W - (count - 1) * 6) // count
+    boxes = [(ROW_LEFT + index * (wide + 6), FOOT_TOP, wide, FOOT_H) for index in range(count - 1)]
+    last = ROW_LEFT + (count - 1) * (wide + 6)
+    return tuple(boxes + [(last, FOOT_TOP, ROW_LEFT + ROW_W - last, FOOT_H)])
+
+
+def scroll_for(index, scroll, count, page) -> int:
+    """The first row on screen so that row ``index`` of ``count`` is among the ``page`` shown."""
+    if count <= page:
+        return 0
+    if index < scroll:
+        scroll = index
+    elif index >= scroll + page:
+        scroll = index - page + 1
+    return max(0, min(count - page, scroll))
 
 
 def tag_box(index) -> tuple:

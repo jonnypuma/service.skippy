@@ -799,6 +799,11 @@ def layout_preset_name(layout, look) -> str:
     return "%s%s%s" % (dict(skip_layouts.LAYOUT_NAMES)[layout], LAYOUT_PRESET_SEP, dict(skip_layouts.LOOK_NAMES)[look])
 
 
+def bar_of(look) -> str:
+    """What colours the bar in a look: a look of its own, or the segment type in the looks of the skin."""
+    return skip_layouts.BAR_LOOK if look in skip_layouts.OWN_LOOKS else skip_layouts.BAR_TYPE
+
+
 def layout_presets() -> list:
     """``[(name, values)]``: every new layout in every look. Look by look, so that stepping through the
     presets shows another design at every step instead of one design in eighteen looks."""
@@ -809,7 +814,7 @@ def layout_presets() -> list:
                 skip_layouts.KEY_LAYOUT: layout,
                 skip_layouts.KEY_LOOK: look,
                 # a look of its own keeps its own bar; the looks of the skin colour it by segment kind
-                skip_layouts.KEY_BAR_COLOR: skip_layouts.BAR_LOOK if look in skip_layouts.OWN_LOOKS else skip_layouts.BAR_TYPE,
+                skip_layouts.KEY_BAR_COLOR: bar_of(look),
             }))
     return out
 
@@ -1049,18 +1054,20 @@ def _write_user_presets(presets: dict) -> bool:
     return write_json(_store_path(), payload, keep_backup=True)
 
 
-def list_presets(card=True) -> list:
+def saved_presets() -> list:
+    """``[(name, values)]`` of the presets the user saved, A to Z."""
+    user = load_user_presets()
+    return [(name, user[name]) for name in sorted(user, key=str.lower)]
+
+
+def list_presets() -> list:
     """``[(name, values, is_builtin)]``: the saved ones (A-Z) first, so they are found at once, then the drawn
     designs in every look, then the presets of the classic card (the Fuse looks, then the older ones), all of which
-    a picker marks as legacy. This is the order of every picker and of stepping through the Preset row.
-
-    ``card=False`` (the Skip Studio, 8.36.7): without the presets of the classic card, which the Studio no longer
-    has. A saved preset of the card still loads there; the Studio turns its card into the Stack card."""
-    builtin = [(n, v, True) for n, v in builtin_presets()] if card else []
-    user = load_user_presets()
-    saved = [(n, user[n], False) for n in sorted(user, key=str.lower)]
+    a picker marks as legacy. This is the order of the picker of the classic Customize screen (the Studio has the
+    designs on its Preset row, their looks on the Look row and the saved presets behind Load)."""
+    builtin = [(n, v, True) for n, v in builtin_presets()]
     return (
-        saved
+        [(n, v, False) for n, v in saved_presets()]
         + [(n, v, True) for n, v in layout_presets()]
         + [p for p in builtin if not is_legacy(p[0])]
         + [p for p in builtin if is_legacy(p[0])]
@@ -1142,8 +1149,9 @@ def apply_preset(draft: dict, values: dict) -> None:
     draft[skip_layouts.KEY_LAYOUT] = skip_layouts.LAYOUT_CARD
 
 
-def detect_preset(draft: dict):
-    """Name of the first preset whose values all match the draft, else None."""
+def detect_preset(draft: dict, presets=None):
+    """Name of the first preset (of ``presets``, by default every one) whose values all match the draft, else None."""
+    presets = list_presets() if presets is None else presets
     mode = mode_name(draft.get("skip_dialog_mode"))
     chosen = layout_values(draft)
     if chosen:
@@ -1151,7 +1159,7 @@ def detect_preset(draft: dict):
         # than a built-in one, so of several matches the one that says most wins.
         extras = layout_extras({key: draft.get(key) for key in LAYOUT_EXTRA_KEYS if key in draft})
         best, best_size = None, -1
-        for name, values, _builtin in list_presets():
+        for name, values, _builtin in presets:
             if layout_values(values) != chosen:
                 continue
             stored = layout_extras(values)
@@ -1175,7 +1183,7 @@ def detect_preset(draft: dict):
     for key in keys:
         val = coerce_value(key, draft.get(key, BASE_LOOK[key]))
         current[key] = BASE_LOOK[key] if val is None else val
-    for name, values, _builtin in list_presets():
+    for name, values, _builtin in presets:
         if is_layout_preset(values):
             continue
         if mode_name(values.get("skip_dialog_mode")) != mode:
@@ -1185,9 +1193,9 @@ def detect_preset(draft: dict):
     return None
 
 
-def cycle_preset(draft: dict, delta: int, card=True):
+def cycle_preset(draft: dict, delta: int):
     """Next/previous preset after the draft's current one. Returns ``(name, values)``."""
-    presets = list_presets(card)
+    presets = list_presets()
     if not presets:
         return None
     names = [p[0] for p in presets]
