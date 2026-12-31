@@ -21,12 +21,20 @@ During playback it can **skip or ask** using sidecar **`.edl`** and **Matroska-s
   </tr>
 </table>
 
+<h3 align="center">Skip dialog designs</h3>
+<table>
+  <tr>
+    <td colspan="2" width="100%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/skip-designs.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/skip-designs.webp" alt="The 13 newest skip dialog designs"></a><br><sub>The 13 newest skip dialog designs</sub></td>
+  </tr>
+</table>
+<p align="center"><sub>Drawn by Skippy's own code over a made-up show, not Kodi screenshots.</sub></p>
+
 <h3 align="center">Skip dialog Studio</h3>
 <table>
   <tr>
-    <td width="33%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/studio-look.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/studio-look.webp" alt="The Look tab with a live preview"></a><br><sub>The Look tab with a live preview</sub></td>
-    <td width="33%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/studio-layout.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/studio-layout.webp" alt="Layout, position and size"></a><br><sub>Layout, position and size</sub></td>
-    <td width="33%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/studio-presets.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/studio-presets.webp" alt="Preset wall: layouts in the Fused Glass and Aeon looks"></a><br><sub>Preset wall: layouts in the Fused Glass and Aeon looks</sub></td>
+    <td width="33%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/studio-look.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/studio-look.webp" alt="Preset is the design, Look is its variation, with a live preview"></a><br><sub>Preset is the design, Look is its variation, with a live preview</sub></td>
+    <td width="33%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/studio-looks.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/studio-looks.webp" alt="The look wall for one design"></a><br><sub>The look wall for one design</sub></td>
+    <td width="33%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/studio-presets.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/studio-presets.webp" alt="The preset wall"></a><br><sub>The preset wall</sub></td>
   </tr>
 </table>
 
@@ -38,12 +46,30 @@ During playback it can **skip or ask** using sidecar **`.edl`** and **Matroska-s
   </tr>
   <tr>
     <td width="50%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/next-queue.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/next-queue.webp" alt="Queue forms with the following episodes"></a><br><sub>Queue forms with the following episodes</sub></td>
-    <td width="50%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/next-studio.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/next-studio.webp" alt="Up next Studio: the Look tab with a live preview"></a><br><sub>Up next Studio: the Look tab with a live preview</sub></td>
+    <td width="50%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/next-studio.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/next-studio.webp" alt="Up next Studio: Preset and Look rows with a live preview"></a><br><sub>Up next Studio: Preset and Look rows with a live preview</sub></td>
   </tr>
   <tr>
     <td colspan="2" width="100%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/next-poster.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/next-poster.webp" alt="The poster beside the episode picture"></a><br><sub>The poster beside the episode picture</sub></td>
   </tr>
 </table>
+
+<h3 align="center">Next episode designs</h3>
+<table>
+  <tr>
+    <td colspan="3" width="100%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/next-designs.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/next-designs.webp" alt="The 17 newest Up next designs"></a><br><sub>The 17 newest Up next designs</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/next-marquee.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/next-marquee.webp" alt="Marquee"></a><br><sub>Marquee</sub></td>
+    <td width="33%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/next-comic.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/next-comic.webp" alt="Comic"></a><br><sub>Comic</sub></td>
+    <td width="33%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/next-clapperboard.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/next-clapperboard.webp" alt="Clapperboard"></a><br><sub>Clapperboard</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/next-front-page.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/next-front-page.webp" alt="Front page"></a><br><sub>Front page</sub></td>
+    <td width="33%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/next-departure-board.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/next-departure-board.webp" alt="Departure board"></a><br><sub>Departure board</sub></td>
+    <td width="33%" align="center" valign="top"><a href="https://jonnypuma.github.io/assets/service.skippy/next-ticket.webp"><img src="https://jonnypuma.github.io/assets/service.skippy/next-ticket.webp" alt="Ticket"></a><br><sub>Ticket</sub></td>
+  </tr>
+</table>
+<p align="center"><sub>Drawn by Skippy's own code over a made-up show, not Kodi screenshots.</sub></p>
 
 <h3 align="center">Segment Editor</h3>
 <table>
